@@ -104,3 +104,14 @@ fail before execution; do not remove guards to make a workflow complete.
 The older chemical choreography explicitly uses `legacy-unverified`; its inventory
 completion does not prove grasp, support or physical transfer. Read the strict
 migration section of `docs/virtual-workcells.md` before reusing it.
+
+## Physical causality audit
+
+Read `docs/physical-causality.md` for the optional declarative `physical_policy`
+on native joint configurations and virtual workcells. It inventories actual
+backend sources and reports assumptions, unresolved evidence and contradictions.
+Do not equate successful choreography, acknowledged assumptions or native force
+limits with physical mechanism verification. V1 has no complete impulse/energy
+or physical capacity proof; `require-supported` preflight must reject missing
+evidence before dispatch. Old sampled recordings cannot establish absence of
+external forces or pose mutations without the missing continuous evidence.

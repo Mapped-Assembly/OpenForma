@@ -18,6 +18,8 @@ from .adapters import MachineProcessAdapter, VirtualProcessAdapter
 from .models import AdapterResult, MachineBinding, ProcessExecutionPlan, StepBinding, StepSubmission
 from .runtime import ProcessRuntime
 from .interactions import InteractionCommand, InteractionSpec, InteractionRuntime
+from forma_core.mechanics.verification import CausalityPolicy, evaluate
+from forma_core.mechanics.verification.kinematic import audit_workcell
 
 
 class Container(DomainModel):
@@ -73,6 +75,7 @@ class VirtualWorkcell(DomainModel):
     machine: MachinePackage
     verification_mode: Literal['strict', 'legacy-unverified'] = 'strict'
     interactions: InteractionSpec | None = None
+    physical_policy: CausalityPolicy | None = None
     geometry_sha256: str = Field(pattern=r'^[a-f0-9]{64}$')
     containers: list[Container] = Field(min_length=1, max_length=100)
     phases: list[Phase] = Field(min_length=1, max_length=1000)
@@ -363,6 +366,10 @@ def simulate_workcell(plan: ProcessExecutionPlan, spec: VirtualWorkcell, run_id:
     spec.validate_plan(plan)
     if set(submissions) != {s.step_id for s in plan.process.steps}:
         raise ValueError('Each process step needs exactly one explicit scenario submission.')
+    if spec.physical_policy and spec.physical_policy.completion == 'require-supported':
+        report = evaluate(spec.physical_policy, audit_workcell(spec, [], fingerprint(spec.model_dump(mode='json', exclude={'physical_policy'}))))
+        if not report.physically_verified:
+            raise ValueError('Physical policy requires supported evidence before execution; ideal kinematics supplies no force verification.')
     host = IdealMachineHost(spec.machine)
     adapter = WorkcellAdapter(spec, host)
     runtime = ProcessRuntime(plan, run_id, adapter=adapter)
@@ -425,6 +432,12 @@ def simulate_workcell(plan: ProcessExecutionPlan, spec: VirtualWorkcell, run_id:
             'physical_verification': 'not_run',
             'interaction_verification': 'kinematic-anchors-only' if spec.interactions else 'unverified',
             'verification_mode': spec.verification_mode}
+        if spec.physical_policy:
+            evidence = audit_workcell(spec, frames, fingerprint(spec.model_dump(mode='json', exclude={'physical_policy'})))
+            report = evaluate(spec.physical_policy, evidence)
+            result['physical_verification'] = report.classification
+            result['physical_verification_report'] = report.model_dump(mode='json')
+            result['physical_verification_evidence'] = evidence.model_dump(mode='json')
         if result['runtime']['status'] == 'completed' and plan.experiment:
             from forma_core.experiments.evaluation import compare_experiment
             trial = runtime.experiment_run('declarative virtual workcell')

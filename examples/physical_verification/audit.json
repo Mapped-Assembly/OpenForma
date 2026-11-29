@@ -1,0 +1,38 @@
+{
+  "format": "forma.physical-verification-policy",
+  "version": 1,
+  "policy_id": "physical-causality-v1",
+  "completion": "audit",
+  "checks": [
+    {
+      "id": "force-source-coverage",
+      "version": 1
+    },
+    {
+      "id": "mechanism-and-reaction-path",
+      "version": 1
+    },
+    {
+      "id": "attachment-justification",
+      "version": 1
+    },
+    {
+      "id": "force-and-torque-capacity",
+      "version": 1
+    },
+    {
+      "id": "momentum-balance",
+      "version": 1
+    },
+    {
+      "id": "energy-accounting",
+      "version": 1
+    },
+    {
+      "id": "state-discontinuity",
+      "version": 1
+    }
+  ],
+  "assumptions": {},
+  "configuration_sha256": null
+}

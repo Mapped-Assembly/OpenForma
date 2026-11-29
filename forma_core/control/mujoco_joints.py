@@ -17,6 +17,8 @@ from pydantic import Field, FiniteFloat, model_validator
 
 from .models import AdapterDiagnostics, AxisFeedback, ControlModel, Feedback, MachineDefinition
 from .package import AdapterContract, PackageArtifact, digest
+from forma_core.mechanics.verification import CausalityPolicy, evaluate
+from forma_core.mechanics.verification.mujoco import MujocoCausalityMonitor
 
 
 class MujocoAxisBinding(ControlModel):
@@ -51,6 +53,7 @@ class MujocoJointConfiguration(ControlModel):
     artifacts: list[PackageArtifact] = Field(min_length=1)
     bindings: dict[str, MujocoAxisBinding]
     maximum_advance_s: FiniteFloat = Field(default=0.02, gt=0, le=0.1)
+    physical_policy: CausalityPolicy | None = None
 
     @model_validator(mode="after")
     def references(self) -> MujocoJointConfiguration:
@@ -147,6 +150,11 @@ class MujocoJointAdapter:
             raise ValueError("Every model actuator must have an explicit binding.")
         self._controls()
         mujoco.mj_forward(self.model, self.data)
+        self.causality = MujocoCausalityMonitor(self.model, self.data, digest(self.config.model_dump(mode="json", exclude={"physical_policy"}))) if self.config.physical_policy else None
+        if self.causality and self.config.physical_policy.completion == "require-supported":
+            report = evaluate(self.config.physical_policy, self.causality.evidence())
+            if not report.physically_verified:
+                raise ValueError("Physical policy requires supported evidence before execution; V1 cannot establish full mechanical/impulse/energy verification.")
 
     def _verified_inputs(self) -> tuple[str, dict[str, bytes]]:
         """Load bounded, pinned MJCF/STL assets into an isolated virtual filesystem.
@@ -230,7 +238,11 @@ class MujocoJointAdapter:
         self.remainder += elapsed
         while self.remainder + 1e-10 >= self.model.opt.timestep:
             self._controls()
+            if self.causality:
+                self.causality.before_step()
             self._mj.mj_step(self.model, self.data)
+            if self.causality:
+                self.causality.after_step()
             self.remainder = max(0.0, self.remainder - self.model.opt.timestep)
             if (not self._np.isfinite(self.data.qpos).all() or not self._np.isfinite(self.data.qvel).all()
                     or any(w.number for w in self.data.warning)):
@@ -263,11 +275,14 @@ class MujocoJointAdapter:
 
     def observation(self) -> dict:
         """Return ground-truth body poses for existing viewers, never measured data."""
-        return dict(provenance="simulated-ground-truth", time_s=float(self.data.time),
+        observation = dict(provenance="simulated-ground-truth", time_s=float(self.data.time),
                     engine_version=self._mj.__version__, paused=not self.enabled,
                     contacts=int(self.data.ncon), configuration_sha256=self.config.sha256,
                     bodies=[dict(index=i, position_mm=(self.data.xpos[i] * 1000).tolist(),
                                  rotation=self.data.xmat[i].tolist()) for i in range(1, self.model.nbody)])
+        if self.causality:
+            observation["physical_verification"] = evaluate(self.config.physical_policy, self.causality.evidence()).model_dump(mode="json")
+        return observation
 
     def read(self) -> Feedback:
         """Expose actual simulated qpos separately from commanded targets."""
