@@ -119,6 +119,8 @@ def test_low_effort_does_not_animate_success(tmp_path: Path) -> None:
     assert result['runtime']['status'] != 'completed'
     assert result['phase_receipts'] == []
     assert abs(result['frames'][-1]['positions']['angle']) < 1
+    assert 'timed_out' in result['stop_reason']
+    assert 'feedback_completion_timeout' in result['stop_reason']
 
 
 def test_collision_fault_is_preserved_in_trace(tmp_path: Path) -> None:
