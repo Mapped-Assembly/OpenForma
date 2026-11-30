@@ -6,6 +6,14 @@ The `process-runtime` tool now accepts `action: simulate`, composing existing
 ProcessRuntime, MachineRuntime, MachinePackage and scientific evaluators. No
 benchmark names or chemistry-specific motion are implemented in the execution engine.
 
+## Required execution fidelity
+
+Workcells now default to `execution_requirement: "contact-physics"` and require
+pinned MJCF through `forma.mujoco-joints`. See [MJCF workcells](mjcf-workcells.md).
+The ideal scenarios described below explicitly select `"kinematic-preview"`.
+Missing physics never falls back to ideal motion. Existing ideal requests must
+add the preview selection; old trace hashes do not become valid new receipts.
+
 ## Authoring and ownership
 
 A request contains the same frozen `plan`, an explicit illustrative `submissions`

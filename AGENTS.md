@@ -86,6 +86,22 @@ not supplied by this bridge. Do not confuse its inventory accounting with chemis
 
 ## Declarative robot joint execution
 
+Robot manipulation and assembly demonstrations must execute through
+`forma.mujoco-joints` with hash-pinned MJCF and dependencies. Workcell execution
+defaults to `execution_requirement: "contact-physics"`. Do not silently substitute
+`forma.ideal`, widen limits to pass a trajectory, disable collision checks to
+complete a task, or overwrite payload poses to simulate a successful grasp.
+
+Use `execution_requirement: "kinematic-preview"` only when the user explicitly
+requests a kinematic preview; label it as such. Archived examples explicitly
+retain that mode and are not templates for physically simulated robot tasks.
+
+Validate native joint/actuator mappings, bounded continuous joint trajectories,
+and the declared contact policy before execution. Render recorded native poses
+and verify the execution receipt. Missing models or unsupported workflows must
+fail with the blocker. Loading MJCF does not establish successful grasping,
+collision-free planning, balance, or real-world physical validation.
+
 For imported robot joints, read `docs/declarative-mujoco-joints.md`. Use
 `forma.mujoco-joints` JSON for named axes, native joint/actuator mappings, gains
 and pinned assets instead of adapting SO-101-specific code. Discover the schema

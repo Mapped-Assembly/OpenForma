@@ -140,4 +140,6 @@ class MachineProcessAdapter:
         if complete and (receipt.get('feedback_source') not in {'simulated', 'measured'} or not receipt.get('evidence')):
             return AdapterResult(status='unknown', provenance=provenance, message='Missing machine feedback evidence.', machine_receipt=receipt)
         status = 'ready' if complete else 'unknown' if receipt.get('status') == 'running' else 'failed'
-        return AdapterResult(status=status, provenance=provenance, message='Machine action status; not proof of chemical transformation.', machine_receipt=receipt)
+        message = (f"Machine action {receipt.get('status')}: {receipt.get('reason') or 'unspecified failure'}."
+                   if status == 'failed' else 'Machine action status; not proof of chemical transformation.')
+        return AdapterResult(status=status, provenance=provenance, message=message, machine_receipt=receipt)

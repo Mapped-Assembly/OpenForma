@@ -15,7 +15,12 @@ from .tools import call_domain_tool
 def run(args: argparse.Namespace) -> int:
     """Run one JSON operation and use revision-aware persistence for product bundles."""
     payload = json.loads(sys.stdin.read() if args.input == "-" else Path(args.input).read_text(encoding="utf-8"))
-    result = call_domain_tool(args.operation, payload)
+    if args.operation == "process-runtime":
+        from forma_core.processes.execution.tools import process_runtime_tool
+        root = Path(args.input).resolve().parent if args.input != "-" else None
+        result = process_runtime_tool(payload, package_root=root)
+    else:
+        result = call_domain_tool(args.operation, payload)
     if args.output and result.get("format") == "forma.product-domains":
         save_product(ProductBundle.model_validate(result), args.output, expected_sha256=args.expected_sha256)
     else:
@@ -28,7 +33,7 @@ def run(args: argparse.Namespace) -> int:
         return 0 if result["status"] == "awaiting_agent" or result["result"]["status"] == "succeeded" else 1
     if result.get("format") == "forma.engineering-result":
         return 0 if result["status"] == "succeeded" else 1
-    if args.operation == "process-runtime" and payload.get("action") == "run":
+    if args.operation == "process-runtime" and payload.get("action") in {"run", "simulate"}:
         return 1 if result["runtime"]["status"] in {"failed", "cancelled"} else 0
     if args.operation == "generate":
         return 0 if validate_product(ProductBundle.model_validate(result)).is_valid else 1

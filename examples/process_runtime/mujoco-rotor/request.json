@@ -1,0 +1,300 @@
+{
+  "action": "simulate",
+  "mode": "virtual",
+  "run_id": "native-test",
+  "plan": {
+    "process": {
+      "artifact_id": "native-test",
+      "revision": 1,
+      "domain": "process",
+      "schema_version": "1.1",
+      "operations": [
+        {
+          "operation_id": "turn",
+          "operation_type": "robot_motion",
+          "ports": []
+        }
+      ],
+      "steps": [
+        {
+          "step_id": "turn",
+          "operation_id": "turn"
+        }
+      ],
+      "streams": []
+    },
+    "bindings": [
+      {
+        "step_id": "turn"
+      }
+    ]
+  },
+  "submissions": {
+    "turn": {
+      "submission_id": "turn",
+      "actor": "virtual",
+      "acknowledged": true,
+      "evidence": [
+        {
+          "source_id": "scenario",
+          "basis": "illustrative",
+          "title": "Native fixture",
+          "rationale": "Simulation only."
+        }
+      ]
+    }
+  },
+  "workcell": {
+    "machine": {
+      "definition": {
+        "machine_id": "rotor-cell",
+        "name": "Rotor cell",
+        "axes": [
+          {
+            "axis_id": "angle",
+            "label": "Angle",
+            "unit": "degree",
+            "minimum": -45,
+            "maximum": 45,
+            "neutral": 0,
+            "max_rate": 90,
+            "joint": {
+              "joint_id": "turn",
+              "kind": "revolute",
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "origin_mm": [
+                0,
+                0,
+                0
+              ],
+              "body_ids": [
+                "rotor"
+              ]
+            }
+          }
+        ]
+      },
+      "model_source": "external",
+      "adapter": {
+        "adapter_id": "forma.mujoco-joints",
+        "version": 1,
+        "mode": "virtual",
+        "evidence": "contact-physics",
+        "configuration_sha256": "de79ca7f9fa6acaedc30b708f486477c84a519f5a72c957d4d9658e5f3febfd4",
+        "actuators": {
+          "angle": "drive"
+        },
+        "handlers": [
+          "move"
+        ],
+        "observations": {}
+      },
+      "actions": [
+        {
+          "action_id": "turn",
+          "label": "Turn rotor",
+          "handler": "move",
+          "targets": {
+            "angle": 30
+          },
+          "axes": [
+            "angle"
+          ],
+          "rates": {
+            "angle": 30
+          },
+          "completion": {
+            "source": "simulated",
+            "tolerance": 0.3,
+            "dwell_s": 0.1,
+            "timeout_s": 4
+          }
+        }
+      ]
+    },
+    "physics": {
+      "configuration": {
+        "format": "forma.mujoco-joints",
+        "version": 1,
+        "definition": {
+          "format": "forma.control-definition",
+          "version": 1,
+          "machine_id": "rotor-cell",
+          "name": "Rotor cell",
+          "description": "",
+          "source_project_id": null,
+          "backend": "virtual",
+          "axes": [
+            {
+              "axis_id": "angle",
+              "label": "Angle",
+              "unit": "degree",
+              "minimum": -45.0,
+              "maximum": 45.0,
+              "neutral": 0.0,
+              "max_rate": 90.0,
+              "component_ref": null,
+              "joint": {
+                "joint_id": "turn",
+                "kind": "revolute",
+                "parent_axis": null,
+                "axis": [
+                  0.0,
+                  0.0,
+                  1.0
+                ],
+                "origin_mm": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "sign": 1,
+                "body_ids": [
+                  "rotor"
+                ]
+              }
+            }
+          ],
+          "timing": {
+            "update_ms": 20,
+            "telemetry_ms": 50,
+            "heartbeat_ms": 200,
+            "lease_ms": 500,
+            "link_loss_ms": 1000
+          },
+          "model_asset": null
+        },
+        "model": "scene.xml",
+        "artifacts": [
+          {
+            "path": "scene.xml",
+            "sha256": "1f8bbb2faac1fedf9e1ae64d32bbd9d28761d462fc0f56547ad0eb61a195c128",
+            "role": "mujoco-scene"
+          }
+        ],
+        "bindings": {
+          "angle": {
+            "joint": "turn",
+            "actuator": "drive",
+            "control": "pd_torque",
+            "kp": 10.0,
+            "kd": 1.0,
+            "effort_limit": 2.0
+          }
+        },
+        "maximum_advance_s": 0.02
+      },
+      "bodies": {
+        "rotor": {
+          "body": "rotor"
+        },
+        "base": {
+          "body": "base"
+        }
+      }
+    },
+    "geometry_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "containers": [
+      {
+        "container_id": "registry",
+        "body_id": "base",
+        "label": "Registry",
+        "capacity_g": 1,
+        "contents_g": {},
+        "center_mm": [
+          0,
+          0,
+          0
+        ],
+        "radius_mm": 1,
+        "height_mm": 1,
+        "color": [
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "phases": [
+      {
+        "phase_id": "turn",
+        "step_id": "turn",
+        "label": "Turn rotor",
+        "action_id": "turn"
+      }
+    ],
+    "interactions": {
+      "entities": [
+        {
+          "body_id": "rotor",
+          "kind": "actor",
+          "actions": [
+            "move"
+          ],
+          "initial_pose_mm": [
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "body_id": "base",
+          "kind": "fixed",
+          "initial_pose_mm": [
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    "frame_interval_s": 0.1,
+    "maximum_duration_s": 8
+  }
+}
