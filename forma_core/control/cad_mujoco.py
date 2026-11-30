@@ -14,12 +14,14 @@ import numpy as np
 from opencad.assembly import deserialize_assembly_tree
 from pydantic import Field, FiniteFloat
 from scipy.spatial.transform import Rotation
+from scipy.spatial import ConvexHull
 
 from .models import AxisDefinition, ControlModel, MachineDefinition
 from .mujoco_joints import (
     MujocoAxisBinding,
     MujocoJointAdapter,
     MujocoJointConfiguration,
+    PhysicalLimits,
 )
 from .package import OpenCADIdentity, PackageArtifact
 
@@ -42,6 +44,10 @@ class CadMachineBuild(ControlModel):
     mechanical: OpenCADIdentity
     step_files: dict[str, str]
     drives: dict[str, PositionDrive]
+    free_bodies: list[str] = Field(default_factory=list)
+    density_kg_m3: dict[str, FiniteFloat] = Field(default_factory=dict)
+    timestep_s: FiniteFloat = Field(default=0.002, ge=0.00005, le=0.002)
+    contact_time_constant_s: FiniteFloat = Field(default=0.02, gt=0)
 
 
 def _numbers(values: Iterable[float]) -> str:
@@ -54,12 +60,18 @@ def _build(spec: CadMachineBuild, source: Path, stage: Path) -> None:
     import cadquery as cq
 
     identity = spec.mechanical
+    if spec.contact_time_constant_s < 2 * spec.timestep_s:
+        raise ValueError("contact_time_constant_s must be at least twice timestep_s; native solver must not silently clamp it.")
     assembly = deserialize_assembly_tree(json.dumps(identity.assembly_snapshot))
     occurrence_ids = {
         ref
         for component in assembly.components.values()
         for ref in component.geometry_refs
     }
+    if len(set(spec.free_bodies)) != len(spec.free_bodies) or not set(spec.free_bodies) <= set(assembly.root_ids):
+        raise ValueError("free_bodies must name unique assembly roots.")
+    if not set(spec.density_kg_m3) <= occurrence_ids or any(value <= 0 for value in spec.density_kg_m3.values()):
+        raise ValueError("density_kg_m3 requires positive densities keyed by geometry occurrence.")
     if set(spec.step_files) != occurrence_ids:
         raise ValueError(
             "STEP files must cover exactly the assembly geometry occurrences."
@@ -73,10 +85,12 @@ def _build(spec: CadMachineBuild, source: Path, stage: Path) -> None:
 
     xml = ET.Element("mujoco", model=spec.name)
     ET.SubElement(xml, "compiler", angle="radian")
-    ET.SubElement(xml, "option", integrator="implicitfast")
+    option = ET.SubElement(xml, "option", integrator="implicitfast", timestep=str(spec.timestep_s))
+    ET.SubElement(option, "flag", filterparent="disable")
     assets = ET.SubElement(xml, "asset")
     meshes: dict[Path, str] = {}
     occurrence_mesh = {}
+    source_solids = {}
     for ref, filename in spec.step_files.items():
         path = (source / filename).resolve()
         if not path.is_relative_to(source) or path.suffix.lower() not in {
@@ -88,6 +102,12 @@ def _build(spec: CadMachineBuild, source: Path, stage: Path) -> None:
             solids = cq.importers.importStep(str(path)).solids().vals()
             if len(solids) != 1 or not solids[0].isValid():
                 raise ValueError(f"Expected one valid solid in {filename!r}")
+            vertices, _ = solids[0].tessellate(0.01)
+            hull_volume = ConvexHull(np.array([v.toTuple() for v in vertices])).volume
+            solid_volume = solids[0].Volume()
+            if hull_volume > solid_volume * 1.001 + 1e-6:
+                raise ValueError(f"unsupported_concave_collision: {ref}: convex volume {hull_volume:g} exceeds CAD volume {solid_volume:g}; supply convex CAD occurrences")
+            source_solids[path] = solids[0]
             name = f"mesh-{len(meshes)}"
             meshes[path] = name
             cq.exporters.export(solids[0], str(stage / f"{name}.stl"))
@@ -116,9 +136,13 @@ def _build(spec: CadMachineBuild, source: Path, stage: Path) -> None:
         )
         bodies[key] = body
         parents[key] = parent_id
+        if key in spec.free_bodies:
+            ET.SubElement(body, "freejoint", name=f"free:{key}")
         for ref in component.geometry_refs:
             ET.SubElement(
-                body, "geom", type="mesh", name=ref, mesh=occurrence_mesh[ref]
+                body, "geom", type="mesh", name=ref, mesh=occurrence_mesh[ref],
+                density=str(spec.density_kg_m3.get(ref, 1000.0)),
+                solref=f"{spec.contact_time_constant_s} 1",
             )
         for child in component.child_ids:
             add_body(child, body, key)
@@ -199,9 +223,29 @@ def _build(spec: CadMachineBuild, source: Path, stage: Path) -> None:
         machine_id=spec.machine_id, name=spec.name, axes=axes
     )
     config = MujocoJointConfiguration(
-        model="scene.xml", definition=definition, artifacts=artifacts, bindings=bindings
+        model="scene.xml", definition=definition, artifacts=artifacts, bindings=bindings,
+        physical_limits=PhysicalLimits(),
     )
-    MujocoJointAdapter(config, stage).close()
+    adapter = MujocoJointAdapter(config, stage)
+    # Exact CAD intersections also catch coincident convex meshes and welded
+    # bodies that the native broadphase can omit. Evaluate the initialized pose.
+    placed = []
+    for ref, filename in spec.step_files.items():
+        geom = adapter.model.geom(ref).id
+        body = int(adapter.model.geom_bodyid[geom])
+        solid = source_solids[(source / filename).resolve()]
+        rotation = Rotation.from_matrix(adapter.data.xmat[body].reshape(3, 3)).as_rotvec()
+        angle = float(np.linalg.norm(rotation))
+        if angle > 1e-12:
+            solid = solid.rotate((0, 0, 0), tuple(rotation / angle), math.degrees(angle))
+        solid = solid.translate(tuple(adapter.data.xpos[body] * 1000))
+        for other_ref, other in placed:
+            volume = solid.intersect(other).Volume()
+            if volume > 1e-6:
+                adapter.close()
+                raise ValueError(f"initial_cad_interference: {other_ref}, {ref}: {volume:g} mm^3")
+        placed.append((ref, solid))
+    adapter.close()
     (stage / "machine.json").write_text(
         config.model_dump_json(indent=2), encoding="utf-8"
     )

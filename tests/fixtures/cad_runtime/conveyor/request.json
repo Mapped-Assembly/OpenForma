@@ -1,0 +1,250 @@
+{
+  "machine_id": "conveyor",
+  "name": "conveyor",
+  "mechanical": {
+    "format": "opencad-identity",
+    "assembly_snapshot": {
+      "version": 1,
+      "assembly": {
+        "id": "conveyor",
+        "name": "conveyor",
+        "root_ids": [
+          "base",
+          "payload"
+        ],
+        "components": {
+          "base": {
+            "id": "base",
+            "name": "base",
+            "child_ids": [
+              "left",
+              "right",
+              "middle"
+            ],
+            "geometry_refs": [
+              "geom_base"
+            ],
+            "feature_refs": [],
+            "transform": {
+              "translation_mm": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "rotation_quaternion_xyzw": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            },
+            "metadata": {}
+          },
+          "left": {
+            "id": "left",
+            "name": "left",
+            "child_ids": [],
+            "geometry_refs": [
+              "geom_left"
+            ],
+            "feature_refs": [],
+            "transform": {
+              "translation_mm": [
+                -45.0,
+                0.0,
+                30.0
+              ],
+              "rotation_quaternion_xyzw": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            },
+            "metadata": {}
+          },
+          "right": {
+            "id": "right",
+            "name": "right",
+            "child_ids": [],
+            "geometry_refs": [
+              "geom_right"
+            ],
+            "feature_refs": [],
+            "transform": {
+              "translation_mm": [
+                45.0,
+                0.0,
+                30.0
+              ],
+              "rotation_quaternion_xyzw": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            },
+            "metadata": {}
+          },
+          "payload": {
+            "id": "payload",
+            "name": "payload",
+            "child_ids": [],
+            "geometry_refs": [
+              "geom_payload"
+            ],
+            "feature_refs": [],
+            "transform": {
+              "translation_mm": [
+                0.0,
+                0.0,
+                50.0
+              ],
+              "rotation_quaternion_xyzw": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            },
+            "metadata": {}
+          },
+          "middle": {
+            "id": "middle",
+            "name": "middle",
+            "child_ids": [],
+            "geometry_refs": [
+              "geom_middle"
+            ],
+            "feature_refs": [],
+            "transform": {
+              "translation_mm": [
+                0.0,
+                0.0,
+                30.0
+              ],
+              "rotation_quaternion_xyzw": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            },
+            "metadata": {}
+          }
+        },
+        "metadata": {}
+      }
+    },
+    "kinematic_joints": [
+      {
+        "id": "joint_left",
+        "type": "revolute",
+        "unit": "radian",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "origin_mm": [
+          -45,
+          0,
+          30
+        ],
+        "lower_limit": -6.283185307179586,
+        "upper_limit": 6.283185307179586,
+        "parent_shape_id": "geom_base",
+        "child_shape_id": "geom_left"
+      },
+      {
+        "id": "joint_right",
+        "type": "revolute",
+        "unit": "radian",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "origin_mm": [
+          45,
+          0,
+          30
+        ],
+        "lower_limit": -6.283185307179586,
+        "upper_limit": 6.283185307179586,
+        "parent_shape_id": "geom_base",
+        "child_shape_id": "geom_right"
+      },
+      {
+        "id": "joint_middle",
+        "type": "revolute",
+        "unit": "radian",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "origin_mm": [
+          0,
+          0,
+          30
+        ],
+        "lower_limit": -6.283185307179586,
+        "upper_limit": 6.283185307179586,
+        "parent_shape_id": "geom_base",
+        "child_shape_id": "geom_middle"
+      }
+    ],
+    "joint_components": {
+      "joint_left": [
+        "base",
+        "left"
+      ],
+      "joint_right": [
+        "base",
+        "right"
+      ],
+      "joint_middle": [
+        "base",
+        "middle"
+      ]
+    },
+    "axis_joints": {
+      "left": "joint_left",
+      "right": "joint_right",
+      "middle": "joint_middle"
+    }
+  },
+  "step_files": {
+    "geom_base": "base.step",
+    "geom_left": "roller.step",
+    "geom_right": "roller.step",
+    "geom_payload": "payload.step",
+    "geom_middle": "roller.step"
+  },
+  "drives": {
+    "left": {
+      "kp": 8,
+      "kv": 0.3,
+      "effort_limit": 2,
+      "max_rate": 40
+    },
+    "right": {
+      "kp": 8,
+      "kv": 0.3,
+      "effort_limit": 2,
+      "max_rate": 40
+    },
+    "middle": {
+      "kp": 8,
+      "kv": 0.3,
+      "effort_limit": 2,
+      "max_rate": 40
+    }
+  },
+  "free_bodies": [
+    "payload"
+  ],
+  "timestep_s": 0.00025,
+  "contact_time_constant_s": 0.002
+}

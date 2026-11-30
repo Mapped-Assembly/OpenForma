@@ -1,0 +1,169 @@
+{
+  "requirement": "Rotate two rollers and transport an unactuated loose payload by at least 30 mm through friction. Roller rotation alone cannot satisfy transport.",
+  "parts": {
+    "base": {
+      "kind": "box",
+      "size": [
+        160,
+        110,
+        10
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ]
+    },
+    "roller": {
+      "kind": "cylinder_y",
+      "radius": 15,
+      "length": 80
+    },
+    "payload": {
+      "kind": "box",
+      "size": [
+        120,
+        60,
+        10
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "components": {
+    "base": {
+      "part": "base",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "children": [
+        "left",
+        "right",
+        "middle"
+      ]
+    },
+    "left": {
+      "part": "roller",
+      "position": [
+        -45,
+        0,
+        30
+      ],
+      "children": []
+    },
+    "right": {
+      "part": "roller",
+      "position": [
+        45,
+        0,
+        30
+      ],
+      "children": []
+    },
+    "payload": {
+      "part": "payload",
+      "position": [
+        0,
+        0,
+        50
+      ],
+      "children": []
+    },
+    "middle": {
+      "part": "roller",
+      "position": [
+        0,
+        0,
+        30
+      ],
+      "children": []
+    }
+  },
+  "joints": {
+    "left": {
+      "parent": "base",
+      "child": "left",
+      "type": "revolute",
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "limits": [
+        -360,
+        360
+      ]
+    },
+    "right": {
+      "parent": "base",
+      "child": "right",
+      "type": "revolute",
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "limits": [
+        -360,
+        360
+      ]
+    },
+    "middle": {
+      "parent": "base",
+      "child": "middle",
+      "type": "revolute",
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "limits": [
+        -360,
+        360
+      ]
+    }
+  },
+  "targets": [
+    {
+      "left": 150,
+      "right": 150,
+      "middle": 150
+    }
+  ],
+  "payload": "payload",
+  "minimum_payload_travel_mm": 30,
+  "name": "conveyor",
+  "assumptions": [
+    "Synthetic dimensions and drive ratings, not vendor-qualified hardware.",
+    "Ideal scalar bearings/rails supply support; no rail compliance.",
+    "Unchanged compiler defaults: density 1000 kg/m^3, gravity, friction and convex mesh contact.",
+    "No geometry exclusions, pose overrides, custom controller or fabricated feedback."
+  ],
+  "completion_conditions": [
+    {
+      "observation": "body:payload:x_mm",
+      "operator": "gte",
+      "value": 30
+    },
+    {
+      "observation": "body:payload:z_mm",
+      "operator": "gte",
+      "value": 49
+    },
+    {
+      "observation": "body:payload:z_mm",
+      "operator": "lte",
+      "value": 51
+    },
+    {
+      "observation": "geom:geom_payload:normal_force_n",
+      "operator": "gte",
+      "value": 0.1
+    }
+  ]
+}
