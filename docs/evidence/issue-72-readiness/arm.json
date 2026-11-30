@@ -1,0 +1,86 @@
+{
+  "format": "forma.execution-readiness",
+  "version": 1,
+  "scope": "native-initialization",
+  "input_kind": "cad-build",
+  "input_sha256": "c67a40193a9cfc0f365bdc68edf4bca7deb32a3077063d19a84f94e8a3a70ebf",
+  "input_fingerprint": "ae716041fdbd37272fefcebc82a5201f1ad6086859798579b275aa3174491c64",
+  "validator_sha256": "4d5493b110b3dcc1e5eff5c9eeec6bcb7c7844415cb1e9a7c80a8992b1ad0e02",
+  "artifacts": {
+    "base.step": "04df31cf5ec4c5be232b9d7739e2264bd48af10686320811a1008949b8632ab3",
+    "upper.step": "67c3f6484645e289f6ccbfc70a4906413a4d070a03d5003ccf15bdd399028c54",
+    "fore.step": "aaa83d347b738dca2332e288710f6ba9fc2f144ad032be5cda85d5bc56f8ef02",
+    "tool.step": "6f3c07330093cc6d7440acb10ee0f2e241ff5d4ef7d06b580ffeb063038e993f"
+  },
+  "dependencies": {
+    "openforma": "0.4.2",
+    "formacad": "0.2.5",
+    "cadquery": "2.8.0",
+    "mujoco": "3.3.7",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "pydantic": "2.14.4"
+  },
+  "requirements": {
+    "free_bodies": [],
+    "observations": [],
+    "actions": [],
+    "evidence": []
+  },
+  "findings": [
+    {
+      "code": "density_assumed",
+      "location": "density_kg_m3",
+      "message": "Some occurrences use the default 1000 kg/m3 density.",
+      "severity": "warning",
+      "classification": "unverified",
+      "owner": "mechanical.material",
+      "component_refs": [
+        "geom_base",
+        "geom_elbow",
+        "geom_shoulder",
+        "geom_wrist"
+      ],
+      "blocking": false,
+      "remediation": "Declare material density before making rated load claims.",
+      "method": "declaration",
+      "evidence": {
+        "default_kg_m3": 1000.0
+      }
+    },
+    {
+      "code": "task_not_executed",
+      "location": "task-completion",
+      "message": "Preflight did not execute a task or verify a path.",
+      "severity": "warning",
+      "classification": "unverified",
+      "owner": "control.actions",
+      "component_refs": [],
+      "blocking": false,
+      "remediation": "Run the declared action with authoritative outcome observations.",
+      "method": "not-run",
+      "evidence": {}
+    },
+    {
+      "code": "hardware_not_verified",
+      "location": "hardware-verification",
+      "message": "No physical measurements or rated hardware qualification were evaluated.",
+      "severity": "warning",
+      "classification": "unverified",
+      "owner": "verification.hardware",
+      "component_refs": [],
+      "blocking": false,
+      "remediation": "Provide revision-bound physical/rating evidence using existing domain verification contracts.",
+      "method": "not-run",
+      "evidence": {}
+    }
+  ],
+  "completed_checks": [
+    "schema-and-declared-references",
+    "native-binding-and-initial-state"
+  ],
+  "native_initialization_verified": true,
+  "execution_verified": false,
+  "generated_configuration_sha256": "5dcdaf6074e5d08b0f3b15e9065e90ce46ca6038cca126ec888d0c7d8858132e",
+  "status": "ready"
+}

@@ -1,0 +1,112 @@
+{
+  "format": "forma.execution-readiness",
+  "version": 1,
+  "scope": "native-initialization",
+  "input_kind": "cad-build",
+  "input_sha256": "792a2788c34c170a8dc62cbda33e44b7f893646cd376bdf58dc6da34f83097ff",
+  "input_fingerprint": "5fd094b4a7e68893c266614160fa2532619799f8ef24b003d91bdd0d76088b6b",
+  "validator_sha256": "4d5493b110b3dcc1e5eff5c9eeec6bcb7c7844415cb1e9a7c80a8992b1ad0e02",
+  "artifacts": {
+    "base.step": "7aec3143eec160907d8107c62e2dce0e743b72dcef0d9cf09dcae571e6e4741c",
+    "roller.step": "01ab625c030eefaba70cadb1626080386130fbf60a0361230858bd3b1d30781d",
+    "payload.step": "74637bb495a03232e7c1649dbf9ca4b5b82eac349eeed79e11b6e5d6c83a0d4c"
+  },
+  "dependencies": {
+    "openforma": "0.4.2",
+    "formacad": "0.2.5",
+    "cadquery": "2.8.0",
+    "mujoco": "3.3.7",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "pydantic": "2.14.4"
+  },
+  "requirements": {
+    "free_bodies": [
+      "payload"
+    ],
+    "observations": [],
+    "actions": [],
+    "evidence": []
+  },
+  "findings": [
+    {
+      "code": "free_body_required",
+      "location": "free_bodies",
+      "message": "Required loose root is not declared free.",
+      "severity": "error",
+      "classification": "invalid",
+      "owner": "control.mobility",
+      "component_refs": [
+        "payload"
+      ],
+      "blocking": true,
+      "remediation": "Add the existing root ID to free_bodies or revise the requested mobility.",
+      "method": "declaration",
+      "evidence": {}
+    },
+    {
+      "code": "density_assumed",
+      "location": "density_kg_m3",
+      "message": "Some occurrences use the default 1000 kg/m3 density.",
+      "severity": "warning",
+      "classification": "unverified",
+      "owner": "mechanical.material",
+      "component_refs": [
+        "geom_base",
+        "geom_left",
+        "geom_payload",
+        "geom_right"
+      ],
+      "blocking": false,
+      "remediation": "Declare material density before making rated load claims.",
+      "method": "declaration",
+      "evidence": {
+        "default_kg_m3": 1000.0
+      }
+    },
+    {
+      "code": "native_blocked",
+      "location": "native-initialization",
+      "message": "Native checks did not run because prerequisites are blocked.",
+      "severity": "warning",
+      "classification": "unverified",
+      "owner": "control.native",
+      "component_refs": [],
+      "blocking": false,
+      "remediation": "Resolve the reported prerequisites, then rerun.",
+      "method": "not-run",
+      "evidence": {}
+    },
+    {
+      "code": "task_not_executed",
+      "location": "task-completion",
+      "message": "Preflight did not execute a task or verify a path.",
+      "severity": "warning",
+      "classification": "unverified",
+      "owner": "control.actions",
+      "component_refs": [],
+      "blocking": false,
+      "remediation": "Run the declared action with authoritative outcome observations.",
+      "method": "not-run",
+      "evidence": {}
+    },
+    {
+      "code": "hardware_not_verified",
+      "location": "hardware-verification",
+      "message": "No physical measurements or rated hardware qualification were evaluated.",
+      "severity": "warning",
+      "classification": "unverified",
+      "owner": "verification.hardware",
+      "component_refs": [],
+      "blocking": false,
+      "remediation": "Provide revision-bound physical/rating evidence using existing domain verification contracts.",
+      "method": "not-run",
+      "evidence": {}
+    }
+  ],
+  "completed_checks": [],
+  "native_initialization_verified": false,
+  "execution_verified": false,
+  "generated_configuration_sha256": null,
+  "status": "blocked"
+}

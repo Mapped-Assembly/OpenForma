@@ -1,0 +1,18 @@
+native-initialization: blocked
+Input fingerprint: 5fd094b4a7e68893c266614160fa2532619799f8ef24b003d91bdd0d76088b6b
+Native initialization verified: False; task execution verified: False
+[invalid] free_body_required (control.mobility; payload)
+  Required loose root is not declared free.
+  Next: Add the existing root ID to free_bodies or revise the requested mobility.
+[unverified] density_assumed (mechanical.material; geom_base, geom_left, geom_payload, geom_right)
+  Some occurrences use the default 1000 kg/m3 density.
+  Next: Declare material density before making rated load claims.
+[unverified] native_blocked (control.native; native-initialization)
+  Native checks did not run because prerequisites are blocked.
+  Next: Resolve the reported prerequisites, then rerun.
+[unverified] task_not_executed (control.actions; task-completion)
+  Preflight did not execute a task or verify a path.
+  Next: Run the declared action with authoritative outcome observations.
+[unverified] hardware_not_verified (verification.hardware; hardware-verification)
+  No physical measurements or rated hardware qualification were evaluated.
+  Next: Provide revision-bound physical/rating evidence using existing domain verification contracts.

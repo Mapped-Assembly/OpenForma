@@ -1,0 +1,12 @@
+native-initialization: ready
+Input fingerprint: 13cd52465bb7a482ea6c113ffe496689680fb52508da939140c39d176acf2956
+Native initialization verified: True; task execution verified: False
+[unverified] density_assumed (mechanical.material; geom_base, geom_x, geom_y, geom_z)
+  Some occurrences use the default 1000 kg/m3 density.
+  Next: Declare material density before making rated load claims.
+[unverified] task_not_executed (control.actions; task-completion)
+  Preflight did not execute a task or verify a path.
+  Next: Run the declared action with authoritative outcome observations.
+[unverified] hardware_not_verified (verification.hardware; hardware-verification)
+  No physical measurements or rated hardware qualification were evaluated.
+  Next: Provide revision-bound physical/rating evidence using existing domain verification contracts.

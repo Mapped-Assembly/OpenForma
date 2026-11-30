@@ -116,3 +116,14 @@ roller motion. Bind task completion to native body position/contact observations
 where relevant. Unsupported concave collision requires explicitly convex source
 occurrences; do not silently replace a hole by a solid hull. Read the physical
 execution section of `docs/declarative-mujoco-joints.md` for scope and limitations.
+
+## Unified execution preflight
+
+Before attempting native machine execution, use `machine readiness INPUT` (JSON
+output by default, `--human` for a readable report). Declare needed loose roots,
+observations and actions with `--require-free-body`, `--require-observation` and
+`--require-action`; do not infer task completion from a ready initialization.
+Resolve findings by owner/classification and preserve their exact component IDs.
+`--static-only` is declaration inspection, not native readiness. Unknown physical
+ratings, unsupported capabilities and unexecuted outcomes remain explicit.
+Read `docs/execution-readiness.md`; do not add duplicate validators or planners.

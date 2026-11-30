@@ -17,6 +17,16 @@ def _write(value, output):
 def register_parser(subparsers):
     parser = subparsers.add_parser("machine", help="Inspect and validate executable machine packages (no execution).")
     commands = parser.add_subparsers(dest="machine_command", required=True)
+    readiness = commands.add_parser("readiness", help="Aggregate scoped execution blockers without motion.")
+    readiness.add_argument("input", type=Path)
+    readiness.add_argument("--output")
+    readiness.add_argument("--human", action="store_true")
+    readiness.add_argument("--static-only", action="store_true")
+    readiness.add_argument("--require-free-body", action="append", default=[])
+    readiness.add_argument("--require-observation", action="append", default=[])
+    readiness.add_argument("--require-action", action="append", default=[])
+    readiness.add_argument("--require-evidence", choices=["task-completion", "hardware-verification"])
+    readiness.set_defaults(func=readiness_command)
     schema = commands.add_parser("schema", help="Print the machine package JSON Schema.")
     schema.add_argument("--output")
     schema.set_defaults(func=lambda args: _write(MachinePackage.model_json_schema(), args.output) or 0)
@@ -86,3 +96,20 @@ def build_cad_command(args: "Namespace") -> int:
     spec = CadMachineBuild.model_validate_json(args.request.read_bytes())
     print(build_cad_mujoco(spec, args.request.parent, args.output))
     return 0
+
+
+def readiness_command(args: Namespace) -> int:
+    """Write a structured or human readiness report; blocked reports return 2."""
+    from .readiness import execution_readiness, render_readiness
+    report = execution_readiness(args.input, static_only=args.static_only,
+        require_free_bodies=tuple(args.require_free_body), require_observations=tuple(args.require_observation),
+        require_actions=tuple(args.require_action), require_evidence=args.require_evidence)
+    if args.human:
+        value = render_readiness(report)
+        if args.output:
+            Path(args.output).write_text(value, encoding="utf-8")
+        else:
+            print(value, end="")
+    else:
+        _write(report.model_dump(mode="json"), args.output)
+    return 2 if report.status.value == "blocked" else 0

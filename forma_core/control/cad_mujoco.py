@@ -12,42 +12,21 @@ from pathlib import Path
 
 import numpy as np
 from opencad.assembly import deserialize_assembly_tree
-from pydantic import Field, FiniteFloat
 from scipy.spatial.transform import Rotation
 from scipy.spatial import ConvexHull
 
-from .models import AxisDefinition, ControlModel, MachineDefinition
+from .models import AxisDefinition, MachineDefinition
 from .mujoco_joints import (
     MujocoAxisBinding,
     MujocoJointAdapter,
     MujocoJointConfiguration,
     PhysicalLimits,
 )
-from .package import OpenCADIdentity, PackageArtifact
+from .package import PackageArtifact
 
 
-class PositionDrive(ControlModel):
-    """Control-side parameters in SI, except rate and neutral in degrees or mm."""
-
-    kp: FiniteFloat = Field(gt=0)
-    kv: FiniteFloat = Field(ge=0)
-    effort_limit: FiniteFloat = Field(gt=0)
-    max_rate: FiniteFloat = Field(gt=0)
-    neutral: FiniteFloat = 0
-
-
-class CadMachineBuild(ControlModel):
-    """Occurrence-to-local-STEP mapping and drives keyed by control axis ID."""
-
-    machine_id: str
-    name: str
-    mechanical: OpenCADIdentity
-    step_files: dict[str, str]
-    drives: dict[str, PositionDrive]
-    free_bodies: list[str] = Field(default_factory=list)
-    density_kg_m3: dict[str, FiniteFloat] = Field(default_factory=dict)
-    timestep_s: FiniteFloat = Field(default=0.002, ge=0.00005, le=0.002)
-    contact_time_constant_s: FiniteFloat = Field(default=0.02, gt=0)
+from .cad_contract import CadMachineBuild, PositionDrive, inspect_cad_inputs
+from .diagnostics import ExecutionContractError, ExecutionFinding
 
 
 def _numbers(values: Iterable[float]) -> str:
@@ -59,29 +38,12 @@ def _build(spec: CadMachineBuild, source: Path, stage: Path) -> None:
     """Generate assets in isolation and compile them through the runtime loader."""
     import cadquery as cq
 
+    findings = inspect_cad_inputs(spec, source)
+    if findings:
+        raise ExecutionContractError(findings[0])
     identity = spec.mechanical
-    if spec.contact_time_constant_s < 2 * spec.timestep_s:
-        raise ValueError("contact_time_constant_s must be at least twice timestep_s; native solver must not silently clamp it.")
     assembly = deserialize_assembly_tree(json.dumps(identity.assembly_snapshot))
-    occurrence_ids = {
-        ref
-        for component in assembly.components.values()
-        for ref in component.geometry_refs
-    }
-    if len(set(spec.free_bodies)) != len(spec.free_bodies) or not set(spec.free_bodies) <= set(assembly.root_ids):
-        raise ValueError("free_bodies must name unique assembly roots.")
-    if not set(spec.density_kg_m3) <= occurrence_ids or any(value <= 0 for value in spec.density_kg_m3.values()):
-        raise ValueError("density_kg_m3 requires positive densities keyed by geometry occurrence.")
-    if set(spec.step_files) != occurrence_ids:
-        raise ValueError(
-            "STEP files must cover exactly the assembly geometry occurrences."
-        )
     joints = {joint["id"]: joint for joint in identity.kinematic_joints}
-    movable = {key for key, joint in joints.items() if joint["type"] != "fixed"}
-    if set(identity.axis_joints.values()) != movable or set(spec.drives) != set(
-        identity.axis_joints
-    ):
-        raise ValueError("Each movable joint needs one axis and one position drive.")
 
     xml = ET.Element("mujoco", model=spec.name)
     ET.SubElement(xml, "compiler", angle="radian")
@@ -106,7 +68,7 @@ def _build(spec: CadMachineBuild, source: Path, stage: Path) -> None:
             hull_volume = ConvexHull(np.array([v.toTuple() for v in vertices])).volume
             solid_volume = solids[0].Volume()
             if hull_volume > solid_volume * 1.001 + 1e-6:
-                raise ValueError(f"unsupported_concave_collision: {ref}: convex volume {hull_volume:g} exceeds CAD volume {solid_volume:g}; supply convex CAD occurrences")
+                raise ExecutionContractError(ExecutionFinding(code="unsupported_concave_collision", location=f"step_files.{ref}", message="Convex collision volume exceeds source CAD volume.", classification="unsupported", owner="cad.collision", component_refs=[ref], remediation="Supply explicitly convex occurrences or use a verified concave-collision backend.", method="native-initialization", evidence={"convex_volume_mm3": float(hull_volume), "cad_volume_mm3": float(solid_volume)}))
             source_solids[path] = solids[0]
             name = f"mesh-{len(meshes)}"
             meshes[path] = name
@@ -243,7 +205,7 @@ def _build(spec: CadMachineBuild, source: Path, stage: Path) -> None:
             volume = solid.intersect(other).Volume()
             if volume > 1e-6:
                 adapter.close()
-                raise ValueError(f"initial_cad_interference: {other_ref}, {ref}: {volume:g} mm^3")
+                raise ExecutionContractError(ExecutionFinding(code="initial_cad_interference", location="mechanical.assembly_snapshot", message="CAD solids intersect at the declared neutral pose.", classification="infeasible", owner="cad.geometry", component_refs=[other_ref, ref], remediation="Revise the implicated geometry or neutral placement and rerun; do not disable collisions.", method="native-initialization", evidence={"intersection_mm3": float(volume), "scope": "declared neutral pose only"}))
         placed.append((ref, solid))
     adapter.close()
     (stage / "machine.json").write_text(

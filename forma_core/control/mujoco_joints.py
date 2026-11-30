@@ -17,6 +17,7 @@ from pydantic import Field, FiniteFloat, model_validator
 
 from .models import AdapterDiagnostics, AxisFeedback, ControlModel, Feedback, MachineDefinition
 from .package import AdapterContract, ObservationSpec, PackageArtifact, digest
+from .diagnostics import ExecutionContractError, ExecutionFinding, PhysicalStateError
 
 
 class PhysicalLimits(ControlModel):
@@ -157,7 +158,7 @@ class MujocoJointAdapter:
             raise ValueError("Every model actuator must have an explicit binding.")
         self._controls()
         mujoco.mj_forward(self.model, self.data)
-        self._physical_fault: str | None = None
+        self._physical_fault: PhysicalStateError | None = None
         self._initial_positions = self.data.xpos.copy()
         if self.config.physical_limits:
             self._check_physical_state()
@@ -167,7 +168,7 @@ class MujocoJointAdapter:
                     if self.model.actuator_forcelimited[actuator]:
                         lower, upper = self.model.actuator_forcerange[actuator]
                         if not lower <= required <= upper:
-                            raise ValueError(f"neutral_gravity_effort: {aid}: requires {required} N or Nm; range [{lower}, {upper}]")
+                            raise ExecutionContractError(ExecutionFinding(code="neutral_gravity_effort", location=f"bindings.{aid}", message="Declared actuator effort cannot support the neutral gravity load.", classification="infeasible", owner="control.actuation", component_refs=[aid, self._axes[aid].component_ref or aid], remediation="Review mass, support and actuator effort declarations; this is a neutral-pose check only.", method="native-initialization", evidence={"required_effort": required, "lower": float(lower), "upper": float(upper), "unit": "Nm" if self._axes[aid].unit == "degree" else "N"}))
 
     def _check_physical_state(self) -> None:
         """Latch invalid contact or native joint travel before completion reads."""
@@ -175,11 +176,11 @@ class MujocoJointAdapter:
         if limits is None:
             return
         if self._physical_fault:
-            raise RuntimeError(self._physical_fault)
+            raise self._physical_fault
         for contact in self.data.contact:
             if -float(contact.dist) * 1000 > limits.penetration_mm:
                 names = (self.model.geom(contact.geom1).name, self.model.geom(contact.geom2).name)
-                self._physical_fault = f"physical_penetration: {names}: {-float(contact.dist) * 1000:.6f} mm"
+                self._physical_fault = PhysicalStateError(ExecutionFinding(code="physical_penetration", location="native.contacts", message="Contact penetration exceeds the declared physical bound.", classification="infeasible", owner="control.contact", component_refs=list(names), remediation="Review initial placement, contact geometry and numerical resolution; retain the penetration guard.", method="native-initialization" if self.data.time == 0 else "simulation", evidence={"penetration_mm": -float(contact.dist) * 1000, "limit_mm": limits.penetration_mm, "time_s": float(self.data.time)}))
                 break
         if not self._physical_fault:
             for jid in range(self.model.njnt):
@@ -192,12 +193,12 @@ class MujocoJointAdapter:
                 position = self.data.qpos[self.model.jnt_qposadr[jid]]
                 lower, upper = self.model.jnt_range[jid]
                 if not lower - tolerance <= position <= upper + tolerance:
-                    self._physical_fault = f"physical_joint_limit: {self.model.joint(jid).name}: {position}"
+                    self._physical_fault = PhysicalStateError(ExecutionFinding(code="physical_joint_limit", location="native.joints", message="Observed joint position exceeds its native limit and allowed excursion.", classification="infeasible", owner="control.joints", component_refs=[self.model.joint(jid).name or str(jid)], remediation="Review neutral pose, drive settings and integration resolution without removing joint limits.", method="native-initialization" if self.data.time == 0 else "simulation", evidence={"position_native": float(position), "lower_native": float(lower), "upper_native": float(upper), "tolerance_native": tolerance, "time_s": float(self.data.time)}))
                     break
         if self._physical_fault:
             self.enabled = False
             self.data.ctrl[:] = 0
-            raise RuntimeError(self._physical_fault)
+            raise self._physical_fault
 
     def _verified_inputs(self) -> tuple[str, dict[str, bytes]]:
         """Load bounded, pinned MJCF/STL assets into an isolated virtual filesystem.
@@ -278,7 +279,7 @@ class MujocoJointAdapter:
     def _advance(self) -> None:
         """Advance bounded elapsed virtual time; reject unstable solver results."""
         if self._physical_fault:
-            raise RuntimeError(self._physical_fault)
+            raise self._physical_fault
         now = self.clock()
         elapsed = min(max(now - self.last_tick, 0), self.config.maximum_advance_s)
         self.last_tick = now
