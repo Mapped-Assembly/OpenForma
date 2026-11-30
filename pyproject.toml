@@ -26,6 +26,7 @@ classifiers = [
 ]
 dependencies = [
     "numpy>=1.24",
+    "formacad==0.2.5",
     "google-auth>=2.29.0",
     "json-repair>=0.30.0",
     "keyring>=25.0.0",
