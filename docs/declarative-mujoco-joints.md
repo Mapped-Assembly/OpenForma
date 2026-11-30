@@ -130,3 +130,67 @@ and task-specific acceptance criteria require separate evidence.
 
 The command compiles the bundle before publishing it to a new output directory.
 The resulting machine.json works with the existing joint adapter and validator.
+
+## Physical CAD execution guards
+
+CAD builds now disable native parent-body collision filtering and include a
+`physical_limits` policy: 0.2 mm penetration, 0.2 mm linear limit excursion and
+0.2 degree angular limit excursion. Checks run after each physics substep, not
+only at feedback samples. Violations latch an adapter fault and zero controls;
+MachineRuntime fails the active action. Reset requires a fresh adapter. Existing
+hand-authored configurations without this policy retain their previous behavior;
+regenerate adapter contracts/packages when adopting this version's observations.
+
+Compilation checks initial native contact and exact STEP intersection at the
+initialized neutral poses (rejecting common volume above 1e-6 mm³). Coincident or
+welded geometry therefore cannot evade initial checks through native filtering.
+Concavity is screened by tessellated convex-hull versus CAD solid volume, with
+0.1% relative and 1e-6 mm³ absolute tolerance. A failed screen reports
+`unsupported_concave_collision`; provide separate convex CAD occurrences. This
+numerical screen is not a general collision-fidelity certificate, and small
+features below its tolerance remain a limitation. Runtime checking is discrete
+per physics step, not a continuous swept-volume proof.
+
+The initial gravity bias at each driven scalar joint must fit its native force
+range. This is a neutral-pose static check only: no workspace-wide load guarantee,
+acceleration/transmission efficiency, driver rating, power or thermal assessment
+is implied. Density defaults remain 1000 kg/m³; override them explicitly per
+occurrence with `density_kg_m3`, for example `{"geom_payload": 7800}`. MuJoCo derives
+mass and inertia from the mesh and density. Values are declarations, not measured
+or vendor-qualified ratings.
+
+`free_bodies: ["payload_component_id"]` gives named assembly roots native free
+joints without actuators. Roots absent from this list remain fixed. This is a
+compiler mobility declaration, not a fake driven axis or new OpenCAD joint type.
+Non-root, duplicate and unknown IDs fail validation. Native contact/gravity owns
+payload motion; callers must explicitly declare which roots are loose.
+
+The adapter exposes simulated observations for completion conditions:
+
+- `body:<body-name>:x_mm`, `y_mm`, `z_mm`: absolute world coordinates.
+- `body:<body-name>:travel_mm`: displacement magnitude since adapter initialization
+  (not distance along a conveyor, cumulative path length, or per-action travel).
+- `geom:<geom-name>:normal_force_n`: sum of compressive native contact-normal forces
+  incident on that geom, not a directional press-force or material-quality metric.
+- `max_penetration_mm`: maximum penetration among current native contacts.
+
+Use directional position/height conditions to distinguish delivery from falling.
+Neither a force reading nor successful joint motion proves deformation, seal
+quality, grasp stability or hardware feasibility. Task-space IK and full process
+policies remain outside this adapter.
+
+### Numerical resolution and contact compliance
+
+CAD requests may declare `timestep_s` (0.00005–0.002 s; default 0.002) and
+`contact_time_constant_s` (default 0.02 s, damping ratio 1). These are emitted into
+native MJCF and bound by artifact hashes. The contact time constant must be at
+least twice the timestep; otherwise the builder rejects the request instead of
+allowing MuJoCo to silently clamp it. Neither parameter changes the physical
+acceptance limits. Defaults are retained for compatibility, not endorsed for
+every model's mass, geometry or gains.
+
+When a task faults, check support geometry, then compare integration resolutions
+and explicitly declared contact compliance. Record all attempted settings and
+compare outcome conditions as well as final positions. A pass at a coarse step
+alone is insufficient evidence of numerical convergence. Contact settings are
+simulation assumptions until calibrated against physical measurements.

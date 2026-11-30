@@ -104,3 +104,15 @@ fail before execution; do not remove guards to make a workflow complete.
 The older chemical choreography explicitly uses `legacy-unverified`; its inventory
 completion does not prove grasp, support or physical transfer. Read the strict
 migration section of `docs/virtual-workcells.md` before reusing it.
+
+## CAD-to-runtime physical readiness
+
+Generated CAD bundles use substep penetration/joint-limit guards, initial CAD
+interference checks and a neutral gravity/drive check. Treat failures as evidence;
+do not remove the policy, disable contacts or loosen bounds to complete a task.
+Declare loose root components with `free_bodies` and occurrence material densities
+with `density_kg_m3`. Unlisted roots are fixed; do not claim payload transport from
+roller motion. Bind task completion to native body position/contact observations
+where relevant. Unsupported concave collision requires explicitly convex source
+occurrences; do not silently replace a hole by a solid hull. Read the physical
+execution section of `docs/declarative-mujoco-joints.md` for scope and limitations.

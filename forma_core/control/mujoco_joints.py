@@ -16,7 +16,16 @@ from typing import Literal
 from pydantic import Field, FiniteFloat, model_validator
 
 from .models import AdapterDiagnostics, AxisFeedback, ControlModel, Feedback, MachineDefinition
-from .package import AdapterContract, PackageArtifact, digest
+from .package import AdapterContract, ObservationSpec, PackageArtifact, digest
+
+
+class PhysicalLimits(ControlModel):
+    """Declared simulation validity bounds, checked throughout integration."""
+
+    penetration_mm: FiniteFloat = Field(default=0.2, gt=0)
+    joint_linear_mm: FiniteFloat = Field(default=0.2, gt=0)
+    joint_angular_degree: FiniteFloat = Field(default=0.2, gt=0)
+    check_gravity_at_neutral: bool = True
 
 
 class MujocoAxisBinding(ControlModel):
@@ -51,6 +60,7 @@ class MujocoJointConfiguration(ControlModel):
     artifacts: list[PackageArtifact] = Field(min_length=1)
     bindings: dict[str, MujocoAxisBinding]
     maximum_advance_s: FiniteFloat = Field(default=0.02, gt=0, le=0.1)
+    physical_limits: PhysicalLimits | None = None
 
     @model_validator(mode="after")
     def references(self) -> MujocoJointConfiguration:
@@ -147,6 +157,47 @@ class MujocoJointAdapter:
             raise ValueError("Every model actuator must have an explicit binding.")
         self._controls()
         mujoco.mj_forward(self.model, self.data)
+        self._physical_fault: str | None = None
+        self._initial_positions = self.data.xpos.copy()
+        if self.config.physical_limits:
+            self._check_physical_state()
+            if self.config.physical_limits.check_gravity_at_neutral:
+                for aid, (_, dadr, actuator, _) in self._ids.items():
+                    required = float(self.data.qfrc_bias[dadr])
+                    if self.model.actuator_forcelimited[actuator]:
+                        lower, upper = self.model.actuator_forcerange[actuator]
+                        if not lower <= required <= upper:
+                            raise ValueError(f"neutral_gravity_effort: {aid}: requires {required} N or Nm; range [{lower}, {upper}]")
+
+    def _check_physical_state(self) -> None:
+        """Latch invalid contact or native joint travel before completion reads."""
+        limits = self.config.physical_limits
+        if limits is None:
+            return
+        if self._physical_fault:
+            raise RuntimeError(self._physical_fault)
+        for contact in self.data.contact:
+            if -float(contact.dist) * 1000 > limits.penetration_mm:
+                names = (self.model.geom(contact.geom1).name, self.model.geom(contact.geom2).name)
+                self._physical_fault = f"physical_penetration: {names}: {-float(contact.dist) * 1000:.6f} mm"
+                break
+        if not self._physical_fault:
+            for jid in range(self.model.njnt):
+                if not self.model.jnt_limited[jid]:
+                    continue
+                kind = self.model.jnt_type[jid]
+                if kind not in (self._mj.mjtJoint.mjJNT_HINGE, self._mj.mjtJoint.mjJNT_SLIDE):
+                    continue
+                tolerance = math.radians(limits.joint_angular_degree) if kind == self._mj.mjtJoint.mjJNT_HINGE else limits.joint_linear_mm / 1000
+                position = self.data.qpos[self.model.jnt_qposadr[jid]]
+                lower, upper = self.model.jnt_range[jid]
+                if not lower - tolerance <= position <= upper + tolerance:
+                    self._physical_fault = f"physical_joint_limit: {self.model.joint(jid).name}: {position}"
+                    break
+        if self._physical_fault:
+            self.enabled = False
+            self.data.ctrl[:] = 0
+            raise RuntimeError(self._physical_fault)
 
     def _verified_inputs(self) -> tuple[str, dict[str, bytes]]:
         """Load bounded, pinned MJCF/STL assets into an isolated virtual filesystem.
@@ -205,7 +256,12 @@ class MujocoJointAdapter:
         return AdapterContract(adapter_id="forma.mujoco-joints", mode="virtual", evidence="contact-physics",
                                configuration_sha256=self.config.sha256,
                                actuators={a: b.actuator for a, b in self.config.bindings.items()},
-                               handlers=["move"])
+                               handlers=["move"], observations={
+                                   "max_penetration_mm": ObservationSpec(path=["max_penetration_mm"], value_type="number", unit="mm"),
+                                   **{f"body:{self.model.body(i).name}:travel_mm": ObservationSpec(path=["body_travel_mm", self.model.body(i).name], value_type="number", unit="mm") for i in range(1, self.model.nbody)},
+                                   **{f"body:{self.model.body(i).name}:{axis}_mm": ObservationSpec(path=["body_position_mm", self.model.body(i).name, axis], value_type="number", unit="mm") for i in range(1, self.model.nbody) for axis in ("x", "y", "z")},
+                                   **{f"geom:{self.model.geom(i).name}:normal_force_n": ObservationSpec(path=["geom_normal_force_n", self.model.geom(i).name], value_type="number", unit="N") for i in range(self.model.ngeom)},
+                               })
 
     def _controls(self) -> None:
         """Evaluate declared PD effort or native position targets each physics step."""
@@ -221,6 +277,8 @@ class MujocoJointAdapter:
 
     def _advance(self) -> None:
         """Advance bounded elapsed virtual time; reject unstable solver results."""
+        if self._physical_fault:
+            raise RuntimeError(self._physical_fault)
         now = self.clock()
         elapsed = min(max(now - self.last_tick, 0), self.config.maximum_advance_s)
         self.last_tick = now
@@ -231,12 +289,16 @@ class MujocoJointAdapter:
         while self.remainder + 1e-10 >= self.model.opt.timestep:
             self._controls()
             self._mj.mj_step(self.model, self.data)
+            if self.config.physical_limits:
+                self._mj.mj_forward(self.model, self.data)
+                self._check_physical_state()
             self.remainder = max(0.0, self.remainder - self.model.opt.timestep)
             if (not self._np.isfinite(self.data.qpos).all() or not self._np.isfinite(self.data.qvel).all()
                     or any(w.number for w in self.data.warning)):
                 self.enabled = False
                 raise RuntimeError("MuJoCo reported nonfinite state or a solver warning.")
         self._mj.mj_forward(self.model, self.data)
+        self._check_physical_state()
 
     def apply(self, commands: Mapping[str, float | None], enabled: bool) -> None:
         """Validate the entire command before changing any target or advancing time."""
@@ -263,9 +325,19 @@ class MujocoJointAdapter:
 
     def observation(self) -> dict:
         """Return ground-truth body poses for existing viewers, never measured data."""
+        forces = {self.model.geom(i).name: 0.0 for i in range(self.model.ngeom)}
+        wrench = self._np.zeros(6)
+        for index, contact in enumerate(self.data.contact):
+            self._mj.mj_contactForce(self.model, self.data, index, wrench)
+            for geom in (contact.geom1, contact.geom2):
+                forces[self.model.geom(geom).name] += max(0.0, float(wrench[0]))
         return dict(provenance="simulated-ground-truth", time_s=float(self.data.time),
                     engine_version=self._mj.__version__, paused=not self.enabled,
                     contacts=int(self.data.ncon), configuration_sha256=self.config.sha256,
+                    max_penetration_mm=max((max(0.0, -float(c.dist) * 1000) for c in self.data.contact), default=0.0),
+                    body_travel_mm={self.model.body(i).name: float(self._np.linalg.norm(self.data.xpos[i] - self._initial_positions[i]) * 1000) for i in range(1, self.model.nbody)},
+                    body_position_mm={self.model.body(i).name: dict(zip(("x", "y", "z"), (self.data.xpos[i] * 1000).tolist())) for i in range(1, self.model.nbody)},
+                    geom_normal_force_n=forces,
                     bodies=[dict(index=i, position_mm=(self.data.xpos[i] * 1000).tolist(),
                                  rotation=self.data.xmat[i].tolist()) for i in range(1, self.model.nbody)])
 

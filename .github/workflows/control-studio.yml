@@ -36,11 +36,13 @@ jobs:
           cache: npm
           cache-dependency-path: examples/control_studio/package-lock.json
       - name: Install optional control host and test dependencies
-        run: python -m pip install -e ".[control,robot-sim]" httpx
+        run: python -m pip install -e ".[control,robot-sim]" httpx pytest
       - name: Build native firmware (required, not skipped)
         run: python -m forma_core.firmware.sil.build --output examples/control_studio/generated/firmware
       - name: Test control runtime, native firmware and service
         run: python -m unittest tests.control.test_runtime tests.control.test_client tests.control.test_service tests.control.test_package tests.control.test_tasks tests.control.test_mujoco_joints tests.control.test_cad_mujoco tests.firmware.test_sil -v
+      - name: Test physical CAD readiness and execution guards
+        run: python -m pytest tests/control/test_physical_handoff.py -q
       - name: Verify portable two-rover workcell
         if: runner.os == 'Linux'
         run: |

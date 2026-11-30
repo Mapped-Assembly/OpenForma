@@ -1,0 +1,143 @@
+{
+  "requirement": "Position a supported tool at three XYZ joint-space stations within 0.2 mm; no grasp or payload-transfer claim.",
+  "parts": {
+    "base": {
+      "kind": "box",
+      "size": [
+        120,
+        120,
+        20
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ]
+    },
+    "carriage": {
+      "kind": "box",
+      "size": [
+        20,
+        20,
+        20
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "components": {
+    "base": {
+      "part": "base",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "children": [
+        "x"
+      ]
+    },
+    "x": {
+      "part": "carriage",
+      "position": [
+        0,
+        0,
+        60
+      ],
+      "children": [
+        "y"
+      ]
+    },
+    "y": {
+      "part": "carriage",
+      "position": [
+        0,
+        35,
+        0
+      ],
+      "children": [
+        "z"
+      ]
+    },
+    "z": {
+      "part": "carriage",
+      "position": [
+        0,
+        0,
+        35
+      ],
+      "children": []
+    }
+  },
+  "joints": {
+    "x": {
+      "parent": "base",
+      "child": "x",
+      "type": "prismatic",
+      "axis": [
+        1,
+        0,
+        0
+      ],
+      "limits": [
+        0,
+        100
+      ]
+    },
+    "y": {
+      "parent": "x",
+      "child": "y",
+      "type": "prismatic",
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "limits": [
+        0,
+        100
+      ]
+    },
+    "z": {
+      "parent": "y",
+      "child": "z",
+      "type": "prismatic",
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "limits": [
+        -20,
+        30
+      ]
+    }
+  },
+  "targets": [
+    {
+      "x": 80,
+      "y": 60,
+      "z": 20
+    },
+    {
+      "x": 20,
+      "y": 30,
+      "z": -10
+    },
+    {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    }
+  ],
+  "name": "gantry",
+  "assumptions": [
+    "Synthetic dimensions and drive ratings, not vendor-qualified hardware.",
+    "Ideal scalar bearings/rails supply support; no rail compliance.",
+    "Unchanged compiler defaults: density 1000 kg/m^3, gravity, friction and convex mesh contact.",
+    "No geometry exclusions, pose overrides, custom controller or fabricated feedback."
+  ]
+}

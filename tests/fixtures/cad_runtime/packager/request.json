@@ -1,0 +1,246 @@
+{
+  "machine_id": "packager",
+  "name": "packager",
+  "mechanical": {
+    "format": "opencad-identity",
+    "assembly_snapshot": {
+      "version": 1,
+      "assembly": {
+        "id": "packager",
+        "name": "packager",
+        "root_ids": [
+          "bed",
+          "carton"
+        ],
+        "components": {
+          "bed": {
+            "id": "bed",
+            "name": "bed",
+            "child_ids": [
+              "pusher",
+              "head",
+              "gate"
+            ],
+            "geometry_refs": [
+              "geom_bed"
+            ],
+            "feature_refs": [],
+            "transform": {
+              "translation_mm": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "rotation_quaternion_xyzw": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            },
+            "metadata": {}
+          },
+          "pusher": {
+            "id": "pusher",
+            "name": "pusher",
+            "child_ids": [],
+            "geometry_refs": [
+              "geom_pusher"
+            ],
+            "feature_refs": [],
+            "transform": {
+              "translation_mm": [
+                -110.0,
+                0.0,
+                35.0
+              ],
+              "rotation_quaternion_xyzw": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            },
+            "metadata": {}
+          },
+          "head": {
+            "id": "head",
+            "name": "head",
+            "child_ids": [],
+            "geometry_refs": [
+              "geom_head"
+            ],
+            "feature_refs": [],
+            "transform": {
+              "translation_mm": [
+                60.0,
+                0.0,
+                100.0
+              ],
+              "rotation_quaternion_xyzw": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            },
+            "metadata": {}
+          },
+          "gate": {
+            "id": "gate",
+            "name": "gate",
+            "child_ids": [],
+            "geometry_refs": [
+              "geom_gate"
+            ],
+            "feature_refs": [],
+            "transform": {
+              "translation_mm": [
+                120.0,
+                0.0,
+                35.0
+              ],
+              "rotation_quaternion_xyzw": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            },
+            "metadata": {}
+          },
+          "carton": {
+            "id": "carton",
+            "name": "carton",
+            "child_ids": [],
+            "geometry_refs": [
+              "geom_carton"
+            ],
+            "feature_refs": [],
+            "transform": {
+              "translation_mm": [
+                -70.0,
+                70.0,
+                20.0
+              ],
+              "rotation_quaternion_xyzw": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            },
+            "metadata": {}
+          }
+        },
+        "metadata": {}
+      }
+    },
+    "kinematic_joints": [
+      {
+        "id": "joint_pusher",
+        "type": "prismatic",
+        "unit": "mm",
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "origin_mm": [
+          -110,
+          0,
+          35
+        ],
+        "lower_limit": 0,
+        "upper_limit": 100,
+        "parent_shape_id": "geom_bed",
+        "child_shape_id": "geom_pusher"
+      },
+      {
+        "id": "joint_head",
+        "type": "prismatic",
+        "unit": "mm",
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "origin_mm": [
+          60,
+          0,
+          100
+        ],
+        "lower_limit": -50,
+        "upper_limit": 10,
+        "parent_shape_id": "geom_bed",
+        "child_shape_id": "geom_head"
+      },
+      {
+        "id": "joint_gate",
+        "type": "revolute",
+        "unit": "radian",
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "origin_mm": [
+          120,
+          0,
+          35
+        ],
+        "lower_limit": -1.5707963267948966,
+        "upper_limit": 1.5707963267948966,
+        "parent_shape_id": "geom_bed",
+        "child_shape_id": "geom_gate"
+      }
+    ],
+    "joint_components": {
+      "joint_pusher": [
+        "bed",
+        "pusher"
+      ],
+      "joint_head": [
+        "bed",
+        "head"
+      ],
+      "joint_gate": [
+        "bed",
+        "gate"
+      ]
+    },
+    "axis_joints": {
+      "pusher": "joint_pusher",
+      "head": "joint_head",
+      "gate": "joint_gate"
+    }
+  },
+  "step_files": {
+    "geom_bed": "bed.step",
+    "geom_pusher": "pusher.step",
+    "geom_head": "head.step",
+    "geom_gate": "gate.step",
+    "geom_carton": "carton.step"
+  },
+  "drives": {
+    "pusher": {
+      "kp": 100000,
+      "kv": 100,
+      "effort_limit": 100,
+      "max_rate": 100
+    },
+    "head": {
+      "kp": 100000,
+      "kv": 100,
+      "effort_limit": 100,
+      "max_rate": 100
+    },
+    "gate": {
+      "kp": 8,
+      "kv": 0.3,
+      "effort_limit": 2,
+      "max_rate": 120
+    }
+  },
+  "timestep_s": 0.001
+}

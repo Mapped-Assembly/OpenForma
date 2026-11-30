@@ -1,0 +1,223 @@
+{
+  "machine_id": "gantry",
+  "name": "gantry",
+  "mechanical": {
+    "format": "opencad-identity",
+    "assembly_snapshot": {
+      "version": 1,
+      "assembly": {
+        "id": "gantry",
+        "name": "gantry",
+        "root_ids": [
+          "base"
+        ],
+        "components": {
+          "base": {
+            "id": "base",
+            "name": "base",
+            "child_ids": [
+              "x"
+            ],
+            "geometry_refs": [
+              "geom_base"
+            ],
+            "feature_refs": [],
+            "transform": {
+              "translation_mm": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "rotation_quaternion_xyzw": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            },
+            "metadata": {}
+          },
+          "x": {
+            "id": "x",
+            "name": "x",
+            "child_ids": [
+              "y"
+            ],
+            "geometry_refs": [
+              "geom_x"
+            ],
+            "feature_refs": [],
+            "transform": {
+              "translation_mm": [
+                0.0,
+                0.0,
+                60.0
+              ],
+              "rotation_quaternion_xyzw": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            },
+            "metadata": {}
+          },
+          "y": {
+            "id": "y",
+            "name": "y",
+            "child_ids": [
+              "z"
+            ],
+            "geometry_refs": [
+              "geom_y"
+            ],
+            "feature_refs": [],
+            "transform": {
+              "translation_mm": [
+                0.0,
+                35.0,
+                0.0
+              ],
+              "rotation_quaternion_xyzw": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            },
+            "metadata": {}
+          },
+          "z": {
+            "id": "z",
+            "name": "z",
+            "child_ids": [],
+            "geometry_refs": [
+              "geom_z"
+            ],
+            "feature_refs": [],
+            "transform": {
+              "translation_mm": [
+                0.0,
+                0.0,
+                35.0
+              ],
+              "rotation_quaternion_xyzw": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            },
+            "metadata": {}
+          }
+        },
+        "metadata": {}
+      }
+    },
+    "kinematic_joints": [
+      {
+        "id": "joint_x",
+        "type": "prismatic",
+        "unit": "mm",
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "origin_mm": [
+          0,
+          0,
+          60
+        ],
+        "lower_limit": 0,
+        "upper_limit": 100,
+        "parent_shape_id": "geom_base",
+        "child_shape_id": "geom_x"
+      },
+      {
+        "id": "joint_y",
+        "type": "prismatic",
+        "unit": "mm",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "origin_mm": [
+          0,
+          35,
+          0
+        ],
+        "lower_limit": 0,
+        "upper_limit": 100,
+        "parent_shape_id": "geom_x",
+        "child_shape_id": "geom_y"
+      },
+      {
+        "id": "joint_z",
+        "type": "prismatic",
+        "unit": "mm",
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "origin_mm": [
+          0,
+          0,
+          35
+        ],
+        "lower_limit": -20,
+        "upper_limit": 30,
+        "parent_shape_id": "geom_y",
+        "child_shape_id": "geom_z"
+      }
+    ],
+    "joint_components": {
+      "joint_x": [
+        "base",
+        "x"
+      ],
+      "joint_y": [
+        "x",
+        "y"
+      ],
+      "joint_z": [
+        "y",
+        "z"
+      ]
+    },
+    "axis_joints": {
+      "x": "joint_x",
+      "y": "joint_y",
+      "z": "joint_z"
+    }
+  },
+  "step_files": {
+    "geom_base": "base.step",
+    "geom_x": "carriage.step",
+    "geom_y": "carriage.step",
+    "geom_z": "carriage.step"
+  },
+  "drives": {
+    "x": {
+      "kp": 100000,
+      "kv": 100,
+      "effort_limit": 100,
+      "max_rate": 100
+    },
+    "y": {
+      "kp": 100000,
+      "kv": 100,
+      "effort_limit": 100,
+      "max_rate": 100
+    },
+    "z": {
+      "kp": 100000,
+      "kv": 100,
+      "effort_limit": 100,
+      "max_rate": 100
+    }
+  },
+  "timestep_s": 0.001
+}
