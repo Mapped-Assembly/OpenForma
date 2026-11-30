@@ -160,7 +160,15 @@ class CadHandoffTests(unittest.TestCase):
             np.testing.assert_allclose(
                 adapter.data.body("arm").xpos * 1000, [100, 62, 0], atol=1e-5
             )
+            self.assertTrue(np.all(adapter.model.geom_contype == 1))
+            self.assertTrue(np.all(adapter.model.geom_conaffinity == 1))
             adapter.close()
+
+            declaration.write_text(json.dumps({**request, "visual_only": ["fixed-copy"]}))
+            rejected = root / "masked"
+            self.assertEqual(main(["machine", "build-cad-mujoco", str(declaration),
+                                   "--output", str(rejected)]), 2)
+            self.assertFalse(rejected.exists())
 
             request["step_files"].pop("moving-copy")
             declaration.write_text(json.dumps(request))

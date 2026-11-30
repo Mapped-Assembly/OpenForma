@@ -42,8 +42,6 @@ class CadMachineBuild(ControlModel):
     mechanical: OpenCADIdentity
     step_files: dict[str, str]
     drives: dict[str, PositionDrive]
-    # Optional per-occurrence collision opt-out for CAD visualization geometry.
-    visual_only: list[str] = Field(default_factory=list)
 
 
 def _numbers(values: Iterable[float]) -> str:
@@ -65,11 +63,6 @@ def _build(spec: CadMachineBuild, source: Path, stage: Path) -> None:
     if set(spec.step_files) != occurrence_ids:
         raise ValueError(
             "STEP files must cover exactly the assembly geometry occurrences."
-        )
-    visual_only = set(spec.visual_only)
-    if visual_only - occurrence_ids:
-        raise ValueError(
-            "Visual-only references must identify assembly geometry occurrences."
         )
     joints = {joint["id"]: joint for joint in identity.kinematic_joints}
     movable = {key for key, joint in joints.items() if joint["type"] != "fixed"}
@@ -124,12 +117,9 @@ def _build(spec: CadMachineBuild, source: Path, stage: Path) -> None:
         bodies[key] = body
         parents[key] = parent_id
         for ref in component.geometry_refs:
-            geom = ET.SubElement(
+            ET.SubElement(
                 body, "geom", type="mesh", name=ref, mesh=occurrence_mesh[ref]
             )
-            if ref in visual_only:
-                geom.set("contype", "0")
-                geom.set("conaffinity", "0")
         for child in component.child_ids:
             add_body(child, body, key)
 

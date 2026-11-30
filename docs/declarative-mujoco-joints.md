@@ -125,9 +125,7 @@ Each axis in `mechanical.axis_joints` needs a position drive, for example
 Gains and effort limits use SI. Axis rates and optional neutral positions use
 degrees or millimetres. Native CAD limits determine travel. Bodies use component
 IDs; geoms retain geometry occurrence IDs. The generated mesh uses MuJoCo's
-default density and convex mesh collision. For CAD geometry that serves
-only as a visual shape, list its occurrence ID in the optional `visual_only`
-array to disable contact for that occurrence. Physical inertia, contact calibration,
+default density and convex mesh collision for every occurrence. Physical inertia, contact calibration,
 and task-specific acceptance criteria require separate evidence.
 
 The command compiles the bundle before publishing it to a new output directory.
