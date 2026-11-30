@@ -105,6 +105,7 @@ class MujocoJointAdapter:
         self._axes = {a.axis_id: a for a in self.config.definition.axes}
         self._ids: dict[str, tuple[int, int, int, float]] = {}
         self._targets: dict[str, float] = {}
+        self.step_observer: Callable[[], None] | None = None
         self.enabled = False
         self.last_tick = clock()
         self.remainder = 0.0
@@ -231,6 +232,9 @@ class MujocoJointAdapter:
         while self.remainder + 1e-10 >= self.model.opt.timestep:
             self._controls()
             self._mj.mj_step(self.model, self.data)
+            if self.step_observer is not None:
+                self._mj.mj_forward(self.model, self.data)
+                self.step_observer()
             self.remainder = max(0.0, self.remainder - self.model.opt.timestep)
             if (not self._np.isfinite(self.data.qpos).all() or not self._np.isfinite(self.data.qvel).all()
                     or any(w.number for w in self.data.warning)):

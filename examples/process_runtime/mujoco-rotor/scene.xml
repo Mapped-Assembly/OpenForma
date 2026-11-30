@@ -1,0 +1,5 @@
+<mujoco><option gravity="0 0 0" timestep=".002"/>
+<worldbody><body name="base"><geom type="box" pos="0 0 -.2" size=".2 .2 .02"/></body>
+<body name="rotor"><joint name="turn" axis="0 0 1" range="-60 60" damping=".1"/>
+<geom type="box" pos=".08 0 0" size=".08 .02 .02" mass="1"/></body></worldbody>
+<actuator><motor name="drive" joint="turn" ctrllimited="true" ctrlrange="-2 2"/></actuator></mujoco>

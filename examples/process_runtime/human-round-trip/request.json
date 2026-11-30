@@ -385,6 +385,7 @@
     }
   },
   "workcell": {
+    "execution_requirement": "kinematic-preview",
     "machine": {
       "definition": {
         "format": "forma.control-definition",

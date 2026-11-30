@@ -1827,6 +1827,7 @@
     }
   },
   "workcell": {
+    "execution_requirement": "kinematic-preview",
     "machine": {
       "format": "forma.machine-package",
       "version": 1,

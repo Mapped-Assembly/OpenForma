@@ -54,6 +54,8 @@ def render_workcell(request: dict[str, Any], trace: dict[str, Any], scene: dict[
     from PIL import Image, ImageDraw, ImageFont
 
     spec = VirtualWorkcell.model_validate(request['workcell'])
+    from .physics import verify_execution_receipt
+    verify_execution_receipt(spec, trace)
     payload = {k: v for k, v in trace.items() if k != 'trace_sha256'}
     if fingerprint(payload) != trace.get('trace_sha256') or fingerprint(spec) != trace['workcell_sha256']:
         raise ValueError('Trace or workcell hash mismatch.')
@@ -153,7 +155,8 @@ def render_workcell(request: dict[str, Any], trace: dict[str, Any], scene: dict[
             amount = frame['materials']['containers'][cid]['mass_g']
             draw.text((30+i*380, 660), f'{container.label}: {amount:.2f} g', font=medium, fill='#d4e7ee')
         draw.text((30, 701), f"Virtual material residual: {frame['materials']['residual_g']:.6f} g   |   Process: {frame['process_status']}", font=small, fill='#72e3b7')
-        draw.text((30, 734), 'Nominal inventory display; no liquid/contact solver. Agitation does not prove mixing or reaction.', font=small, fill='#a9bfcc')
+        note = 'MJCF contact dynamics; recorded native poses. Simulation does not establish real-world performance.' if spec.physics else 'Nominal inventory display; no liquid/contact solver. Agitation does not prove mixing or reaction.'
+        draw.text((30, 734), note, font=small, fill='#a9bfcc')
         draw.text((30, 761), 'Physical experiment NOT RUN. Manipulation paths are virtual; actuators are not designed.', font=small, fill='#ffd16e')
         images.append(image)
     durations = [max(20, round((b['time_s']-a['time_s'])*1000)) for a, b in zip(trace['frames'], trace['frames'][1:])] + [2500]

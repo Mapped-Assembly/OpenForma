@@ -91,8 +91,9 @@ completion dwell, rather than assuming the command plan proves arrival.
 This layer does not implement orientation-constrained IK, collision-free planning, free-base balance,
 walking, grasp recognition, food transfer, washing physics or task policies.
 A pelvis-supported G1 joint test is joint execution evidence, not a walking or
-kitchen benchmark. The offline ProcessRuntime workcell runner remains explicitly
-limited to its ideal adapter; this change does not relax that boundary.
+kitchen benchmark. The offline ProcessRuntime workcell runner accepts this adapter through a pinned
+`workcell.physics` declaration. See [MJCF workcell execution](mjcf-workcells.md).
+The local CLI supplies the package root; remote callers must use a trusted host.
 
 ## Regression checks
 

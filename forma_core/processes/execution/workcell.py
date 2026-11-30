@@ -1,4 +1,4 @@
-"""Declarative, ideal workcell execution over the existing process and machine runtimes.
+"""Declarative, fidelity-gated workcell execution over existing process and machine runtimes.
 
 This is an offline virtual host, not a hardware dispatcher or fluid solver. Material
 updates are conservative discrete transactions after observed motion completion.
@@ -7,17 +7,19 @@ from __future__ import annotations
 
 from copy import deepcopy
 from fractions import Fraction
+from pathlib import Path
 from typing import Any, Literal
 
 from pydantic import Field, model_validator
 
-from forma_core.control import MachineRuntime, VirtualAdapter
+from forma_core.control import MachineRuntime, VirtualAdapter, ControlError
 from forma_core.control.package import MachinePackage
 from forma_core.domains.base import DomainModel, Text, fingerprint, unique
 from .adapters import MachineProcessAdapter, VirtualProcessAdapter
 from .models import AdapterResult, MachineBinding, ProcessExecutionPlan, StepBinding, StepSubmission
 from .runtime import ProcessRuntime
 from .interactions import InteractionCommand, InteractionSpec, InteractionRuntime
+from .physics import WorkcellPhysics, PhysicsEvidence
 
 
 class Container(DomainModel):
@@ -71,6 +73,8 @@ class VirtualWorkcell(DomainModel):
     """Execution sidecar composing existing contracts; not an engineering IR."""
 
     machine: MachinePackage
+    execution_requirement: Literal['contact-physics', 'kinematic-preview'] = 'contact-physics'
+    physics: WorkcellPhysics | None = None
     verification_mode: Literal['strict', 'legacy-unverified'] = 'strict'
     interactions: InteractionSpec | None = None
     geometry_sha256: str = Field(pattern=r'^[a-f0-9]{64}$')
@@ -81,9 +85,24 @@ class VirtualWorkcell(DomainModel):
 
     @model_validator(mode='after')
     def references(self) -> VirtualWorkcell:
-        """Only allow the installed ideal adapter, known actions and resolvable effects."""
-        if self.machine.definition.backend != 'virtual' or self.machine.adapter != VirtualAdapter(self.machine.definition).describe():
-            raise ValueError('Offline workcells require the installed forma.ideal adapter.')
+        """Require the declared installed adapter, known actions and resolvable effects."""
+        if self.machine.definition.backend != 'virtual':
+            raise ValueError('Offline workcells cannot dispatch hardware.')
+        if self.execution_requirement == 'contact-physics':
+            if self.physics is None or self.machine.adapter.adapter_id != 'forma.mujoco-joints':
+                raise ValueError('Contact physics requires pinned MJCF and forma.mujoco-joints; no ideal fallback.')
+            if self.verification_mode != 'strict' or self.interactions is None:
+                raise ValueError('Contact physics requires strict entity declarations.')
+            if self.physics.configuration.definition != self.machine.definition:
+                raise ValueError('Physics and package machine definitions differ.')
+            if self.machine.adapter.configuration_sha256 != self.physics.configuration.sha256:
+                raise ValueError('Physics configuration fingerprint differs from adapter contract.')
+            if set(self.physics.bodies) != {e.body_id for e in self.interactions.entities}:
+                raise ValueError('Every entity must have exactly one native physics body binding.')
+            if self.interactions.mechanisms or any(e.initial_retention for e in self.interactions.entities):
+                raise ValueError('Physics requires native mechanisms; synthetic transmissions/retention are unsupported.')
+        elif self.physics is not None or self.machine.adapter != VirtualAdapter(self.machine.definition).describe():
+            raise ValueError('Kinematic previews require forma.ideal and no physics declaration.')
         unique([c.container_id for c in self.containers], 'container')
         unique([c.body_id for c in self.containers], 'container body')
         unique([p.phase_id for p in self.phases], 'phase')
@@ -154,6 +173,19 @@ class VirtualWorkcell(DomainModel):
                         raise ValueError('Entity does not provide the requested action.')
         elif any(p.before or p.after for p in self.phases):
             raise ValueError('Interaction actions require entity declarations.')
+        if self.physics:
+            previous = {a.axis_id: a.neutral for a in self.machine.definition.axes}
+            angular = {a.axis_id for a in self.machine.definition.axes if a.unit == 'degree'}
+            for phase in self.phases:
+                action = actions[phase.action_id]
+                if action.handler != 'move':
+                    raise ValueError('Physics workcells require declared scalar move targets.')
+                targets = dict(action.targets)
+                targets.update({axis: phase.parameters[p] for p, axis in action.parameter_axes.items()})
+                for axis, target in targets.items():
+                    if axis in angular and abs(target-previous[axis]) > self.physics.maximum_target_rotation_degree:
+                        raise ValueError(f'Joint trajectory discontinuity: {axis}; select a continuous bounded angle.')
+                previous.update(targets)
         return self
 
     def validate_plan(self, plan: ProcessExecutionPlan) -> None:
@@ -231,17 +263,19 @@ class MaterialLedger:
                 'mixing_homogeneity': 'unknown', 'physical_verification': 'not_run'}
 
 
-class IdealMachineHost:
+class OfflineMachineHost:
     """Offline host for the real MachineRuntime, with an explicit virtual clock."""
 
-    def __init__(self, package: MachinePackage) -> None:
+    def __init__(self, package: MachinePackage, physics: PhysicsEvidence | None = None) -> None:
         """Reject hardware packages before claiming and arming an in-memory machine."""
-        if package.definition.backend != 'virtual' or package.adapter != VirtualAdapter(package.definition).describe():
-            raise ValueError('Only forma.ideal packages are permitted here.')
+        adapter = physics.adapter if physics else None
+        expected = adapter.describe() if adapter else VirtualAdapter(package.definition).describe()
+        if package.definition.backend != 'virtual' or package.adapter != expected:
+            raise ValueError('Installed offline adapter differs from pinned package.')
         self.package = package.model_copy(deep=True)
         self.time = 0.0
         self.seq = 0
-        self.runtime = MachineRuntime(self.package.definition, package=self.package, clock=lambda: self.time)
+        self.runtime = MachineRuntime(self.package.definition, adapter, package=self.package, clock=lambda: self.time)
         self.session = self.runtime.claim('offline virtual workcell')['session_id']
         self.command('arm')
 
@@ -267,14 +301,23 @@ class IdealMachineHost:
         dt = self.package.definition.timing.update_ms / 1000
         while self.time < target - 1e-10:
             self.time = min(target, self.time + dt)
-            self.command('heartbeat')
-            self.runtime.tick()
+            try:
+                self.command('heartbeat')
+                self.runtime.tick()
+            except ControlError:
+                if self.runtime.state != 'FAULT':
+                    raise
+                return  # Preserve the failed native state for the next process poll.
+
+
+# Compatibility for existing explicit ideal-preview callers.
+IdealMachineHost = OfflineMachineHost
 
 
 class WorkcellAdapter(MachineProcessAdapter):
     """Compose feedback-gated phases with the existing model evaluator adapter."""
 
-    def __init__(self, spec: VirtualWorkcell, host: IdealMachineHost) -> None:
+    def __init__(self, spec: VirtualWorkcell, host: OfflineMachineHost) -> None:
         """Use a separate action key per phase; retain every completed action receipt."""
         super().__init__(host, spec.machine.definition.machine_id)
         self.spec = spec.model_copy(deep=True)
@@ -289,6 +332,7 @@ class WorkcellAdapter(MachineProcessAdapter):
         self.failure: str | None = None
         self.transfer_sources_checked: set[str] = set()
         self.interactions = InteractionRuntime(spec.interactions) if spec.interactions else None
+        self.physics = getattr(host, 'physics', None)
 
     def evidence_basis(self, plan: ProcessExecutionPlan, binding: StepBinding) -> str:
         """All inputs and results of this offline adapter remain illustrative."""
@@ -311,13 +355,18 @@ class WorkcellAdapter(MachineProcessAdapter):
             if self.interactions:
                 from .kinematics import body_transforms
                 positions = {key: value['simulated'] for key, value in self.host.runtime.snapshot()['axes'].items()}
-                self.interactions.update(body_transforms(self.spec, positions), positions)
+                if self.physics:
+                    self.physics.synchronize(self.interactions)
+                else:
+                    self.interactions.update(body_transforms(self.spec, positions), positions)
                 if phase.transfer and phase.phase_id not in self.transfer_sources_checked:
                     source = next(c.body_id for c in self.spec.containers if c.container_id == phase.transfer.source)
                     relation = self.interactions.parent.get(phase.transfer.entity)
                     if relation is None or relation[0] != source:
                         raise ValueError('Transfer source does not own or support the declared entity.')
                     self.transfer_sources_checked.add(phase.phase_id)
+                if self.physics and phase.phase_id not in self.interactions.started:
+                    self.physics.check_commands(phase.before, self.interactions)
                 self.interactions.commands(phase.before, phase.phase_id)
         except ValueError as exc:
             self.failure = str(exc)
@@ -333,6 +382,8 @@ class WorkcellAdapter(MachineProcessAdapter):
         try:
             if self.interactions:
                 trial = deepcopy(self.interactions)
+                if self.physics and phase.phase_id not in trial.finished:
+                    self.physics.check_commands(phase.after, trial)
                 trial.commands(phase.after, phase.phase_id, after=True)
                 if phase.transfer:
                     target = next(c.body_id for c in self.spec.containers if c.container_id == phase.transfer.target)
@@ -357,13 +408,58 @@ class WorkcellAdapter(MachineProcessAdapter):
 
 
 def simulate_workcell(plan: ProcessExecutionPlan, spec: VirtualWorkcell, run_id: str,
-                      submissions: dict[str, StepSubmission]) -> dict[str, Any]:
+                      submissions: dict[str, StepSubmission], *, package_root: Path | None = None) -> dict[str, Any]:
     """Run data-only choreography through both runtimes and retain a bounded pose trace."""
     spec = VirtualWorkcell.model_validate(spec.model_dump(mode='json'))
     spec.validate_plan(plan)
     if set(submissions) != {s.step_id for s in plan.process.steps}:
         raise ValueError('Each process step needs exactly one explicit scenario submission.')
-    host = IdealMachineHost(spec.machine)
+    physics = None
+    host_ref: list[OfflineMachineHost] = []
+    if spec.physics:
+        if package_root is None:
+            raise ValueError('MJCF execution requires a trusted host-supplied package root.')
+        physics = PhysicsEvidence(spec.physics, package_root, lambda: host_ref[0].time if host_ref else 0.)
+        import numpy as np
+        observed = physics.poses()
+        for entity in spec.interactions.entities:
+            if not np.allclose(observed[entity.body_id], entity.initial_pose_mm, atol=1e-5):
+                raise ValueError(f'Initial native/declared body pose mismatch: {entity.body_id}.')
+        native_names = set()
+        for entity in spec.interactions.entities:
+            binding = spec.physics.bodies[entity.body_id]
+            index = physics.ids[entity.body_id]
+            if entity.kind in {'actor', 'movable'}:
+                model = physics.adapter.model
+                geoms = range(model.body_geomadr[index], model.body_geomadr[index]+model.body_geomnum[index])
+                if not any(model.geom_contype[g] or model.geom_conaffinity[g] for g in geoms):
+                    raise ValueError(f'Moving body lacks enabled collision geometry: {entity.body_id}.')
+                if binding.body in native_names:
+                    raise ValueError('Moving entities must bind to distinct native bodies.')
+                native_names.add(binding.body)
+            if entity.kind == 'fixed':
+                ancestor = index
+                while ancestor:
+                    if physics.adapter.model.body_jntnum[ancestor]:
+                        raise ValueError('Fixed geometry cannot bind below a dynamic native joint.')
+                    ancestor = physics.adapter.model.body_parentid[ancestor]
+            if entity.kind == 'actor':
+                for axis in spec.machine.definition.axes:
+                    if axis.joint and entity.body_id in axis.joint.body_ids:
+                        joint = physics.adapter.model.joint(spec.physics.configuration.bindings[axis.axis_id].joint).id
+                        if physics.adapter.model.jnt_bodyid[joint] != index:
+                            raise ValueError('Actor body differs from its native actuator joint body.')
+            if entity.kind == 'movable':
+                model = physics.adapter.model
+                joints = range(model.body_jntadr[index], model.body_jntadr[index]+model.body_jntnum[index])
+                if not any(model.jnt_type[j] == physics.adapter._mj.mjtJoint.mjJNT_FREE for j in joints):
+                    raise ValueError('Movable payloads require native free joints; fixed visual proxies are not payload physics.')
+        if any(e.body_id not in spec.physics.grippers for e in spec.interactions.entities
+               if e.kind == 'actor' and 'grasp' in e.actions):
+            raise ValueError('Every grasp actor requires a native gripper contact declaration.')
+    host = OfflineMachineHost(spec.machine, physics)
+    host_ref.append(host)
+    host.physics = physics
     adapter = WorkcellAdapter(spec, host)
     runtime = ProcessRuntime(plan, run_id, adapter=adapter)
     frames: list[dict[str, Any]] = []
@@ -398,6 +494,8 @@ def simulate_workcell(plan: ProcessExecutionPlan, spec: VirtualWorkcell, run_id:
                      'machine_action': machine['action'], 'materials': adapter.ledger.snapshot(),
                      'interactions': adapter.interactions.snapshot() if adapter.interactions else None,
                      'process_event_sha256': state['last_event_sha256']}
+            if physics:
+                frame['physics'] = physics.receipt()
             frames.append(frame)
             # Preconditions, unsupported science and absent readings must not be papered over.
             if response['adapter'] is None or response['status'] in {'failed', 'unsupported'}:
@@ -424,7 +522,16 @@ def simulate_workcell(plan: ProcessExecutionPlan, spec: VirtualWorkcell, run_id:
             'fidelity': 'ideal-kinematics + conservative discrete transfers; no fluid, contact or reaction dynamics',
             'physical_verification': 'not_run',
             'interaction_verification': 'kinematic-anchors-only' if spec.interactions else 'unverified',
-            'verification_mode': spec.verification_mode}
+            'verification_mode': spec.verification_mode,
+            'execution_requirement': spec.execution_requirement,
+            'execution': {'adapter_id': spec.machine.adapter.adapter_id,
+                          'configuration_sha256': spec.machine.adapter.configuration_sha256,
+                          'pose_authority': 'mujoco' if physics else 'ideal-kinematics'}}
+        if physics:
+            result['physics'] = physics.receipt()
+            result['fidelity'] = 'MuJoCo contact dynamics + conservative discrete inventory'
+            result['interaction_verification'] = 'native-poses + anchor/contact/slip checks'
+
         if result['runtime']['status'] == 'completed' and plan.experiment:
             from forma_core.experiments.evaluation import compare_experiment
             trial = runtime.experiment_run('declarative virtual workcell')
@@ -433,5 +540,8 @@ def simulate_workcell(plan: ProcessExecutionPlan, spec: VirtualWorkcell, run_id:
         result['trace_sha256'] = fingerprint(result)
         return result
     finally:
-        host.command('hold')
-        host.command('disarm')
+        if host.runtime.state != 'FAULT':
+            host.command('hold')
+            host.command('disarm')
+        if physics:
+            physics.adapter.close()

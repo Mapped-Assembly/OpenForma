@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from typing import Annotated, Any, Literal
+from pathlib import Path
 from pydantic import Field, model_validator
 from forma_core.domains.base import DomainModel, Text
 from forma_core.domains.providers import DomainRegistry
@@ -53,7 +54,7 @@ class ProcessToolInput(DomainModel):
         return self
 
 
-def process_runtime_tool(payload: dict[str, Any], *, registry: DomainRegistry | None = None) -> dict[str, Any]:
+def process_runtime_tool(payload: dict[str, Any], *, registry: DomainRegistry | None = None, package_root: Path | None = None) -> dict[str, Any]:
     """Expose the same process scheduler to existing CLI/MCP domain dispatch."""
     request = ProcessToolInput.model_validate(payload)
     if request.action == 'schema':
@@ -65,7 +66,7 @@ def process_runtime_tool(payload: dict[str, Any], *, registry: DomainRegistry | 
         assert request.workcell is not None
         if registry is not None:
             raise ValueError('Virtual workcell simulation uses the installed evaluator registry.')
-        return simulate_workcell(request.plan, request.workcell, request.run_id, request.submissions)
+        return simulate_workcell(request.plan, request.workcell, request.run_id, request.submissions, package_root=package_root)
     runtime = ProcessRuntime(request.plan, request.run_id,
         adapter=ManualAdapter() if request.mode == 'manual' else VirtualProcessAdapter(registry))
     results = []
