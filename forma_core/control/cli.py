@@ -1,5 +1,6 @@
 """Machine package schema and validation for host coding agents."""
 import json
+from argparse import Namespace
 from pathlib import Path
 
 from .package import MachinePackage, import_opencad_identity, load_machine_package
@@ -30,6 +31,10 @@ def register_parser(subparsers):
     mujoco_validate.add_argument("configuration")
     mujoco_validate.add_argument("--output")
     mujoco_validate.set_defaults(func=validate_mujoco_command)
+    build = commands.add_parser("build-cad-mujoco", help="Compile a CAD assembly and position drives into a pinned MuJoCo bundle.")
+    build.add_argument("request", type=Path)
+    build.add_argument("--output", type=Path, required=True, help="New bundle directory.")
+    build.set_defaults(func=build_cad_command)
     identity = commands.add_parser("import-opencad", help="Preserve OpenCAD assembly/joint identities in a sidecar.")
     identity.add_argument("--assembly", required=True)
     identity.add_argument("--joints", required=True)
@@ -72,4 +77,12 @@ def validate_mujoco_command(args) -> int:
                 execution_verified=False, configuration_sha256=adapter.config.sha256,
                 axes=len(adapter.config.bindings), actuators=adapter.model.nu,
                 adapter=adapter.describe().model_dump(mode="json")), args.output)
+    return 0
+
+
+def build_cad_command(args: "Namespace") -> int:
+    """Build a local assembly relative to its JSON declaration."""
+    from .cad_mujoco import CadMachineBuild, build_cad_mujoco
+    spec = CadMachineBuild.model_validate_json(args.request.read_bytes())
+    print(build_cad_mujoco(spec, args.request.parent, args.output))
     return 0

@@ -102,3 +102,33 @@ action, units, bounds, disarm, authority, malformed targets, artifact tampering,
 missing dependencies, unique mappings, supported actuator semantics, complete
 actuator coverage, package identity and host discovery.
 
+
+## Build from FormaCAD parts
+
+With the robot-sim extra installed, run:
+
+```bash
+forma-core machine build-cad-mujoco request.json --output build/run-1
+forma-core machine validate-mujoco build/run-1/machine.json
+```
+
+The request contains `machine_id`, `name`, `mechanical` (the JSON produced by
+`machine import-opencad`), `step_files`, and `drives`. For example, two entries
+in `step_files` can map distinct geometry occurrence IDs to the same
+`parts/bracket.step`. Each file contains one solid authored in its component's
+local millimetre frame. Component transforms place these solids relative to
+their parents. Joint pivots and directions use the parent component's frame.
+Every native joint must follow an immediate edge of the component tree.
+
+Each axis in `mechanical.axis_joints` needs a position drive, for example
+`"turn": {"kp": 2, "kv": 0.1, "effort_limit": 1, "max_rate": 120}`.
+Gains and effort limits use SI. Axis rates and optional neutral positions use
+degrees or millimetres. Native CAD limits determine travel. Bodies use component
+IDs; geoms retain geometry occurrence IDs. The generated mesh uses MuJoCo's
+default density and convex mesh collision. For CAD geometry that serves
+only as a visual shape, list its occurrence ID in the optional `visual_only`
+array to disable contact for that occurrence. Physical inertia, contact calibration,
+and task-specific acceptance criteria require separate evidence.
+
+The command compiles the bundle before publishing it to a new output directory.
+The resulting machine.json works with the existing joint adapter and validator.
