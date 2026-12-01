@@ -119,6 +119,15 @@ execution section of `docs/declarative-mujoco-joints.md` for scope and limitatio
 
 ## Unified execution preflight
 
+For static fully bound native joint machines, `machine plan-joints CONFIG REQUEST`
+can search a sampled collision-aware joint path using OMPL and the pinned MJCF.
+Inspect `machine plan-joints-schema` and `docs/native-motion-planning.md` first.
+Preserve the request's exact configuration hash, start/goal, units and resolution.
+Search failure is not proof of infeasibility. A returned path is not a controller
+or execution receipt: explicitly author waypoints as actions, retain leases and
+fresh feedback, and rerun physical/readiness checks. Do not apply planner query
+poses to a live model or infer grasp/transfer from a planned joint path.
+
 Before attempting native machine execution, use `machine readiness INPUT` (JSON
 output by default, `--human` for a readable report). Declare needed loose roots,
 observations and actions with `--require-free-body`, `--require-observation` and
