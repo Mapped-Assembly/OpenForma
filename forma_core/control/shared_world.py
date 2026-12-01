@@ -21,6 +21,7 @@ class SharedWorld:
         self.model, self.data = self.native.model, self.native.data
         self.registry = MachineRegistry()
         self.members: dict[str, ScopedAdapter] = {}
+        self.reservations: dict[str, tuple[str, str]] = {}
         self.sequence = 0
         self.fault: str | None = None
         self.last_tick = clock()
@@ -51,6 +52,7 @@ class SharedWorld:
             return
         for runtime in self.registry.all():
             runtime.tick()
+        self.prune_reservations()
         self.remainder += elapsed
         try:
             dt = self.model.opt.timestep
@@ -74,12 +76,40 @@ class SharedWorld:
         for runtime in self.registry.all():
             runtime._output()
 
+    def prune_reservations(self) -> None:
+        """Release claims when machine ownership or active control is lost."""
+        for entity, (mid, session) in list(self.reservations.items()):
+            runtime = self.registry.get(mid)
+            if (not runtime.owner or runtime.owner["session_id"] != session
+                    or runtime.state in ("FAULT", "LINK_LOST")):
+                del self.reservations[entity]
+
+    def reserve(self, mid: str, session: str, entity: str, *, release: bool = False) -> dict:
+        """Acquire or release an advisory resource claim scoped to machine ownership."""
+        from .runtime import ControlError
+        runtime = self.registry.get(mid)
+        runtime._require_owner(session)
+        self.prune_reservations()
+        if self.fault or runtime.state in ("FAULT", "LINK_LOST"):
+            raise ControlError("reservation_unavailable")
+        if entity not in self.spec.entities:
+            raise ControlError("unknown_entity")
+        current = self.reservations.get(entity)
+        if current is not None and current != (mid, session):
+            raise ControlError("resource_reserved")
+        if release:
+            self.reservations.pop(entity, None)
+        else:
+            self.reservations[entity] = (mid, session)
+        return {"entity_id": entity, "reserved_by": None if release else mid}
+
     def snapshot(self) -> dict:
         """Return actual world poses, not an inferred inventory state."""
         return {
             "world_id": self.spec.world_id, "world_sha256": self.spec.sha256,
             "sequence": self.sequence, "time_s": float(self.data.time),
             "fault": self.fault, "provenance": "simulated-ground-truth",
+            "reservations": {e: owner[0] for e, owner in self.reservations.items()},
             "entities": {eid: {
                 "body": entity.body, "mobility": entity.mobility,
                 "position_mm": (self.data.body(entity.body).xpos * 1000).tolist(),
