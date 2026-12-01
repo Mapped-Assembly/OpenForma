@@ -17,6 +17,14 @@ def _write(value, output):
 def register_parser(subparsers):
     parser = subparsers.add_parser("machine", help="Inspect and validate executable machine packages (no execution).")
     commands = parser.add_subparsers(dest="machine_command", required=True)
+    plan = commands.add_parser('plan-joints', help='Search a sampled native joint path without execution.')
+    plan.add_argument('configuration', type=Path)
+    plan.add_argument('request', type=Path)
+    plan.add_argument('--output')
+    plan.set_defaults(func=plan_joints_command)
+    plan_schema = commands.add_parser('plan-joints-schema', help='Print the joint planning request schema.')
+    plan_schema.add_argument('--output')
+    plan_schema.set_defaults(func=plan_joints_schema_command)
     readiness = commands.add_parser("readiness", help="Aggregate scoped execution blockers without motion.")
     readiness.add_argument("input", type=Path)
     readiness.add_argument("--output")
@@ -124,3 +132,22 @@ def mechatronics_schema_command(args: Namespace) -> int:
     from .mechatronics import MechatronicContract
     _write(MechatronicContract.model_json_schema(), args.output)
     return 0
+
+
+def plan_joints_schema_command(args: Namespace) -> int:
+    """Expose request authoring without loading optional planning backends."""
+    from .planning import JointPlanRequest
+    _write(JointPlanRequest.model_json_schema(), args.output)
+    return 0
+
+
+def plan_joints_command(args: Namespace) -> int:
+    """Return a scoped geometric path or structured blockers, never dispatch it."""
+    from .planning import JointPlanRequest, JointPlanReport, plan_joint_path, _block, _finish
+    try:
+        request = JointPlanRequest.model_validate_json(args.request.read_bytes())
+        report = plan_joint_path(args.configuration, request)
+    except (ValueError, OSError) as error:
+        report = _finish(JointPlanReport(findings=[_block('planning_request_invalid', str(error))]))
+    _write(report.model_dump(mode='json'), args.output)
+    return 0 if report.status == 'planned' else 2

@@ -1,0 +1,57 @@
+{
+  "format": "forma.joint-plan",
+  "version": 1,
+  "status": "planned",
+  "scope": "sampled-native-joint-path",
+  "configuration_sha256": "705aca5106c7abaf2483ae021227b5563ff315acace9e65a21c8a3df6d14e6f5",
+  "request_sha256": "4a789aa4da0bd4957ab0ffbbe6423026cdaa70753c9f4c531de60dd1de4c360f",
+  "report_sha256": "cb927763e283f34df486b7e41185492674e0a9980a90f3e6547470ea8bc3f0fa",
+  "planner": "OMPL RRTConnect",
+  "versions": {
+    "ompl": "2.0.1",
+    "mujoco": "3.3.7"
+  },
+  "units": {
+    "a": "mm",
+    "b": "mm"
+  },
+  "joint_bindings": {
+    "a": "horizontal",
+    "b": "vertical"
+  },
+  "resolution": {
+    "a": 1.0,
+    "b": 1.0
+  },
+  "waypoints": [
+    {
+      "a": -70.0,
+      "b": 0.0
+    },
+    {
+      "a": -75.106540728695,
+      "b": 56.33758285359943
+    },
+    {
+      "a": -18.621638640218734,
+      "b": 53.26254853586377
+    },
+    {
+      "a": 37.86326344825753,
+      "b": 50.18751421812814
+    },
+    {
+      "a": 69.78433017377588,
+      "b": 48.44973346592033
+    },
+    {
+      "a": 70.0,
+      "b": 0.0
+    }
+  ],
+  "checked_states": 613,
+  "findings": [],
+  "execution_verified": false,
+  "continuous_collision_verified": false,
+  "collision_scope": "Native MJCF contact masks, exclusions and parent-body filtering; no added exclusions."
+}
