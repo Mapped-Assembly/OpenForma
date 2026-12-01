@@ -6,6 +6,7 @@ import time
 from pathlib import Path
 from typing import Callable, Mapping, Literal
 
+from .contact_evidence import body_evidence, native_contact_evidence
 from .models import AdapterDiagnostics, AxisFeedback, Feedback
 from .package import AdapterContract, MachinePackage, load_machine_package
 from .physics_world import MachineInstance, _compile_physics_world
@@ -110,10 +111,10 @@ class SharedWorld:
             "sequence": self.sequence, "time_s": float(self.data.time),
             "fault": self.fault, "provenance": "simulated-ground-truth",
             "reservations": {e: owner[0] for e, owner in self.reservations.items()},
+            "contacts": native_contact_evidence(self.model, self.data),
             "entities": {eid: {
                 "body": entity.body, "mobility": entity.mobility,
-                "position_mm": (self.data.body(entity.body).xpos * 1000).tolist(),
-                "quaternion_wxyz": self.data.body(entity.body).xquat.tolist(),
+                **body_evidence(self.model, self.data, entity.body),
             } for eid, entity in self.spec.entities.items()},
             "machines": {r.instance_id: r.snapshot() for r in self.registry.all()},
         }
@@ -188,6 +189,9 @@ class ScopedAdapter:
         ):
             obs[field] = {local: obs[field][native] for local, native in mapping.items()}
         obs.pop("bodies", None)
+        obs["contacts_native"] = native_contact_evidence(w.model, w.data)
+        obs["world_entities"] = {eid: body_evidence(w.model, w.data, entity.body)
+                                 for eid, entity in w.spec.entities.items()}
         obs.update(world_sha256=w.spec.sha256, world_sequence=w.sequence,
                    configuration_sha256=self.package.adapter.configuration_sha256,
                    paused=False)
