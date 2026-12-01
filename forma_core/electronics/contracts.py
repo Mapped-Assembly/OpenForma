@@ -61,6 +61,8 @@ class MotorConstants(DomainModel):
     back_emf_v_per_rad_s: Positive | None = None
     resistance_ohm: Nonnegative | None = None
     no_load_current_a: Nonnegative | None = None
+    continuous_current_limit_a: Positive | None = None
+    maximum_speed_rad_s: Positive | None = None
 
 
 class ControllerRatings(DomainModel):
