@@ -75,3 +75,31 @@ class SharedWorldTests(unittest.TestCase):
         self.world.tick()
         self.assertAlmostEqual(self.world.data.time, .02)
         self.assertTrue(all(not a.enabled for a in self.world.members.values()))
+
+    def test_resource_reservation(self) -> None:
+        """Conflicting claims cannot overwrite another session's claim."""
+        from forma_core.control.runtime import ControlError
+        left, right = self.world.registry.get("left"), self.world.registry.get("right")
+        a, b = left.claim("A"), right.claim("B")
+        self.world.reserve("left", a["session_id"], "payload")
+        with self.assertRaisesRegex(ControlError, "resource_reserved"):
+            self.world.reserve("right", b["session_id"], "payload")
+        left.release(a["session_id"])
+        self.assertEqual(self.world.reserve("right", b["session_id"], "payload")["reserved_by"], "right")
+
+    @unittest.skipUnless(importlib.util.find_spec("fastapi") and importlib.util.find_spec("httpx"),
+                         "Requires control extra and httpx")
+    def test_http_machine_scope(self) -> None:
+        """Existing protocol endpoints retain package and instance identities."""
+        from fastapi.testclient import TestClient
+        from forma_core.control.machine_server import create_app, PREFIX
+        app = create_app(self.root / "world.json", self.root / "output")
+        with TestClient(app) as client:
+            a = client.post(PREFIX + "/left/claim", json={"name":"A"}).json()
+            b = client.post(PREFIX + "/right/claim", json={"name":"B"}).json()
+            packet = dict(protocol_version=2, session_id=a["session_id"],
+                          lease_id=a["lease_id"], seq=1, op="arm")
+            self.assertEqual(client.post(PREFIX + "/right/command", json=packet).status_code,409)
+            self.assertEqual(client.get(PREFIX + "/left/state").json()["telemetry"]["machine_id"],"left")
+            self.assertEqual(client.get(PREFIX + "/right/capabilities").json()["definition"]["machine_id"],"slide-machine")
+            self.assertEqual(client.post(PREFIX + "/right/release",json={"session_id":b["session_id"]}).status_code,200)
