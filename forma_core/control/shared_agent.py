@@ -115,12 +115,12 @@ class SharedTaskRunner(MachineTaskRunner):
                             since = None
                             task.record["goal_verification"] = receipt
                             self._event(task, "goal_rejected", "Host predicates not satisfied.", evidence=receipt)
-                            self._command(task, "arm")
-                            raise ControlError("host_goal_not_verified")
+                            self._finish(task, "failed", "host_goal_not_verified")
+                            return self.get(task.record["task_id"], full=False)
                     await asyncio.sleep(.005)
                 else:
-                    self._command(task, "arm")
-                    raise ControlError("fresh_goal_evidence_timeout")
+                    self._finish(task, "failed", "fresh_goal_evidence_timeout")
+                    return self.get(task.record["task_id"], full=False)
             return await super().tool(task, name, inputs)
         if name == "inspect_machine":
             result = await super().tool(task, name, inputs)
