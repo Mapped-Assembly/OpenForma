@@ -30,6 +30,12 @@ units and requirements. The equivalent packet uses `op="path"`, `action_id`,
 `request`, `report`, `tracking_tolerance`, `start_tolerance`, and the ordinary v2
 session/lease/sequence fields. Acceptance returns `path_run_id`.
 
+For a planned tool pose, also pass `tool_target` from `machine plan-tool` and its
+`joint_request`/`joint_plan`. Admission checks that the last waypoint satisfies
+that native site pose. Completion then independently checks the actual native site
+position and orientation after the final fresh joint-action receipt. A tool mismatch
+fails the path even if all joint actions completed. See [tool pose planning](tool-pose-planning.md).
+
 Read `/api/control/v2/machines/{machine_id}/paths/{run_id}`, `client.path_result`,
 or the additive telemetry `path` field. The receipt includes original plan/model/
 package fingerprints, validated-state count, waypoint progress and each ordinary
@@ -88,7 +94,7 @@ new explicit command. Host restarts retain no active route to resume.
 
 ## Scope
 
-Static, fully bound scalar-joint native simulations only. Task-space IK, dynamic
+Static, fully bound scalar-joint native simulations only. Dynamic
 obstacles, free payload manipulation, continuous collision guarantees, hardware
 execution and process resource scheduling remain separate work. Planning may still
 fail dynamically, so native guards and observed completion cannot be omitted.

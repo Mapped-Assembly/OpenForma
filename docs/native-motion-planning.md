@@ -94,7 +94,8 @@ The OpenCAD assembly adapter remains the geometry/binding owner. This module add
 an optional planner adapter and request/result artifacts, not a replacement IR or
 new case-specific controller.
 
-Task-space IK and pose constraints, contact-aware manipulation, time parameterization,
+Generic endpoint site-pose IK is available through [tool planning](tool-pose-planning.md).
+Pose constraints along the whole path, contact-aware manipulation, time parameterization,
 and dynamic obstacles remain future work. The initial planner implementation was
 independent of capability-discovery PR #77 and extended main #76.
 

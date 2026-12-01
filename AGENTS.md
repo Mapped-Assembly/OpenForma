@@ -128,9 +128,16 @@ position action and explicit start/tracking tolerances. Do not manually register
 one temporary action per waypoint. Read `docs/runtime-path-dispatch.md`; maintain
 external heartbeats and treat interruptions as terminal until explicitly replanned.
 Search failure is not proof of infeasibility. A returned path is not a controller
-or execution receipt: explicitly author waypoints as actions, retain leases and
+or execution receipt: dispatch through registered actions, retain leases and
 fresh feedback, and rerun physical/readiness checks. Do not apply planner query
 poses to a live model or infer grasp/transfer from a planned joint path.
+
+For a tool goal, use `machine plan-tool CONFIG REQUEST` and its schema. Name an
+actual native MJCF site, world position in mm and unit quaternion in w,x,y,z order.
+Do not assume a robot's joint count, invent a tool site or reuse SO-101 workspace
+limits. Send the returned joint request/plan with `tool_target` through `op=path`
+so native tool position and orientation gate completion. Numerical search failure
+is unverified, not proof of unreachability. Read `docs/tool-pose-planning.md`.
 
 Before attempting native machine execution, use `machine readiness INPUT` (JSON
 output by default, `--human` for a readable report). Declare needed loose roots,

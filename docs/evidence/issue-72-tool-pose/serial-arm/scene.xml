@@ -1,0 +1,8 @@
+<mujoco><option gravity="0 0 0" timestep=".001"/><worldbody><geom name="environment" type="sphere" size=".02" pos="0 .4 0"/>
+<body name="upper"><joint name="shoulder" type="hinge" axis="0 0 1" range="-90 90"/>
+<geom type="capsule" fromto="0 0 0 .08 0 0" size=".004" mass=".1"/>
+<body name="lower" pos=".08 0 0"><joint name="elbow" type="hinge" axis="0 0 1" range="-100 100"/>
+<geom type="capsule" fromto="0 0 0 .06 0 0" size=".004" mass=".1"/>
+<body name="hand" pos=".06 0 0"><joint name="wrist" type="hinge" axis="0 0 1" range="-100 100"/>
+<geom type="capsule" fromto="0 0 0 .04 0 0" size=".004" mass=".05"/>
+<site name="tcp" pos=".04 0 0"/></body></body></body></worldbody><actuator><position name="drive_0" joint="shoulder" kp="0.2" kv="0.002"/><position name="drive_1" joint="elbow" kp="0.2" kv="0.002"/><position name="drive_2" joint="wrist" kp="0.2" kv="0.002"/></actuator></mujoco>

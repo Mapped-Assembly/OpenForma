@@ -1,0 +1,5 @@
+<mujoco><option gravity="0 0 0" timestep=".001"/><worldbody><geom name="barrier" type="box" size=".015 .035 .04" margin=".004"/>
+<body name="stage"><joint name="x" type="slide" axis="1 0 0" range="-.1 .1"/>
+<joint name="y" type="slide" axis="0 1 0" range="-.1 .1"/>
+<joint name="yaw" type="hinge" axis="0 0 1" range="-90 90"/>
+<geom name="carrier" type="sphere" size=".008" mass=".1"/><site name="tcp"/></body></worldbody><actuator><position name="drive_0" joint="x" kp="500" kv="20"/><position name="drive_1" joint="y" kp="500" kv="20"/><position name="drive_2" joint="yaw" kp="0.2" kv="0.002"/></actuator></mujoco>

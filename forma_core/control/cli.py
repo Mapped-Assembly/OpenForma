@@ -17,6 +17,14 @@ def _write(value, output):
 def register_parser(subparsers):
     parser = subparsers.add_parser("machine", help="Inspect and validate executable machine packages (no execution).")
     commands = parser.add_subparsers(dest="machine_command", required=True)
+    tool = commands.add_parser('plan-tool',help='Solve a declared native site pose and plan its joint path.')
+    tool.add_argument('configuration',type=Path)
+    tool.add_argument('request',type=Path)
+    tool.add_argument('--output')
+    tool.set_defaults(func=plan_tool_command)
+    tool_schema = commands.add_parser('plan-tool-schema',help='Print the native tool pose request schema.')
+    tool_schema.add_argument('--output')
+    tool_schema.set_defaults(func=plan_tool_schema_command)
     plan = commands.add_parser('plan-joints', help='Search a sampled native joint path without execution.')
     plan.add_argument('configuration', type=Path)
     plan.add_argument('request', type=Path)
@@ -151,3 +159,22 @@ def plan_joints_command(args: Namespace) -> int:
         report = _finish(JointPlanReport(findings=[_block('planning_request_invalid', str(error))]))
     _write(report.model_dump(mode='json'), args.output)
     return 0 if report.status == 'planned' else 2
+
+
+def plan_tool_schema_command(args: Namespace) -> int:
+    """Discover tool pose inputs without importing numerical backends."""
+    from .tool_planning import ToolPlanRequest
+    _write(ToolPlanRequest.model_json_schema(),args.output)
+    return 0
+
+
+def plan_tool_command(args: Namespace) -> int:
+    """Return IK plus checked joint-path data, never dispatch or arm a machine."""
+    from .tool_planning import ToolPlanRequest, ToolPlanReport, plan_tool_pose, _finish_tool
+    from .planning import _block
+    try:
+        report = plan_tool_pose(args.configuration,ToolPlanRequest.model_validate_json(args.request.read_bytes()))
+    except (ValueError,OSError) as error:
+        report = _finish_tool(ToolPlanReport(findings=[_block('tool_request_invalid',str(error))]))
+    _write(report.model_dump(mode='json'),args.output)
+    return 0 if report.status=='planned' else 2

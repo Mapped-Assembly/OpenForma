@@ -32,7 +32,7 @@ jobs:
       - name: Require backend imports and native planning regressions
         run: |
           python -c "import ompl, mujoco"
-          python -m pytest tests/control/test_planning.py tests/control/test_path_execution.py -q
+          python -m pytest tests/control/test_planning.py tests/control/test_path_execution.py tests/control/test_tool_planning.py -q
   control-and-native-firmware:
     strategy:
       fail-fast: false

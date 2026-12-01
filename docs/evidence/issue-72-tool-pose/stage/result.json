@@ -1,0 +1,479 @@
+{
+  "request": {
+    "format": "forma.tool-plan-request",
+    "version": 1,
+    "configuration_sha256": "344c49e2bc7dabe196e8fbcfc1d537906b577e6c5374cd9a1fbcf7f3d116b86f",
+    "start": {
+      "linear_u": -70.0,
+      "linear_v": 0.0,
+      "rotation": 0.0
+    },
+    "resolution": {
+      "linear_u": 1.0,
+      "linear_v": 1.0,
+      "rotation": 1.0
+    },
+    "target": {
+      "site": "tcp",
+      "frame": "world",
+      "position_mm": [
+        70.0,
+        0.0,
+        0.0
+      ],
+      "quaternion_wxyz": [
+        0.9659258262890683,
+        0.0,
+        0.0,
+        0.25881904510252074
+      ],
+      "position_tolerance_mm": 0.1,
+      "orientation_tolerance_degree": 0.1
+    },
+    "seeds": 4,
+    "random_seed": 0,
+    "max_evaluations": 2000,
+    "timeout_s": 5.0,
+    "path_timeout_s": 1.0,
+    "max_checks": 100000
+  },
+  "plan": {
+    "format": "forma.tool-plan",
+    "version": 1,
+    "status": "planned",
+    "request_sha256": "36bd8f9f8eef64e18f68dfb356d1b4908509cbf6f084753fdac7df521cb90dc1",
+    "report_sha256": "c80334f5269deff32d115eee02717347d9e8db549a14b1a5087e27d56e779218",
+    "configuration_sha256": "344c49e2bc7dabe196e8fbcfc1d537906b577e6c5374cd9a1fbcf7f3d116b86f",
+    "target": {
+      "site": "tcp",
+      "frame": "world",
+      "position_mm": [
+        70.0,
+        0.0,
+        0.0
+      ],
+      "quaternion_wxyz": [
+        0.9659258262890683,
+        0.0,
+        0.0,
+        0.25881904510252074
+      ],
+      "position_tolerance_mm": 0.1,
+      "orientation_tolerance_degree": 0.1
+    },
+    "solver": "scipy.optimize.least_squares:trf",
+    "versions": {
+      "scipy": "1.17.0",
+      "mujoco": "3.3.7"
+    },
+    "evaluations": 36,
+    "attempts": [
+      {
+        "pose": {
+          "site": "tcp",
+          "frame": "world",
+          "position_mm": [
+            70.0,
+            0.0,
+            0.0
+          ],
+          "quaternion_wxyz": [
+            0.9659258262890683,
+            0.0,
+            0.0,
+            0.25881904510252074
+          ],
+          "position_error_mm": 0.0,
+          "orientation_error_degree": 0.0,
+          "satisfied": true,
+          "provenance": "simulated-ground-truth"
+        },
+        "optimizer_status": 1,
+        "path_findings": []
+      }
+    ],
+    "joint_request": {
+      "format": "forma.joint-plan-request",
+      "version": 1,
+      "configuration_sha256": "344c49e2bc7dabe196e8fbcfc1d537906b577e6c5374cd9a1fbcf7f3d116b86f",
+      "start": {
+        "linear_u": -70.0,
+        "linear_v": 0.0,
+        "rotation": 0.0
+      },
+      "goal": {
+        "linear_u": 70.0,
+        "linear_v": 0.0,
+        "rotation": 30.0
+      },
+      "resolution": {
+        "linear_u": 1.0,
+        "linear_v": 1.0,
+        "rotation": 1.0
+      },
+      "timeout_s": 1.0,
+      "max_checks": 100000
+    },
+    "joint_plan": {
+      "format": "forma.joint-plan",
+      "version": 1,
+      "status": "planned",
+      "scope": "sampled-native-joint-path",
+      "configuration_sha256": "344c49e2bc7dabe196e8fbcfc1d537906b577e6c5374cd9a1fbcf7f3d116b86f",
+      "request_sha256": "a6c16e0c964bb18f345723df77e36c8f48ee8234aa0607e9be0ff48a0fa6c421",
+      "report_sha256": "3d86acf8b519fca03f0a559dc5e5feb8c1a02f20505a483c15f52a090c0010f3",
+      "planner": "OMPL RRTConnect",
+      "versions": {
+        "ompl": "2.0.1",
+        "mujoco": "3.3.7"
+      },
+      "units": {
+        "linear_u": "mm",
+        "linear_v": "mm",
+        "rotation": "degree"
+      },
+      "joint_bindings": {
+        "linear_u": "x",
+        "linear_v": "y",
+        "rotation": "yaw"
+      },
+      "resolution": {
+        "linear_u": 1.0,
+        "linear_v": 1.0,
+        "rotation": 1.0
+      },
+      "waypoints": [
+        {
+          "linear_u": -70.0,
+          "linear_v": 0.0,
+          "rotation": 0.0
+        },
+        {
+          "linear_u": -69.19056221049003,
+          "linear_v": 51.68847808773964,
+          "rotation": -36.90113098267357
+        },
+        {
+          "linear_u": -5.342155206964819,
+          "linear_v": 52.17477388940296,
+          "rotation": -15.388054929177528
+        },
+        {
+          "linear_u": 20.46519208105275,
+          "linear_v": 52.37133329044701,
+          "rotation": -6.692529840893755
+        },
+        {
+          "linear_u": 78.72856151877969,
+          "linear_v": 20.498777858982066,
+          "rotation": -22.481538514649415
+        },
+        {
+          "linear_u": 70.0,
+          "linear_v": 0.0,
+          "rotation": 30.0
+        }
+      ],
+      "checked_states": 723,
+      "findings": [],
+      "execution_verified": false,
+      "continuous_collision_verified": false,
+      "collision_scope": "Native MJCF contact masks, exclusions and parent-body filtering; no added exclusions."
+    },
+    "pose": {
+      "site": "tcp",
+      "frame": "world",
+      "position_mm": [
+        70.0,
+        0.0,
+        0.0
+      ],
+      "quaternion_wxyz": [
+        0.9659258262890683,
+        0.0,
+        0.0,
+        0.25881904510252074
+      ],
+      "position_error_mm": 0.0,
+      "orientation_error_degree": 0.0,
+      "satisfied": true,
+      "provenance": "simulated-ground-truth"
+    },
+    "findings": [],
+    "execution_verified": false
+  },
+  "receipt": {
+    "run_id": "76f81b6dad0c4fccb11a20e8dc19dad8",
+    "status": "completed",
+    "reason": "native_waypoint_feedback_satisfied",
+    "owner_id": "7fd2e27196f14a0e803787c497e17b67",
+    "command_seq": 3,
+    "action_id": "position",
+    "waypoints": [
+      {
+        "linear_u": -70.0,
+        "linear_v": 0.0,
+        "rotation": 0.0
+      },
+      {
+        "linear_u": -69.19056221049003,
+        "linear_v": 51.68847808773964,
+        "rotation": -36.90113098267357
+      },
+      {
+        "linear_u": -5.342155206964819,
+        "linear_v": 52.17477388940296,
+        "rotation": -15.388054929177528
+      },
+      {
+        "linear_u": 20.46519208105275,
+        "linear_v": 52.37133329044701,
+        "rotation": -6.692529840893755
+      },
+      {
+        "linear_u": 78.72856151877969,
+        "linear_v": 20.498777858982066,
+        "rotation": -22.481538514649415
+      },
+      {
+        "linear_u": 70.0,
+        "linear_v": 0.0,
+        "rotation": 30.0
+      }
+    ],
+    "model_sha256": "ac3f0700b2c53b4bcc4fe19580585d6f919a543d93dbe42d42bf8599953912af",
+    "configuration_sha256": "344c49e2bc7dabe196e8fbcfc1d537906b577e6c5374cd9a1fbcf7f3d116b86f",
+    "package_sha256": "f22d015f7817536ad5ef340e1961df9d27c1eb11527556381498ad75ae217ef6",
+    "definition_sha256": "7032baff25e72eda33b74e806483d32c52ce93550e6f6812f54190baea969de6",
+    "tool_target": {
+      "site": "tcp",
+      "frame": "world",
+      "position_mm": [
+        70.0,
+        0.0,
+        0.0
+      ],
+      "quaternion_wxyz": [
+        0.9659258262890683,
+        0.0,
+        0.0,
+        0.25881904510252074
+      ],
+      "position_tolerance_mm": 0.1,
+      "orientation_tolerance_degree": 0.1
+    },
+    "report_sha256": "3d86acf8b519fca03f0a559dc5e5feb8c1a02f20505a483c15f52a090c0010f3",
+    "validated_states": 261,
+    "waypoint_count": 5,
+    "completed_waypoints": 5,
+    "actions": [
+      {
+        "run_id": "5ec9ae70324945e98120fe5c06b5cbfb",
+        "action_id": "position",
+        "command_seq": 3,
+        "owner_id": "7fd2e27196f14a0e803787c497e17b67",
+        "status": "completed",
+        "reason": "feedback_criteria_satisfied",
+        "parameters": {
+          "linear_u": -69.19056221049003,
+          "linear_v": 51.68847808773964,
+          "rotation": -36.90113098267357
+        },
+        "targets": {
+          "linear_u": -69.19056221049003,
+          "linear_v": 51.68847808773964,
+          "rotation": -36.90113098267357
+        },
+        "started_uptime_ms": 0,
+        "completed_uptime_ms": 5420,
+        "package_sha256": "f22d015f7817536ad5ef340e1961df9d27c1eb11527556381498ad75ae217ef6",
+        "adapter_id": "forma.mujoco-joints",
+        "configuration_sha256": "344c49e2bc7dabe196e8fbcfc1d537906b577e6c5374cd9a1fbcf7f3d116b86f",
+        "adapter_version": 1,
+        "provenance": "contact-physics",
+        "feedback_source": "simulated",
+        "evidence": {
+          "feedback_sequence": 548,
+          "positions": {
+            "linear_u": -69.19056860537302,
+            "linear_v": 51.68806972804312,
+            "rotation": -36.90113098267321
+          },
+          "observations": {},
+          "dwell_s": 0.09999999999999787,
+          "command_motion_complete": true
+        }
+      },
+      {
+        "run_id": "0460e4542b4f4d65bf244f6da8ce578f",
+        "action_id": "position",
+        "command_seq": 3,
+        "owner_id": "7fd2e27196f14a0e803787c497e17b67",
+        "status": "completed",
+        "reason": "feedback_criteria_satisfied",
+        "parameters": {
+          "linear_u": -5.342155206964819,
+          "linear_v": 52.17477388940296,
+          "rotation": -15.388054929177528
+        },
+        "targets": {
+          "linear_u": -5.342155206964819,
+          "linear_v": 52.17477388940296,
+          "rotation": -15.388054929177528
+        },
+        "started_uptime_ms": 5420,
+        "completed_uptime_ms": 12060,
+        "package_sha256": "f22d015f7817536ad5ef340e1961df9d27c1eb11527556381498ad75ae217ef6",
+        "adapter_id": "forma.mujoco-joints",
+        "configuration_sha256": "344c49e2bc7dabe196e8fbcfc1d537906b577e6c5374cd9a1fbcf7f3d116b86f",
+        "adapter_version": 1,
+        "provenance": "contact-physics",
+        "feedback_source": "simulated",
+        "evidence": {
+          "feedback_sequence": 1212,
+          "positions": {
+            "linear_u": -5.34251632519294,
+            "linear_v": 52.174771138977604,
+            "rotation": -15.388054929177638
+          },
+          "observations": {},
+          "dwell_s": 0.09999999999999787,
+          "command_motion_complete": true
+        }
+      },
+      {
+        "run_id": "ecd3ea15b7a045d6b8e6dc330867d4fd",
+        "action_id": "position",
+        "command_seq": 3,
+        "owner_id": "7fd2e27196f14a0e803787c497e17b67",
+        "status": "completed",
+        "reason": "feedback_criteria_satisfied",
+        "parameters": {
+          "linear_u": 20.46519208105275,
+          "linear_v": 52.37133329044701,
+          "rotation": -6.692529840893755
+        },
+        "targets": {
+          "linear_u": 20.46519208105275,
+          "linear_v": 52.37133329044701,
+          "rotation": -6.692529840893755
+        },
+        "started_uptime_ms": 12060,
+        "completed_uptime_ms": 14880,
+        "package_sha256": "f22d015f7817536ad5ef340e1961df9d27c1eb11527556381498ad75ae217ef6",
+        "adapter_id": "forma.mujoco-joints",
+        "configuration_sha256": "344c49e2bc7dabe196e8fbcfc1d537906b577e6c5374cd9a1fbcf7f3d116b86f",
+        "adapter_version": 1,
+        "provenance": "contact-physics",
+        "feedback_source": "simulated",
+        "evidence": {
+          "feedback_sequence": 1494,
+          "positions": {
+            "linear_u": 20.464636864163257,
+            "linear_v": 52.3713290616862,
+            "rotation": -6.692529840894191
+          },
+          "observations": {},
+          "dwell_s": 0.09999999999999787,
+          "command_motion_complete": true
+        }
+      },
+      {
+        "run_id": "12e3ed399c7f42719dd4cf9984bf732c",
+        "action_id": "position",
+        "command_seq": 3,
+        "owner_id": "7fd2e27196f14a0e803787c497e17b67",
+        "status": "completed",
+        "reason": "feedback_criteria_satisfied",
+        "parameters": {
+          "linear_u": 78.72856151877969,
+          "linear_v": 20.498777858982066,
+          "rotation": -22.481538514649415
+        },
+        "targets": {
+          "linear_u": 78.72856151877969,
+          "linear_v": 20.498777858982066,
+          "rotation": -22.481538514649415
+        },
+        "started_uptime_ms": 14880,
+        "completed_uptime_ms": 20960,
+        "package_sha256": "f22d015f7817536ad5ef340e1961df9d27c1eb11527556381498ad75ae217ef6",
+        "adapter_id": "forma.mujoco-joints",
+        "configuration_sha256": "344c49e2bc7dabe196e8fbcfc1d537906b577e6c5374cd9a1fbcf7f3d116b86f",
+        "adapter_version": 1,
+        "provenance": "contact-physics",
+        "feedback_source": "simulated",
+        "evidence": {
+          "feedback_sequence": 2102,
+          "positions": {
+            "linear_u": 78.72818276071534,
+            "linear_v": 20.498985055845502,
+            "rotation": -22.48153851464931
+          },
+          "observations": {},
+          "dwell_s": 0.09999999999999787,
+          "command_motion_complete": true
+        }
+      },
+      {
+        "run_id": "1ef62f77c9c24b7a9a489fb6f750e48d",
+        "action_id": "position",
+        "command_seq": 3,
+        "owner_id": "7fd2e27196f14a0e803787c497e17b67",
+        "status": "completed",
+        "reason": "feedback_criteria_satisfied",
+        "parameters": {
+          "linear_u": 70.0,
+          "linear_v": 0.0,
+          "rotation": 30.0
+        },
+        "targets": {
+          "linear_u": 70.0,
+          "linear_v": 0.0,
+          "rotation": 30.0
+        },
+        "started_uptime_ms": 20960,
+        "completed_uptime_ms": 26420,
+        "package_sha256": "f22d015f7817536ad5ef340e1961df9d27c1eb11527556381498ad75ae217ef6",
+        "adapter_id": "forma.mujoco-joints",
+        "configuration_sha256": "344c49e2bc7dabe196e8fbcfc1d537906b577e6c5374cd9a1fbcf7f3d116b86f",
+        "adapter_version": 1,
+        "provenance": "contact-physics",
+        "feedback_source": "simulated",
+        "evidence": {
+          "feedback_sequence": 2648,
+          "positions": {
+            "linear_u": 70.00020981093029,
+            "linear_v": 0.0004927349876636114,
+            "rotation": 29.99999999996269
+          },
+          "observations": {},
+          "dwell_s": 0.09999999999999787,
+          "command_motion_complete": true
+        }
+      }
+    ],
+    "started_uptime_ms": 0,
+    "completed_uptime_ms": 26420,
+    "tool_evidence": {
+      "site": "tcp",
+      "frame": "world",
+      "position_mm": [
+        70.00020981093029,
+        0.0004927349876636114,
+        0.0
+      ],
+      "quaternion_wxyz": [
+        0.9659258262891526,
+        0.0,
+        0.0,
+        0.25881904510220627
+      ],
+      "position_error_mm": 0.0005355449509943078,
+      "orientation_error_degree": 3.730790641356705e-11,
+      "satisfied": true,
+      "provenance": "simulated-ground-truth",
+      "feedback_sequence": 2648
+    }
+  }
+}

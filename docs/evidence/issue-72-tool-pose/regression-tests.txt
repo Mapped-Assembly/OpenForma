@@ -1,0 +1,21 @@
+...................................................................... [ 29%]
+............................................................... [ 56%]
+..........................................ssssss........................ [ 86%]
+................................                                         [100%]
+=============================== warnings summary ===============================
+../../../../opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] tests/control/test_so101.py:23: Run setup_so101.py with the robot-sim extra first
+SKIPPED [1] tests/control/test_so101.py:53: Run setup_so101.py with the robot-sim extra first
+SKIPPED [1] tests/control/test_so101.py:66: Run setup_so101.py with the robot-sim extra first
+SKIPPED [1] tests/control/test_so101.py:39: Run setup_so101.py with the robot-sim extra first
+SKIPPED [1] tests/control/test_so101.py:103: Optional simulation/web dependencies required
+SKIPPED [1] tests/control/test_so101.py:114: Optional simulation/web dependencies required
+231 passed, 6 skipped, 1 warning, 11 subtests passed in 54.50s

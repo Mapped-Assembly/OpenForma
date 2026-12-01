@@ -78,6 +78,20 @@ def _finish(report: JointPlanReport) -> JointPlanReport:
     return report
 
 
+def native_planning_findings(adapter: MujocoJointAdapter) -> list[ExecutionFinding]:
+    """Share the supported static-scene boundary across joint and tool planning."""
+    import mujoco
+    model = adapter.model
+    bound = {model.joint(b.joint).id for b in adapter.config.bindings.values()}
+    if bound != set(range(model.njnt)) or model.neq or model.nmocap or model.nflex or model.ntendon:
+        return [_block('planning_scene_unsupported',
+            'Unbound/free joints, equality constraints, mocap, flex and tendons require a different planning model.', 'unsupported')]
+    if (model.opt.disableflags & int(mujoco.mjtDisableBit.mjDSBL_CONTACT)
+            or not any(model.geom_contype) or not any(model.geom_conaffinity)):
+        return [_block('planning_collision_disabled', 'Native contact checking is disabled or has no active mask coverage.', 'unsupported')]
+    return []
+
+
 def plan_joint_path(configuration_path: str | Path, request: JointPlanRequest) -> JointPlanReport:
     """Search an isolated model; never accept or modify a live adapter/runtime.
 
@@ -116,14 +130,8 @@ def plan_joint_path(configuration_path: str | Path, request: JointPlanRequest) -
         report.units = {a.axis_id: a.unit for a in axes}
         report.joint_bindings = {aid: binding.joint for aid, binding in config.bindings.items()}
         report.resolution = dict(request.resolution)
-        bound = {model.joint(b.joint).id for b in config.bindings.values()}
-        if bound != set(range(model.njnt)) or model.neq or model.nmocap or model.nflex or model.ntendon:
-            report.findings.append(_block('planning_scene_unsupported',
-                'Unbound/free joints, equality constraints, mocap, flex and tendons require a different planning model.', 'unsupported'))
-            return _finish(report)
-        if (model.opt.disableflags & int(mujoco.mjtDisableBit.mjDSBL_CONTACT)
-                or not any(model.geom_contype) or not any(model.geom_conaffinity)):
-            report.findings.append(_block('planning_collision_disabled', 'Native contact checking is disabled or has no active mask coverage.', 'unsupported'))
+        report.findings.extend(native_planning_findings(adapter))
+        if report.findings:
             return _finish(report)
         data = mujoco.MjData(model)
         addresses = [int(model.jnt_qposadr[model.joint(config.bindings[n].joint).id]) for n in names]
