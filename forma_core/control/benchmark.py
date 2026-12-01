@@ -139,7 +139,9 @@ async def run_suite(path: Path, output: Path, worker: Path, model: str,
                         "failed_or_error": sum(not r["verified"] for r in results)}
     hashes = {r.get("package_sha256") for r in results}
     report["same_machine_package"] = len(hashes) == 1 and None not in hashes
-    report["release_gate_passed"] = report["same_machine_package"] and all(r["verified"] for r in results)
+    report["positive_case_gate_passed"] = report["same_machine_package"] and all(r["verified"] for r in results)
+    report["release_gate_passed"] = False
+    report["remaining_gates"] = ["independent negative-case and interruption/replan evidence", "installed-wheel provenance", "review of physical contact/lift history and meaningful topology variation"]
     write_json(output/"report.json",report)
     return report
 
@@ -157,7 +159,7 @@ def main() -> None:
         parser.error("Timeout must be positive and at most 900 seconds")
     report = asyncio.run(run_suite(args.suite,args.output,args.worker,args.model,args.timeout))
     print(json.dumps(report,indent=2))
-    raise SystemExit(0 if report["release_gate_passed"] else 1)
+    raise SystemExit(0 if report["positive_case_gate_passed"] else 1)
 
 
 if __name__ == "__main__":
