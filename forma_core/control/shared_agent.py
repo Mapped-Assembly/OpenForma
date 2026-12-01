@@ -1,7 +1,9 @@
 """Generic shared-world agent tools; all motion remains in MachineTaskRunner."""
 from __future__ import annotations
 
+import asyncio
 from typing import Any
+from .goal_verification import GoalContract, evaluate_goal, validate_goal
 from pydantic import Field, FiniteFloat, ValidationError
 
 from .models import ControlModel
@@ -36,16 +38,27 @@ class SharedTaskRunner(MachineTaskRunner):
         self.world = world
         super().__init__(world.registry, agent, directory, **kwargs)
 
-    def start(self, machine_id: str, goal: str, **kwargs: Any) -> dict:
+    def start(self, machine_id: str, goal: str, *, goal_contract: GoalContract | None = None, **kwargs: Any) -> dict:
         """Record world identity and advertise only supported worker tools."""
+        if goal_contract is not None:
+            validate_goal(goal_contract, self.world, machine_id)
+        initial = self.world.snapshot()
         result = super().start(machine_id, goal, **kwargs)
         task = self.tasks[result["task_id"]]
         task.record.update(tool_profile="shared-world-v1", world_sha256=self.world.spec.sha256)
+        task.record.update(goal_contract=goal_contract.model_dump(mode="json") if goal_contract else None,
+                           goal_sha256=goal_contract.sha256 if goal_contract else None,
+                           initial_world=initial)
         self._save(task)
         return self.get(result["task_id"], full=False)
 
     def _finish(self, task: Task, status: str, reason: str, summary: str | None = None) -> None:
         """Release advisory reservations on every terminal path."""
+        if status == "completed":
+            if not task.record.get("goal_verification", {}).get("satisfied"):
+                status, reason = "failed", "host_goal_not_verified"
+            else:
+                reason = "host_goal_verified"
         super()._finish(task, status, reason, summary)
         self.world.prune_reservations()
 
@@ -65,6 +78,47 @@ class SharedTaskRunner(MachineTaskRunner):
     async def tool(self, task: Task, name: str, inputs: Any) -> Any:
         """Validate and journal typed tools; do not synthesize motion solutions."""
         machine = self._require_active(task)
+        if name == "finish_task" and isinstance(inputs, dict) and inputs.get("outcome") == "completed":
+            if not task.record.get("goal_contract"):
+                raise ControlError("goal_contract_required")
+            if task.action_lock.locked():
+                raise ControlError("task_completion_needs_evidence")
+            async with task.action_lock:
+                contract = GoalContract.model_validate(task.record["goal_contract"])
+                if contract.sha256 != task.record["goal_sha256"]:
+                    raise ControlError("goal_contract_changed")
+                # Disarm before verifying: held objects must survive release of control.
+                self._command(task, "disarm")
+                start = self.world.sequence
+                since = None
+                last = start
+                deadline = asyncio.get_running_loop().time() + contract.dwell_s + 2
+                while asyncio.get_running_loop().time() < deadline:
+                    self._require_active(task)
+                    snap = self.world.snapshot()
+                    if snap["sequence"] > last:
+                        last = snap["sequence"]
+                        receipt = evaluate_goal(contract, self.world, snap, task.record["initial_world"])
+                        if receipt["satisfied"]:
+                            since = snap["time_s"] if since is None else since
+                            if snap["time_s"] - since >= contract.dwell_s - 1e-9:
+                                receipt["dwell_s"] = snap["time_s"] - since
+                                task.record["goal_verification"] = receipt
+                                self._event(task, "goal_verified", "Host verified goal after disarming.", evidence=receipt)
+                                break
+                        else:
+                            since = None
+                            task.record["goal_verification"] = receipt
+                            self._event(task, "goal_rejected", "Host predicates not satisfied.", evidence=receipt)
+                            raise ControlError("host_goal_not_verified")
+                    await asyncio.sleep(.005)
+                else:
+                    raise ControlError("fresh_goal_evidence_timeout")
+            return await super().tool(task, name, inputs)
+        if name == "inspect_machine":
+            result = await super().tool(task, name, inputs)
+            result["goal_contract"] = task.record.get("goal_contract")
+            return result
         if name not in {"discover_world", "inspect_entity", "reserve_entity", "inspect_action"}:
             return await super().tool(task, name, inputs)
         if not isinstance(inputs, dict):
