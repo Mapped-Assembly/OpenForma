@@ -49,6 +49,9 @@ class MachineInstance(ControlModel):
     root_body: Name
     pose: WorldPose
     axes: dict[Id, NativeAxis] = Field(min_length=1)
+    bodies: dict[Name, Name] = Field(default_factory=dict)
+    geoms: dict[Name, Name] = Field(default_factory=dict)
+    sites: dict[Name, Name] = Field(default_factory=dict)
 
 
 class WorldEntity(ControlModel):
@@ -180,6 +183,14 @@ def validate_physics_world(path: str | Path) -> dict:
         try:
             if package.adapter != local.describe():
                 raise ValueError(f"{mid}: package differs from native adapter contract.")
+            for kind, start, count, lookup, mapping in (
+                ("body", 1, local.model.nbody, local.model.body, instance.bodies),
+                ("geom", 0, local.model.ngeom, local.model.geom, instance.geoms),
+                ("site", 0, local.model.nsite, local.model.site, instance.sites),
+            ):
+                names = {lookup(i).name for i in range(start, count)}
+                if "" in names or set(mapping) != names or len(set(mapping.values())) != len(mapping):
+                    raise ValueError(f"{mid}: named local {kind} mapping must be exact and unique.")
         finally:
             local.close()
         for j, axis in enumerate(config.definition.axes):
@@ -195,6 +206,7 @@ def validate_physics_world(path: str | Path) -> dict:
             "source_machine_id": package.definition.machine_id,
             "root_body": instance.root_body,
             "axes": {k: v.model_dump() for k, v in instance.axes.items()},
+            "bodies": instance.bodies, "geoms": instance.geoms, "sites": instance.sites,
         }
 
     combined = MujocoJointConfiguration(
@@ -236,6 +248,18 @@ def validate_physics_world(path: str | Path) -> dict:
         for mid, instance in world.machines.items():
             bid = body_id(instance.root_body)
             check_pose(bid, instance.pose)
+            for kind, native_type, mapping in (
+                ("body", mujoco.mjtObj.mjOBJ_BODY, instance.bodies),
+                ("geom", mujoco.mjtObj.mjOBJ_GEOM, instance.geoms),
+                ("site", mujoco.mjtObj.mjOBJ_SITE, instance.sites),
+            ):
+                for name in mapping.values():
+                    nid = mujoco.mj_name2id(model, native_type, name)
+                    if nid < 0:
+                        raise ValueError(f"{mid}: unresolved native {kind}: {name}")
+                    owner = nid if kind == "body" else int((model.geom_bodyid if kind == "geom" else model.site_bodyid)[nid])
+                    if not descendant(owner, bid):
+                        raise ValueError(f"{mid}: native {kind} outside machine root: {name}")
             for mapping in instance.axes.values():
                 jid = model.joint(mapping.joint).id
                 if not descendant(int(model.jnt_bodyid[jid]), bid):
