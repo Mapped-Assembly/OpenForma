@@ -1,0 +1,82 @@
+{
+  "format": "forma.execution-readiness",
+  "version": 1,
+  "scope": "native-initialization",
+  "input_kind": "cad-build",
+  "input_sha256": "e7ec01893d5dfb29c80ff853fb3da6a2b9c402c121635b5b064185d1f4d701ba",
+  "input_fingerprint": "f4156c8b578948f65d88c96a54fb729e8089b21c9c7506589248a535b0dcdae4",
+  "validator_sha256": "4d5493b110b3dcc1e5eff5c9eeec6bcb7c7844415cb1e9a7c80a8992b1ad0e02",
+  "artifacts": {
+    "bed.step": "9450f9255cd918c89c1d512ed18767043fb10f51830da514b11aaaef4d2b8f9d",
+    "ram.step": "359040e2ec9f235bad0dfa1d8f3453e1c8337b3b34b746992e33bf50c252b8dc"
+  },
+  "dependencies": {
+    "openforma": "0.4.2",
+    "formacad": "0.2.5",
+    "cadquery": "2.8.0",
+    "mujoco": "3.3.7",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "pydantic": "2.14.4"
+  },
+  "requirements": {
+    "free_bodies": [],
+    "observations": [],
+    "actions": [],
+    "evidence": []
+  },
+  "findings": [
+    {
+      "code": "density_assumed",
+      "location": "density_kg_m3",
+      "message": "Some occurrences use the default 1000 kg/m3 density.",
+      "severity": "warning",
+      "classification": "unverified",
+      "owner": "mechanical.material",
+      "component_refs": [
+        "geom_bed",
+        "geom_ram"
+      ],
+      "blocking": false,
+      "remediation": "Declare material density before making rated load claims.",
+      "method": "declaration",
+      "evidence": {
+        "default_kg_m3": 1000.0
+      }
+    },
+    {
+      "code": "task_not_executed",
+      "location": "task-completion",
+      "message": "Preflight did not execute a task or verify a path.",
+      "severity": "warning",
+      "classification": "unverified",
+      "owner": "control.actions",
+      "component_refs": [],
+      "blocking": false,
+      "remediation": "Run the declared action with authoritative outcome observations.",
+      "method": "not-run",
+      "evidence": {}
+    },
+    {
+      "code": "hardware_not_verified",
+      "location": "hardware-verification",
+      "message": "No physical measurements or rated hardware qualification were evaluated.",
+      "severity": "warning",
+      "classification": "unverified",
+      "owner": "verification.hardware",
+      "component_refs": [],
+      "blocking": false,
+      "remediation": "Provide revision-bound physical/rating evidence using existing domain verification contracts.",
+      "method": "not-run",
+      "evidence": {}
+    }
+  ],
+  "completed_checks": [
+    "schema-and-declared-references",
+    "native-binding-and-initial-state"
+  ],
+  "native_initialization_verified": true,
+  "execution_verified": false,
+  "generated_configuration_sha256": "c7ec2e972877970d12b300cdedf8ec2ebf52c63821c7961f1c955b140d5c2743",
+  "status": "ready"
+}
