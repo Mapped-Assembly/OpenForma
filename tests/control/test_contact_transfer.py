@@ -30,11 +30,11 @@ class ContactTransferTests(unittest.TestCase):
               <joint name="z" type="slide" axis="0 0 1" range="-.01 .15" damping="20"/>
               <geom name="lift-geom" type="box" size=".01 .01 .01" pos="0 0 .07" mass=".5" contype="0" conaffinity="0"/>
               <body name="finger-a" pos="0 -.06 0">
-                <joint name="a" type="slide" axis="0 1 0" range="0 .045" damping="2"/>
+                <joint name="a" type="slide" axis="0 1 0" range="-.002 .045" damping="2"/>
                 <geom name="pad-a" type="box" size=".025 .01 .022" mass=".1" friction="2 .01 .001"/>
               </body>
               <body name="finger-b" pos="0 .06 0">
-                <joint name="b" type="slide" axis="0 -1 0" range="0 .045" damping="2"/>
+                <joint name="b" type="slide" axis="0 -1 0" range="-.002 .045" damping="2"/>
                 <geom name="pad-b" type="box" size=".025 .01 .022" mass=".1" friction="2 .01 .001"/>
               </body>
             </body>
@@ -112,14 +112,15 @@ class ContactTransferTests(unittest.TestCase):
 
     def action(self, action_id: str, **parameters) -> None:
         """Dispatch generic parameterized motion and allow physical settling."""
-        self.send("action",action_id=action_id,parameters=parameters)
+        reply = self.send("action",action_id=action_id,parameters=parameters)
         self.settle(2)
+        self.assertEqual(self.runtime.action_execution.snapshot(reply["run_id"])["status"], "completed")
 
     def test_contact_backed_transfer(self) -> None:
         """Require both finger contacts, lift, lateral transfer and supported release."""
         from forma_core.control.contact_evidence import contact_between
         self.settle(.5)
-        self.action("gripper",closure=34,closure_b=34)
+        self.action("gripper",closure=31,closure_b=31)
         snap=self.world.snapshot()
         for pad in ("pad-a","pad-b"):
             self.assertTrue(contact_between(snap["contacts"],{pad},{"payload-geom"},minimum_force_n=.1))
