@@ -74,7 +74,9 @@ class PhysicsWorldTests(unittest.TestCase):
             actuators.append(f'<position name="{name}-drive" joint="{name}-slide" kp="20"/>')
             machines[name] = dict(package="package.json", configuration="joints.json",
                 root_body=name+"-base", pose=pose(x*1000,z=200),
-                axes={"travel":dict(joint=name+"-slide",actuator=name+"-drive")})
+                axes={"travel":dict(joint=name+"-slide",actuator=name+"-drive")},
+                bodies={"base":name+"-base","slider":name+"-slider"},
+                geoms={"tool":name+"-tool"})
         self.root.joinpath("world.xml").write_text(
             '<mujoco><worldbody>'+"".join(bodies)+
             '<body name="floor" pos="0 0 -.05"><geom name="floor-geom" type="box" size=".5 .5 .05"/></body>'
@@ -126,6 +128,8 @@ class PhysicsWorldTests(unittest.TestCase):
         mutations=[
             lambda r:r["machines"]["left"]["axes"]["travel"].update(joint="missing"),
             lambda r:r["machines"]["left"]["pose"].update(position_mm=[0,0,0]),
+            lambda r:r["machines"]["left"]["geoms"].update(tool="right-tool"),
+            lambda r:r["machines"]["left"].update(bodies={}),
             lambda r:r["entities"]["payload"].update(mass_kg=.3),
             lambda r:r["entities"]["payload"].update(collision_geoms=["floor-geom"]),
             lambda r:r["machines"]["left"].update(axes={"other":r["machines"]["left"]["axes"]["travel"]}),
