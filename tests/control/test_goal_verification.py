@@ -82,3 +82,36 @@ class GoalTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result["status"],"failed")
         self.assertEqual(result["reason"],"host_goal_not_verified")
         self.assertFalse(task.record["goal_verification"]["satisfied"])
+
+    async def test_host_accepts_fresh_sustained_goal(self) -> None:
+        from forma_core.control.goal_verification import GoalContract
+        from forma_core.control.shared_agent import SharedTaskRunner
+
+        fixture = SharedWorldTests("test_idle_physics")
+        fixture.setUp()
+        self.addCleanup(fixture.doCleanups)
+        world = fixture.world
+
+        class Agent:
+            async def run(self, task, invoke, progress):
+                await asyncio.Event().wait()
+
+        runner = SharedTaskRunner(world, Agent(), fixture.root / "goal-tests")
+        self.addAsyncCleanup(runner.close)
+        contract = GoalContract(world_sha256=world.spec.sha256, dwell_s=.02, predicates=[
+            dict(kind="position", entity_id="payload", target_mm=[0,0,50], tolerance_mm=5)])
+        info = runner.start("left", "Verify payload location", goal_contract=contract)
+        task = runner.tasks[info["task_id"]]
+        task.record["actions"].append(dict(run_id="fixture", evidence={"status":"completed"}))
+        pending = asyncio.create_task(runner.tool(task, "finish_task", dict(
+            outcome="completed", summary="Location checked", evidence_run_ids=["fixture"])))
+        await asyncio.sleep(.01)
+        for _ in range(4):
+            fixture.now += .02
+            world.tick()
+            await asyncio.sleep(.01)
+        result = await asyncio.wait_for(pending, 1)
+        self.assertEqual(result["status"], "completed")
+        self.assertEqual(result["reason"], "host_goal_verified")
+        self.assertGreaterEqual(task.record["goal_verification"]["dwell_s"], .02 - 1e-9)
+        self.assertEqual(task.record["goal_verification"]["goal_sha256"], contract.sha256)
