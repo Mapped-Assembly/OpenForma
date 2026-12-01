@@ -28,11 +28,11 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install pinned planner and native simulation
-        run: python -m pip install -e ".[motion-planning]" pytest
+        run: python -m pip install -e ".[motion-planning,control]" httpx pytest
       - name: Require backend imports and native planning regressions
         run: |
           python -c "import ompl, mujoco"
-          python -m pytest tests/control/test_planning.py -q
+          python -m pytest tests/control/test_planning.py tests/control/test_path_execution.py -q
   control-and-native-firmware:
     strategy:
       fail-fast: false

@@ -136,7 +136,18 @@ class ActionCommand(CommandBase):
     parameters: dict[str, FiniteFloat] = Field(default_factory=dict)
 
 
-Command = Annotated[SimpleCommand | HoldCommand | MoveCommand | JogCommand | ActionCommand, Field(discriminator="op")]
+class PathCommand(CommandBase):
+    """Explicitly authorize a planned route through an existing position action."""
+
+    op: Literal['path']
+    action_id: str = Field(min_length=1)
+    request: dict[str, JsonValue]
+    report: dict[str, JsonValue]
+    start_tolerance: FiniteFloat = Field(default=0.0001, gt=0, le=0.1)
+    tracking_tolerance: dict[str, FiniteFloat] = Field(min_length=1)
+
+
+Command = Annotated[SimpleCommand | HoldCommand | MoveCommand | JogCommand | ActionCommand | PathCommand, Field(discriminator="op")]
 COMMAND_ADAPTER: TypeAdapter = TypeAdapter(Command)
 
 

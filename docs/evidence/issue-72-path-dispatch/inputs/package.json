@@ -1,0 +1,164 @@
+{
+  "format": "forma.machine-package",
+  "version": 1,
+  "definition": {
+    "format": "forma.control-definition",
+    "version": 1,
+    "machine_id": "xy",
+    "name": "XY",
+    "description": "",
+    "source_project_id": null,
+    "backend": "virtual",
+    "axes": [
+      {
+        "axis_id": "a",
+        "label": "a",
+        "unit": "mm",
+        "minimum": -100.0,
+        "maximum": 100.0,
+        "neutral": -70.0,
+        "max_rate": 50.0,
+        "component_ref": null,
+        "joint": null
+      },
+      {
+        "axis_id": "b",
+        "label": "b",
+        "unit": "mm",
+        "minimum": -100.0,
+        "maximum": 100.0,
+        "neutral": 0.0,
+        "max_rate": 50.0,
+        "component_ref": null,
+        "joint": null
+      }
+    ],
+    "timing": {
+      "update_ms": 20,
+      "telemetry_ms": 50,
+      "heartbeat_ms": 200,
+      "lease_ms": 500,
+      "link_loss_ms": 1000
+    },
+    "model_asset": null
+  },
+  "model_source": "external",
+  "mechanical": null,
+  "adapter": {
+    "adapter_id": "forma.mujoco-joints",
+    "version": 1,
+    "mode": "virtual",
+    "evidence": "contact-physics",
+    "configuration_sha256": "705aca5106c7abaf2483ae021227b5563ff315acace9e65a21c8a3df6d14e6f5",
+    "actuators": {
+      "a": "motor_a",
+      "b": "motor_b"
+    },
+    "handlers": [
+      "move"
+    ],
+    "observations": {
+      "max_penetration_mm": {
+        "path": [
+          "max_penetration_mm"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "body:carrier:travel_mm": {
+        "path": [
+          "body_travel_mm",
+          "carrier"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "body:carrier:x_mm": {
+        "path": [
+          "body_position_mm",
+          "carrier",
+          "x"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "body:carrier:y_mm": {
+        "path": [
+          "body_position_mm",
+          "carrier",
+          "y"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "body:carrier:z_mm": {
+        "path": [
+          "body_position_mm",
+          "carrier",
+          "z"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "geom:barrier:normal_force_n": {
+        "path": [
+          "geom_normal_force_n",
+          "barrier"
+        ],
+        "value_type": "number",
+        "unit": "N"
+      },
+      "geom:payload:normal_force_n": {
+        "path": [
+          "geom_normal_force_n",
+          "payload"
+        ],
+        "value_type": "number",
+        "unit": "N"
+      }
+    }
+  },
+  "actions": [
+    {
+      "action_id": "position",
+      "label": "Position",
+      "handler": "move",
+      "parameters": {
+        "x": {
+          "unit": "mm",
+          "minimum": -100.0,
+          "maximum": 100.0
+        },
+        "y": {
+          "unit": "mm",
+          "minimum": -100.0,
+          "maximum": 100.0
+        }
+      },
+      "parameter_axes": {
+        "x": "a",
+        "y": "b"
+      },
+      "targets": {},
+      "tool_parameters": [],
+      "axes": [
+        "a",
+        "b"
+      ],
+      "rates": {
+        "a": 15.0,
+        "b": 15.0
+      },
+      "completion": {
+        "source": "simulated",
+        "positions": true,
+        "tolerance": 0.1,
+        "conditions": [],
+        "dwell_s": 0.04,
+        "timeout_s": 30.0
+      }
+    }
+  ],
+  "operating_notes": [],
+  "artifacts": []
+}
