@@ -17,6 +17,13 @@ def _write(value, output):
 def register_parser(subparsers):
     parser = subparsers.add_parser("machine", help="Inspect and validate executable machine packages (no execution).")
     commands = parser.add_subparsers(dest="machine_command", required=True)
+    world_schema = commands.add_parser("world-schema", help="Print the declarative physics world schema.")
+    world_schema.add_argument("--output")
+    world_schema.set_defaults(func=world_schema_command)
+    world_validate = commands.add_parser("validate-world", help="Validate pinned world and native instance bindings without stepping.")
+    world_validate.add_argument("world", type=Path)
+    world_validate.add_argument("--output")
+    world_validate.set_defaults(func=validate_world_command)
     capabilities = commands.add_parser("capabilities", help="Discover declared actions and axis-action candidates without motion.")
     capabilities.add_argument("input", type=Path)
     capabilities.add_argument("--output")
@@ -204,3 +211,17 @@ def plan_tool_command(args: Namespace) -> int:
         report = _finish_tool(ToolPlanReport(findings=[_block('tool_request_invalid',str(error))]))
     _write(report.model_dump(mode='json'),args.output)
     return 0 if report.status=='planned' else 2
+
+
+def world_schema_command(args: Namespace) -> int:
+    """Discover the shared world contract without importing MuJoCo."""
+    from .physics_world import PhysicsWorld
+    _write(PhysicsWorld.model_json_schema(), args.output)
+    return 0
+
+
+def validate_world_command(args: Namespace) -> int:
+    """Validate a pinned world in scratch native state, without execution."""
+    from .physics_world import validate_physics_world
+    _write(validate_physics_world(args.world), args.output)
+    return 0
