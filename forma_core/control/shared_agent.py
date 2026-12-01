@@ -81,6 +81,11 @@ class SharedTaskRunner(MachineTaskRunner):
         if name == "finish_task" and isinstance(inputs, dict) and inputs.get("outcome") == "completed":
             if not task.record.get("goal_contract"):
                 raise ControlError("goal_contract_required")
+            ids = inputs.get("evidence_run_ids")
+            summary = inputs.get("summary")
+            completed = {a["run_id"] for a in task.record["actions"] if a.get("evidence", {}).get("status") == "completed"}
+            if not isinstance(summary, str) or not summary.strip() or len(summary) > 4000 or not isinstance(ids, list) or not ids or any(not isinstance(i, str) for i in ids) or not set(ids) <= completed:
+                raise ControlError("invalid_task_result")
             if task.action_lock.locked():
                 raise ControlError("task_completion_needs_evidence")
             async with task.action_lock:
@@ -110,9 +115,11 @@ class SharedTaskRunner(MachineTaskRunner):
                             since = None
                             task.record["goal_verification"] = receipt
                             self._event(task, "goal_rejected", "Host predicates not satisfied.", evidence=receipt)
+                            self._command(task, "arm")
                             raise ControlError("host_goal_not_verified")
                     await asyncio.sleep(.005)
                 else:
+                    self._command(task, "arm")
                     raise ControlError("fresh_goal_evidence_timeout")
             return await super().tool(task, name, inputs)
         if name == "inspect_machine":
