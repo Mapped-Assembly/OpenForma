@@ -134,7 +134,16 @@ def create_app(manifest: Path, output: Path, *, worker: Path | None = None,
     @app.post(PREFIX + "/{machine_id}/release")
     async def release(machine_id: str, body: Session):
         world.registry.get(machine_id).release(body.session_id)
+        world.prune_reservations()
         return {"released": True}
+
+    @app.post(PREFIX + "/{machine_id}/resources/{entity_id}/reserve")
+    async def reserve(machine_id: str, entity_id: str, body: Session):
+        return world.reserve(machine_id, body.session_id, entity_id)
+
+    @app.post(PREFIX + "/{machine_id}/resources/{entity_id}/release")
+    async def release_resource(machine_id: str, entity_id: str, body: Session):
+        return world.reserve(machine_id, body.session_id, entity_id, release=True)
 
     @app.post(PREFIX + "/{machine_id}/command")
     async def command(machine_id: str, request: Request):
