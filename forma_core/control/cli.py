@@ -21,12 +21,16 @@ def register_parser(subparsers):
     readiness.add_argument("input", type=Path)
     readiness.add_argument("--output")
     readiness.add_argument("--human", action="store_true")
+    readiness.add_argument("--mechatronics", type=Path, help="Require the local, pinned mechatronic drive contract.")
     readiness.add_argument("--static-only", action="store_true")
     readiness.add_argument("--require-free-body", action="append", default=[])
     readiness.add_argument("--require-observation", action="append", default=[])
     readiness.add_argument("--require-action", action="append", default=[])
     readiness.add_argument("--require-evidence", choices=["task-completion", "hardware-verification"])
     readiness.set_defaults(func=readiness_command)
+    mechatronic_schema = commands.add_parser("mechatronics-schema", help="Print the existing-domain drive-chain sidecar schema.")
+    mechatronic_schema.add_argument("--output")
+    mechatronic_schema.set_defaults(func=mechatronics_schema_command)
     schema = commands.add_parser("schema", help="Print the machine package JSON Schema.")
     schema.add_argument("--output")
     schema.set_defaults(func=lambda args: _write(MachinePackage.model_json_schema(), args.output) or 0)
@@ -101,7 +105,7 @@ def build_cad_command(args: "Namespace") -> int:
 def readiness_command(args: Namespace) -> int:
     """Write a structured or human readiness report; blocked reports return 2."""
     from .readiness import execution_readiness, render_readiness
-    report = execution_readiness(args.input, static_only=args.static_only,
+    report = execution_readiness(args.input, static_only=args.static_only, mechatronics=args.mechatronics,
         require_free_bodies=tuple(args.require_free_body), require_observations=tuple(args.require_observation),
         require_actions=tuple(args.require_action), require_evidence=args.require_evidence)
     if args.human:
@@ -113,3 +117,10 @@ def readiness_command(args: Namespace) -> int:
     else:
         _write(report.model_dump(mode="json"), args.output)
     return 2 if report.status.value == "blocked" else 0
+
+
+def mechatronics_schema_command(args: Namespace) -> int:
+    """Discover explicit drive links and embedded ElectricalIR contracts."""
+    from .mechatronics import MechatronicContract
+    _write(MechatronicContract.model_json_schema(), args.output)
+    return 0

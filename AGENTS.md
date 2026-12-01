@@ -127,3 +127,14 @@ Resolve findings by owner/classification and preserve their exact component IDs.
 `--static-only` is declaration inspection, not native readiness. Unknown physical
 ratings, unsupported capabilities and unexecuted outcomes remain explicit.
 Read `docs/execution-readiness.md`; do not add duplicate validators or planners.
+
+## Mechatronic envelope checks
+
+For claims about actuator/transmission/driver/power compatibility, discover
+`machine mechatronics-schema` and require `machine readiness INPUT --mechatronics
+SIDECAR`. Reuse ElectricalIR part facts and runtime bindings; declare sourced
+transmission links and every driven axis. Unknown ratings and unsupported drives
+must block the relevant claim. Native initialization alone does not establish
+mechatronic compatibility. Do not change native unit-gear semantics to insert a
+physical gearbox twice. Read `docs/mechatronic-coherence.md` for the supported
+brushed-DC rotary envelope and remaining trajectory, thermal and hardware limits.

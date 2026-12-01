@@ -111,3 +111,11 @@ assets, concurrent changes, package contracts, structured gravity witnesses,
 backend errors and human/JSON CLI output. Existing physical/task regression tests
 remain authoritative for actual execution. No repository-specific fixture names
 appear in readiness code.
+
+## Optional mechatronic envelope
+
+`--mechatronics SIDECAR` requires the [declared DC drive-chain checks](mechatronic-coherence.md)
+after native initialization. The sidecar and electrical evaluator sources join
+the report fingerprint; changing them invalidates the checked result. Without the
+flag, mechatronic compatibility remains explicitly unverified. Discover the
+contract through `machine mechatronics-schema`.

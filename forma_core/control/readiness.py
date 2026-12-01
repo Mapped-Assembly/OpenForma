@@ -34,6 +34,7 @@ class ExecutionReadinessReport(ControlModel):
     completed_checks: list[str] = Field(default_factory=list)
     native_initialization_verified: bool = False
     execution_verified: Literal[False] = False
+    mechatronic_envelope_checked: bool = False
     generated_configuration_sha256: str | None = None
 
     @computed_field
@@ -50,6 +51,7 @@ def _sha(path: Path) -> str:
 
 def execution_readiness(
     path: str | Path, *, static_only: bool = False,
+    mechatronics: str | Path | None = None,
     require_free_bodies: tuple[str, ...] = (), require_observations: tuple[str, ...] = (),
     require_actions: tuple[str, ...] = (),
     require_evidence: Literal['task-completion', 'hardware-verification'] | None = None,
@@ -65,6 +67,7 @@ def execution_readiness(
     root = path.parent
     report = ExecutionReadinessReport(scope='declarations' if static_only else 'native-initialization',
         requirements={'free_bodies': list(require_free_bodies), 'observations': list(require_observations),
+                      'mechatronics': ['declared-dc-envelope'] if mechatronics else [],
                       'actions': list(require_actions), 'evidence': [require_evidence] if require_evidence else []})
     for distribution in ('openforma', 'formacad', 'cadquery', 'mujoco', 'numpy', 'scipy', 'pydantic'):
         try:
@@ -72,7 +75,9 @@ def execution_readiness(
         except importlib.metadata.PackageNotFoundError:
             report.dependencies[distribution] = None
     report.validator_sha256 = digest({name: _sha(Path(__file__).with_name(name)) for name in
-        ('readiness.py', 'diagnostics.py', 'cad_contract.py', 'cad_mujoco.py', 'mujoco_joints.py', 'package.py', 'models.py')})
+        ('readiness.py', 'diagnostics.py', 'cad_contract.py', 'cad_mujoco.py', 'mujoco_joints.py', 'package.py', 'models.py', 'mechatronics.py')} |
+        {'electronics/' + name: _sha(Path(__file__).parent.parent / 'electronics' / name) for name in
+         ('contracts.py', 'models.py', 'power.py', 'validation.py')})
 
     def finding(code: str, classification: str, owner: str, location: str, message: str,
                 remediation: str, *, refs: list[str] | None = None, blocking: bool = True,
@@ -139,7 +144,8 @@ def execution_readiness(
                         'An input changed while preflight was inspecting it.', 'Freeze the input revision and rerun preflight.',
                         evidence={'before': before, 'after': after})
                 report.native_initialization_verified = False
-                report.completed_checks = [c for c in report.completed_checks if c != 'native-binding-and-initial-state']
+                report.mechatronic_envelope_checked = False
+                report.completed_checks = [c for c in report.completed_checks if c not in {'native-binding-and-initial-state', 'declared-dc-mechatronic-envelope'}]
         report.input_fingerprint = digest(dict(input=report.input_sha256, artifacts=report.artifacts,
             scope=report.scope, requirements=report.requirements, dependencies=report.dependencies,
             validator=report.validator_sha256))
@@ -157,6 +163,17 @@ def execution_readiness(
     except (ValueError, UnicodeError, OSError) as error:
         capture(error, 'control.input', str(path))
         return finish()
+
+    mechatronic_contract = None
+    if mechatronics is not None:
+        try:
+            from .mechatronics import MechatronicContract
+            sidecar = Path(mechatronics).resolve()
+            label = str(sidecar.relative_to(root)) if sidecar.is_relative_to(root) else str(sidecar)
+            if pin(sidecar, label):
+                mechatronic_contract = MechatronicContract.model_validate_json(sidecar.read_bytes())
+        except Exception as error:
+            capture(error, 'mechatronics.contract', 'mechatronics')
 
     package = None
     config = None
@@ -244,6 +261,18 @@ def execution_readiness(
                     report.generated_configuration_sha256 = config.sha256
                     report.native_initialization_verified = True
                     report.completed_checks.append('native-binding-and-initial-state')
+                    if mechatronic_contract is not None:
+                        from .mechatronics import validate_mechatronics
+                        effort_limits = {}
+                        for aid, binding in config.bindings.items():
+                            actuator_id = adapter.model.actuator(binding.actuator).id
+                            effort_limits[aid] = (max(abs(float(v)) for v in adapter.model.actuator_forcerange[actuator_id])
+                                if adapter.model.actuator_forcelimited[actuator_id] else None)
+                        checks = validate_mechatronics(mechatronic_contract, config.definition, effort_limits)
+                        report.findings.extend(checks)
+                        report.mechatronic_envelope_checked = not checks
+                        if not checks:
+                            report.completed_checks.append('declared-dc-mechatronic-envelope')
                     for observation in require_observations:
                         if observation not in adapter.describe().observations:
                             finding('observation_unsupported', 'unsupported', 'control.observations', 'requirements.observations', 'Native adapter does not expose the requested observation.', 'Use a supported native observation or implement its reusable adapter contract.', refs=[observation])
@@ -265,6 +294,11 @@ def execution_readiness(
                     adapter.close()
         else:
             finding('native_blocked', 'unverified', 'control.native', 'native-initialization', 'Native checks did not run because prerequisites are blocked.', 'Resolve the reported prerequisites, then rerun.', blocking=False, method='not-run')
+    if not report.mechatronic_envelope_checked:
+        finding('mechatronics_not_established', 'unverified', 'mechatronics.compatibility', 'mechatronics',
+                'Declared mechatronic compatibility was not established.',
+                'Provide --mechatronics with a pinned supported drive chain and resolve its findings.',
+                blocking=mechatronics is not None, method='not-run' if static_only or not report.native_initialization_verified else 'declaration')
     finding('task_not_executed', 'unverified', 'control.actions', 'task-completion', 'Preflight did not execute a task or verify a path.', 'Run the declared action with authoritative outcome observations.', blocking=require_evidence == 'task-completion', method='not-run')
     finding('hardware_not_verified', 'unverified', 'verification.hardware', 'hardware-verification', 'No physical measurements or rated hardware qualification were evaluated.', 'Provide revision-bound physical/rating evidence using existing domain verification contracts.', blocking=require_evidence == 'hardware-verification', method='not-run')
     return finish()
