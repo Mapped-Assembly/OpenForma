@@ -1,0 +1,72 @@
+{
+  "format": "forma.process-execution",
+  "version": 1,
+  "resources": [
+    "fixture"
+  ],
+  "process": {
+    "artifact_id": "composition-benchmark",
+    "operations": [
+      {
+        "operation_id": "cell",
+        "operation_type": "fixture-work"
+      }
+    ],
+    "steps": [
+      {
+        "step_id": "load",
+        "operation_id": "cell"
+      },
+      {
+        "step_id": "inspect",
+        "operation_id": "cell",
+        "depends_on": [
+          "load"
+        ]
+      },
+      {
+        "step_id": "finish",
+        "operation_id": "cell",
+        "depends_on": [
+          "inspect"
+        ]
+      }
+    ]
+  },
+  "bindings": [
+    {
+      "step_id": "load",
+      "resources": [
+        "fixture"
+      ],
+      "machine": {
+        "machine_id": "loader",
+        "package_sha256": "4cce123edc2d841f243530628376a18202acfd604995ec5c3d6dcb8838ef8fbe",
+        "action_id": "position",
+        "parameters": {
+          "distance": 1.0
+        }
+      }
+    },
+    {
+      "step_id": "inspect",
+      "resources": [
+        "fixture"
+      ]
+    },
+    {
+      "step_id": "finish",
+      "resources": [
+        "fixture"
+      ],
+      "machine": {
+        "machine_id": "finisher",
+        "package_sha256": "9a672eb3ee8345818ed0518d5d7b09098a7546bb6d3a1064edb035c2fa98c21e",
+        "action_id": "position",
+        "parameters": {
+          "distance": 1.0
+        }
+      }
+    }
+  ]
+}

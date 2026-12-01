@@ -64,6 +64,43 @@ class ControlClient:
     def action_result(self, run_id: str):
         return self._request("/actions/"+quote(run_id, safe=""))
 
+    def path_result(self, run_id: str) -> dict[str, Any]:
+        """Read the route receipt and native per-waypoint evidence."""
+        return self._request('/paths/'+quote(run_id,safe=''))
+
+    def tool_path_and_wait(self, action_id: str, plan: dict[str, Any], *,
+                           tracking_tolerance: dict[str,float], start_tolerance: float = .0001,
+                           timeout: float = 120.) -> dict[str,Any]:
+        """Forward a complete tool plan without dropping its native pose obligation."""
+        if (plan.get('format')!='forma.tool-plan' or plan.get('status')!='planned'
+                or not all(isinstance(plan.get(k),dict) for k in ('target','joint_request','joint_plan'))):
+            raise ValueError('A planned tool result with target and joint path is required.')
+        return self.path_and_wait(action_id,plan['joint_request'],plan['joint_plan'],
+            tracking_tolerance=tracking_tolerance,start_tolerance=start_tolerance,
+            timeout=timeout,tool_target=plan['target'])
+
+    def path_and_wait(self, action_id: str, request: dict[str, Any], report: dict[str, Any],
+                      *, tracking_tolerance: dict[str,float], start_tolerance: float = .0001,
+                      timeout: float = 120., tool_target: dict[str,Any] | None = None) -> dict[str, Any]:
+        """Dispatch a planned route with explicit bounds and external heartbeats.
+
+        The caller must already own and arm the machine. No implicit acquisition,
+        arming, replan, action registration or resume occurs on failure.
+        """
+        reply = self.command('path',action_id=action_id,request=request,report=report,
+            tracking_tolerance=tracking_tolerance,start_tolerance=start_tolerance,tool_target=tool_target)
+        deadline = time.monotonic()+timeout
+        while time.monotonic()<deadline:
+            result = self.path_result(reply['path_run_id'])
+            if result['status']=='completed':
+                return result
+            if result['status']!='running':
+                raise RuntimeError(f"Path {result['status']}: {result['reason']}")
+            self.command('heartbeat')
+            time.sleep(.1)
+        self.command('hold')
+        raise TimeoutError('Path feedback did not complete before client timeout.')
+
     def act_and_wait(self, action_id: str, parameters=None, *, timeout=60):
         """Execute a declared action; completion is evaluated by the runtime.
 

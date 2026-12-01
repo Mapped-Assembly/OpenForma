@@ -1,0 +1,432 @@
+{
+  "request": {
+    "format": "forma.tool-plan-request",
+    "version": 1,
+    "configuration_sha256": "344c49e2bc7dabe196e8fbcfc1d537906b577e6c5374cd9a1fbcf7f3d116b86f",
+    "start": {
+      "linear_u": -70.0,
+      "linear_v": 0.0,
+      "rotation": 0.0
+    },
+    "resolution": {
+      "linear_u": 1.0,
+      "linear_v": 1.0,
+      "rotation": 1.0
+    },
+    "target": {
+      "site": "tcp",
+      "frame": "world",
+      "position_mm": [
+        70.0,
+        0.0,
+        0.0
+      ],
+      "quaternion_wxyz": [
+        0.9659258262890683,
+        0.0,
+        0.0,
+        0.25881904510252074
+      ],
+      "position_tolerance_mm": 0.1,
+      "orientation_tolerance_degree": 0.1
+    },
+    "seeds": 4,
+    "random_seed": 0,
+    "max_evaluations": 2000,
+    "timeout_s": 5.0,
+    "path_timeout_s": 1.0,
+    "max_checks": 100000
+  },
+  "plan": {
+    "format": "forma.tool-plan",
+    "version": 1,
+    "status": "planned",
+    "request_sha256": "36bd8f9f8eef64e18f68dfb356d1b4908509cbf6f084753fdac7df521cb90dc1",
+    "report_sha256": "ceb6171550df97e84dd0f9b4027f21e7948becfa77d33c7eefe57cba50c2bc41",
+    "configuration_sha256": "344c49e2bc7dabe196e8fbcfc1d537906b577e6c5374cd9a1fbcf7f3d116b86f",
+    "target": {
+      "site": "tcp",
+      "frame": "world",
+      "position_mm": [
+        70.0,
+        0.0,
+        0.0
+      ],
+      "quaternion_wxyz": [
+        0.9659258262890683,
+        0.0,
+        0.0,
+        0.25881904510252074
+      ],
+      "position_tolerance_mm": 0.1,
+      "orientation_tolerance_degree": 0.1
+    },
+    "solver": "scipy.optimize.least_squares:trf",
+    "versions": {
+      "scipy": "1.17.0",
+      "mujoco": "3.3.7"
+    },
+    "evaluations": 36,
+    "attempts": [
+      {
+        "pose": {
+          "site": "tcp",
+          "frame": "world",
+          "position_mm": [
+            70.0,
+            0.0,
+            0.0
+          ],
+          "quaternion_wxyz": [
+            0.9659258262890683,
+            0.0,
+            0.0,
+            0.25881904510252074
+          ],
+          "position_error_mm": 0.0,
+          "orientation_error_degree": 0.0,
+          "satisfied": true,
+          "provenance": "simulated-ground-truth"
+        },
+        "optimizer_status": 1,
+        "path_findings": []
+      }
+    ],
+    "joint_request": {
+      "format": "forma.joint-plan-request",
+      "version": 1,
+      "configuration_sha256": "344c49e2bc7dabe196e8fbcfc1d537906b577e6c5374cd9a1fbcf7f3d116b86f",
+      "start": {
+        "linear_u": -70.0,
+        "linear_v": 0.0,
+        "rotation": 0.0
+      },
+      "goal": {
+        "linear_u": 70.0,
+        "linear_v": 0.0,
+        "rotation": 30.0
+      },
+      "resolution": {
+        "linear_u": 1.0,
+        "linear_v": 1.0,
+        "rotation": 1.0
+      },
+      "timeout_s": 1.0,
+      "max_checks": 100000
+    },
+    "joint_plan": {
+      "format": "forma.joint-plan",
+      "version": 1,
+      "status": "planned",
+      "scope": "sampled-native-joint-path",
+      "configuration_sha256": "344c49e2bc7dabe196e8fbcfc1d537906b577e6c5374cd9a1fbcf7f3d116b86f",
+      "request_sha256": "a6c16e0c964bb18f345723df77e36c8f48ee8234aa0607e9be0ff48a0fa6c421",
+      "report_sha256": "ad32447adac0e6e83f8e9c3d6016304cfc334a627b4381d2d85ee5f409cabca0",
+      "planner": "OMPL RRTConnect",
+      "versions": {
+        "ompl": "2.0.1",
+        "mujoco": "3.3.7"
+      },
+      "units": {
+        "linear_u": "mm",
+        "linear_v": "mm",
+        "rotation": "degree"
+      },
+      "joint_bindings": {
+        "linear_u": "x",
+        "linear_v": "y",
+        "rotation": "yaw"
+      },
+      "resolution": {
+        "linear_u": 1.0,
+        "linear_v": 1.0,
+        "rotation": 1.0
+      },
+      "waypoints": [
+        {
+          "linear_u": -70.0,
+          "linear_v": 0.0,
+          "rotation": 0.0
+        },
+        {
+          "linear_u": -76.32836876176799,
+          "linear_v": -46.39713077193717,
+          "rotation": 40.849052904149175
+        },
+        {
+          "linear_u": -8.569917848971187,
+          "linear_v": -50.58427678135852,
+          "rotation": 51.83510591131213
+        },
+        {
+          "linear_u": 59.207434016893245,
+          "linear_v": -54.772590778671336,
+          "rotation": 62.82422343470134
+        },
+        {
+          "linear_u": 70.0,
+          "linear_v": 0.0,
+          "rotation": 30.0
+        }
+      ],
+      "checked_states": 718,
+      "findings": [],
+      "execution_verified": false,
+      "continuous_collision_verified": false,
+      "collision_scope": "Native MJCF contact masks, exclusions and parent-body filtering; no added exclusions."
+    },
+    "pose": {
+      "site": "tcp",
+      "frame": "world",
+      "position_mm": [
+        70.0,
+        0.0,
+        0.0
+      ],
+      "quaternion_wxyz": [
+        0.9659258262890683,
+        0.0,
+        0.0,
+        0.25881904510252074
+      ],
+      "position_error_mm": 0.0,
+      "orientation_error_degree": 0.0,
+      "satisfied": true,
+      "provenance": "simulated-ground-truth"
+    },
+    "findings": [],
+    "execution_verified": false
+  },
+  "receipt": {
+    "run_id": "fe5ef1da7495452ebb4ac70ea95bc525",
+    "status": "failed",
+    "reason": "path_tool_feedback_mismatch",
+    "owner_id": "e51fc5121a58431d99049c22d6ba88bc",
+    "command_seq": 3,
+    "action_id": "position",
+    "waypoints": [
+      {
+        "linear_u": -70.0,
+        "linear_v": 0.0,
+        "rotation": 0.0
+      },
+      {
+        "linear_u": -76.32836876176799,
+        "linear_v": -46.39713077193717,
+        "rotation": 40.849052904149175
+      },
+      {
+        "linear_u": -8.569917848971187,
+        "linear_v": -50.58427678135852,
+        "rotation": 51.83510591131213
+      },
+      {
+        "linear_u": 59.207434016893245,
+        "linear_v": -54.772590778671336,
+        "rotation": 62.82422343470134
+      },
+      {
+        "linear_u": 70.0,
+        "linear_v": 0.0,
+        "rotation": 30.0
+      }
+    ],
+    "model_sha256": "ac3f0700b2c53b4bcc4fe19580585d6f919a543d93dbe42d42bf8599953912af",
+    "configuration_sha256": "344c49e2bc7dabe196e8fbcfc1d537906b577e6c5374cd9a1fbcf7f3d116b86f",
+    "package_sha256": "f22d015f7817536ad5ef340e1961df9d27c1eb11527556381498ad75ae217ef6",
+    "definition_sha256": "7032baff25e72eda33b74e806483d32c52ce93550e6f6812f54190baea969de6",
+    "tool_target": {
+      "site": "tcp",
+      "frame": "world",
+      "position_mm": [
+        70.0,
+        0.0,
+        0.0
+      ],
+      "quaternion_wxyz": [
+        0.9659258262890683,
+        0.0,
+        0.0,
+        0.25881904510252074
+      ],
+      "position_tolerance_mm": 1e-06,
+      "orientation_tolerance_degree": 1e-06
+    },
+    "report_sha256": "ad32447adac0e6e83f8e9c3d6016304cfc334a627b4381d2d85ee5f409cabca0",
+    "validated_states": 244,
+    "waypoint_count": 4,
+    "completed_waypoints": 4,
+    "actions": [
+      {
+        "run_id": "f8eef8740f69426cbb0437afd182aacc",
+        "action_id": "position",
+        "command_seq": 3,
+        "owner_id": "e51fc5121a58431d99049c22d6ba88bc",
+        "status": "completed",
+        "reason": "feedback_criteria_satisfied",
+        "parameters": {
+          "linear_u": -76.32836876176799,
+          "linear_v": -46.39713077193717,
+          "rotation": 40.849052904149175
+        },
+        "targets": {
+          "linear_u": -76.32836876176799,
+          "linear_v": -46.39713077193717,
+          "rotation": 40.849052904149175
+        },
+        "started_uptime_ms": 0,
+        "completed_uptime_ms": 4880,
+        "package_sha256": "f22d015f7817536ad5ef340e1961df9d27c1eb11527556381498ad75ae217ef6",
+        "adapter_id": "forma.mujoco-joints",
+        "configuration_sha256": "344c49e2bc7dabe196e8fbcfc1d537906b577e6c5374cd9a1fbcf7f3d116b86f",
+        "adapter_version": 1,
+        "provenance": "contact-physics",
+        "feedback_source": "simulated",
+        "evidence": {
+          "feedback_sequence": 494,
+          "positions": {
+            "linear_u": -76.32829559163518,
+            "linear_v": -46.39659431707062,
+            "rotation": 40.849052904148294
+          },
+          "observations": {},
+          "dwell_s": 0.09999999999999787,
+          "command_motion_complete": true
+        }
+      },
+      {
+        "run_id": "e2ff69df7cf54fd3ac8619646f0578fb",
+        "action_id": "position",
+        "command_seq": 3,
+        "owner_id": "e51fc5121a58431d99049c22d6ba88bc",
+        "status": "completed",
+        "reason": "feedback_criteria_satisfied",
+        "parameters": {
+          "linear_u": -8.569917848971187,
+          "linear_v": -50.58427678135852,
+          "rotation": 51.83510591131213
+        },
+        "targets": {
+          "linear_u": -8.569917848971187,
+          "linear_v": -50.58427678135852,
+          "rotation": 51.83510591131213
+        },
+        "started_uptime_ms": 4880,
+        "completed_uptime_ms": 11900,
+        "package_sha256": "f22d015f7817536ad5ef340e1961df9d27c1eb11527556381498ad75ae217ef6",
+        "adapter_id": "forma.mujoco-joints",
+        "configuration_sha256": "344c49e2bc7dabe196e8fbcfc1d537906b577e6c5374cd9a1fbcf7f3d116b86f",
+        "adapter_version": 1,
+        "provenance": "contact-physics",
+        "feedback_source": "simulated",
+        "evidence": {
+          "feedback_sequence": 1196,
+          "positions": {
+            "linear_u": -8.570408702542467,
+            "linear_v": -50.584246448971264,
+            "rotation": 51.83510591131199
+          },
+          "observations": {},
+          "dwell_s": 0.09999999999999787,
+          "command_motion_complete": true
+        }
+      },
+      {
+        "run_id": "a421b32ad24c4f2894bf9c2def1ef19d",
+        "action_id": "position",
+        "command_seq": 3,
+        "owner_id": "e51fc5121a58431d99049c22d6ba88bc",
+        "status": "completed",
+        "reason": "feedback_criteria_satisfied",
+        "parameters": {
+          "linear_u": 59.207434016893245,
+          "linear_v": -54.772590778671336,
+          "rotation": 62.82422343470134
+        },
+        "targets": {
+          "linear_u": 59.207434016893245,
+          "linear_v": -54.772590778671336,
+          "rotation": 62.82422343470134
+        },
+        "started_uptime_ms": 11900,
+        "completed_uptime_ms": 18920,
+        "package_sha256": "f22d015f7817536ad5ef340e1961df9d27c1eb11527556381498ad75ae217ef6",
+        "adapter_id": "forma.mujoco-joints",
+        "configuration_sha256": "344c49e2bc7dabe196e8fbcfc1d537906b577e6c5374cd9a1fbcf7f3d116b86f",
+        "adapter_version": 1,
+        "provenance": "contact-physics",
+        "feedback_source": "simulated",
+        "evidence": {
+          "feedback_sequence": 1898,
+          "positions": {
+            "linear_u": 59.206920880202,
+            "linear_v": -54.77255906929457,
+            "rotation": 62.82422343470118
+          },
+          "observations": {},
+          "dwell_s": 0.09999999999999787,
+          "command_motion_complete": true
+        }
+      },
+      {
+        "run_id": "a6d6efbcd9614b68a23a59936b04ec78",
+        "action_id": "position",
+        "command_seq": 3,
+        "owner_id": "e51fc5121a58431d99049c22d6ba88bc",
+        "status": "completed",
+        "reason": "feedback_criteria_satisfied",
+        "parameters": {
+          "linear_u": 70.0,
+          "linear_v": 0.0,
+          "rotation": 30.0
+        },
+        "targets": {
+          "linear_u": 70.0,
+          "linear_v": 0.0,
+          "rotation": 30.0
+        },
+        "started_uptime_ms": 18920,
+        "completed_uptime_ms": 24640,
+        "package_sha256": "f22d015f7817536ad5ef340e1961df9d27c1eb11527556381498ad75ae217ef6",
+        "adapter_id": "forma.mujoco-joints",
+        "configuration_sha256": "344c49e2bc7dabe196e8fbcfc1d537906b577e6c5374cd9a1fbcf7f3d116b86f",
+        "adapter_version": 1,
+        "provenance": "contact-physics",
+        "feedback_source": "simulated",
+        "evidence": {
+          "feedback_sequence": 2470,
+          "positions": {
+            "linear_u": 69.99989999592182,
+            "linear_v": -0.0005075236474662673,
+            "rotation": 30.00000000000052
+          },
+          "observations": {},
+          "dwell_s": 0.09999999999999787,
+          "command_motion_complete": true
+        }
+      }
+    ],
+    "started_uptime_ms": 0,
+    "completed_uptime_ms": null,
+    "tool_evidence": {
+      "site": "tcp",
+      "frame": "world",
+      "position_mm": [
+        69.99989999592182,
+        -0.0005075236474662673,
+        0.0
+      ],
+      "quaternion_wxyz": [
+        0.9659258262890671,
+        0.0,
+        0.0,
+        0.2588190451025251
+      ],
+      "position_error_mm": 0.0005172823874728463,
+      "orientation_error_degree": 5.216109677600168e-13,
+      "satisfied": false,
+      "provenance": "simulated-ground-truth",
+      "feedback_sequence": 2470
+    }
+  }
+}

@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 import json
 import importlib.util
 from pathlib import Path
-from typing import Literal
+from typing import Literal, Any
 
 from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect
 from fastapi.responses import JSONResponse, FileResponse
@@ -221,6 +221,16 @@ def create_app(registry=None, *, package_paths=(), task_agent=None, task_directo
         result = machine.action_execution.snapshot(run_id) if machine.action_execution else None
         if result is None:
             return JSONResponse({"reason": "unknown_action_run"}, status_code=404)
+        return result
+
+    @app.get(PREFIX+"/{machine_id}/paths/{run_id}")
+    async def path_result(machine_id: str, run_id: str) -> Any:
+        """Read native path progress; this endpoint never renews control authority."""
+        machine = registry.get(machine_id)
+        machine.tick()
+        result = machine.path_execution.snapshot(run_id)
+        if result is None:
+            return JSONResponse({'reason':'unknown_path_run'},status_code=404)
         return result
 
     @app.post(PREFIX+"/{machine_id}/ik")

@@ -127,6 +127,27 @@ explicitly; never infer grasp, transfer or sealing from an axis or component nam
 Discovery does not establish readiness or task completion. Read
 `docs/capability-discovery.md` for the supported derivation and API boundaries.
 
+
+For static fully bound native joint machines, `machine plan-joints CONFIG REQUEST`
+can search a sampled collision-aware joint path using OMPL and the pinned MJCF.
+Inspect `machine plan-joints-schema` and `docs/native-motion-planning.md` first.
+Preserve the request's exact configuration hash, start/goal, units and resolution.
+For runtime dispatch, use `op=path` with one registered parameterized all-axis
+position action and explicit start/tracking tolerances. Do not manually register
+one temporary action per waypoint. Read `docs/runtime-path-dispatch.md`; maintain
+external heartbeats and treat interruptions as terminal until explicitly replanned.
+Search failure is not proof of infeasibility. A returned path is not a controller
+or execution receipt: dispatch through registered actions, retain leases and
+fresh feedback, and rerun physical/readiness checks. Do not apply planner query
+poses to a live model or infer grasp/transfer from a planned joint path.
+
+For a tool goal, use `machine plan-tool CONFIG REQUEST` and its schema. Name an
+actual native MJCF site, world position in mm and unit quaternion in w,x,y,z order.
+Do not assume a robot's joint count, invent a tool site or reuse SO-101 workspace
+limits. Send the returned joint request/plan with `tool_target` through `op=path`
+so native tool position and orientation gate completion. Numerical search failure
+is unverified, not proof of unreachability. Read `docs/tool-pose-planning.md`.
+
 Before attempting native machine execution, use `machine readiness INPUT` (JSON
 output by default, `--human` for a readable report). Declare needed loose roots,
 observations and actions with `--require-free-body`, `--require-observation` and
@@ -149,3 +170,15 @@ brushed-DC rotary and screw/belt linear envelopes and remaining trajectory, ther
 and hardware limits. Linear axes require explicit lead/pitch-radius, efficiency,
 force rating, input-shaft speed and travel bounds; never treat native newtons as
 newton-metres or assume that a screw is self-locking.
+
+## Runtime composition
+
+For processes spanning multiple machines and manual work, use the existing
+`ProcessRuntime` with `CompositeProcessAdapter` and host-shared
+`ResourceReservations`. Declare resources on the execution plan and each step;
+use dependencies and actual completion evidence for handoffs. MachineRuntime
+retains leases, watchdogs and action ownership. Never substitute manual success
+for an unavailable machine route. Failed, cancelled and ambiguous steps retain
+resources until explicit reconciliation; do not add timeout-based releases or
+implicit motion retries. Read `docs/process-runtime.md` and
+`examples/process_runtime/composition/README.md` for the bounded host-local scope.

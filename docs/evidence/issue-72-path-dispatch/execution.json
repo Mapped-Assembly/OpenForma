@@ -1,0 +1,1095 @@
+{
+  "accepted_path_run_id": "27ab669b19324340908792697db0b6bc",
+  "registered_actions": [
+    "position"
+  ],
+  "package_unchanged": true,
+  "receipt": {
+    "run_id": "27ab669b19324340908792697db0b6bc",
+    "status": "completed",
+    "reason": "native_waypoint_feedback_satisfied",
+    "owner_id": "de748a6e88064200b0be1558eb41870a",
+    "command_seq": 2,
+    "action_id": "position",
+    "waypoints": [
+      {
+        "a": -70.0,
+        "b": 0.0
+      },
+      {
+        "a": -32.028661937588936,
+        "b": 41.93062706125551
+      },
+      {
+        "a": -76.03754743644137,
+        "b": 62.10771038118304
+      },
+      {
+        "a": -34.717236481885905,
+        "b": 60.45994518671577
+      },
+      {
+        "a": 21.806380723659657,
+        "b": 58.20590481419475
+      },
+      {
+        "a": 78.3299979292052,
+        "b": 55.95186444167376
+      },
+      {
+        "a": 70.0,
+        "b": 0.0
+      }
+    ],
+    "model_sha256": "830c3eaec38037a04bd2e2e35eeea58c6c635db6328177557a574427bfee3ce9",
+    "configuration_sha256": "705aca5106c7abaf2483ae021227b5563ff315acace9e65a21c8a3df6d14e6f5",
+    "package_sha256": "28bf139c8b1e9a023a53ca9323aa6b50cee9eeb2abfb409682fc1371e341ca7e",
+    "definition_sha256": "d03853f73bbb30d34d1d961a2770f09193988e57e2f76c696703497cd30a8d67",
+    "report_sha256": "d6fa29321f4f973bce6027ea8496860a2fc0c6b41a6408e07bbf8294de36ab11",
+    "validated_states": 307,
+    "waypoint_count": 6,
+    "completed_waypoints": 6,
+    "actions": [
+      {
+        "run_id": "4d65b79e650749809e2a60a020c1b291",
+        "action_id": "position",
+        "command_seq": 2,
+        "owner_id": "de748a6e88064200b0be1558eb41870a",
+        "status": "completed",
+        "reason": "feedback_criteria_satisfied",
+        "parameters": {
+          "x": -32.028661937588936,
+          "y": 41.93062706125551
+        },
+        "targets": {
+          "a": -32.028661937588936,
+          "b": 41.93062706125551
+        },
+        "started_uptime_ms": 0,
+        "completed_uptime_ms": 2920,
+        "package_sha256": "28bf139c8b1e9a023a53ca9323aa6b50cee9eeb2abfb409682fc1371e341ca7e",
+        "adapter_id": "forma.mujoco-joints",
+        "configuration_sha256": "705aca5106c7abaf2483ae021227b5563ff315acace9e65a21c8a3df6d14e6f5",
+        "adapter_version": 1,
+        "provenance": "contact-physics",
+        "feedback_source": "simulated",
+        "evidence": {
+          "feedback_sequence": 297,
+          "positions": {
+            "a": -32.05590362242783,
+            "b": 41.90054487332676
+          },
+          "observations": {},
+          "dwell_s": 0.040000000000000036,
+          "command_motion_complete": true
+        }
+      },
+      {
+        "run_id": "d743b963c55e4e65b88d91a14d39855a",
+        "action_id": "position",
+        "command_seq": 2,
+        "owner_id": "de748a6e88064200b0be1558eb41870a",
+        "status": "completed",
+        "reason": "feedback_criteria_satisfied",
+        "parameters": {
+          "x": -76.03754743644137,
+          "y": 62.10771038118304
+        },
+        "targets": {
+          "a": -76.03754743644137,
+          "b": 62.10771038118304
+        },
+        "started_uptime_ms": 2920,
+        "completed_uptime_ms": 5980,
+        "package_sha256": "28bf139c8b1e9a023a53ca9323aa6b50cee9eeb2abfb409682fc1371e341ca7e",
+        "adapter_id": "forma.mujoco-joints",
+        "configuration_sha256": "705aca5106c7abaf2483ae021227b5563ff315acace9e65a21c8a3df6d14e6f5",
+        "adapter_version": 1,
+        "provenance": "contact-physics",
+        "feedback_source": "simulated",
+        "evidence": {
+          "feedback_sequence": 603,
+          "positions": {
+            "a": -76.00845668210987,
+            "b": 62.09437292518221
+          },
+          "observations": {},
+          "dwell_s": 0.03999999999999915,
+          "command_motion_complete": true
+        }
+      },
+      {
+        "run_id": "f9254d345d354658afa15db4f75d5686",
+        "action_id": "position",
+        "command_seq": 2,
+        "owner_id": "de748a6e88064200b0be1558eb41870a",
+        "status": "completed",
+        "reason": "feedback_criteria_satisfied",
+        "parameters": {
+          "x": -34.717236481885905,
+          "y": 60.45994518671577
+        },
+        "targets": {
+          "a": -34.717236481885905,
+          "b": 60.45994518671577
+        },
+        "started_uptime_ms": 5980,
+        "completed_uptime_ms": 8860,
+        "package_sha256": "28bf139c8b1e9a023a53ca9323aa6b50cee9eeb2abfb409682fc1371e341ca7e",
+        "adapter_id": "forma.mujoco-joints",
+        "configuration_sha256": "705aca5106c7abaf2483ae021227b5563ff315acace9e65a21c8a3df6d14e6f5",
+        "adapter_version": 1,
+        "provenance": "contact-physics",
+        "feedback_source": "simulated",
+        "evidence": {
+          "feedback_sequence": 891,
+          "positions": {
+            "a": -34.74684824664154,
+            "b": 60.46112604025206
+          },
+          "observations": {},
+          "dwell_s": 0.03999999999999915,
+          "command_motion_complete": true
+        }
+      },
+      {
+        "run_id": "9725c4f790a645ee837ea848da44d01d",
+        "action_id": "position",
+        "command_seq": 2,
+        "owner_id": "de748a6e88064200b0be1558eb41870a",
+        "status": "completed",
+        "reason": "feedback_criteria_satisfied",
+        "parameters": {
+          "x": 21.806380723659657,
+          "y": 58.20590481419475
+        },
+        "targets": {
+          "a": 21.806380723659657,
+          "b": 58.20590481419475
+        },
+        "started_uptime_ms": 8860,
+        "completed_uptime_ms": 12760,
+        "package_sha256": "28bf139c8b1e9a023a53ca9323aa6b50cee9eeb2abfb409682fc1371e341ca7e",
+        "adapter_id": "forma.mujoco-joints",
+        "configuration_sha256": "705aca5106c7abaf2483ae021227b5563ff315acace9e65a21c8a3df6d14e6f5",
+        "adapter_version": 1,
+        "provenance": "contact-physics",
+        "feedback_source": "simulated",
+        "evidence": {
+          "feedback_sequence": 1281,
+          "positions": {
+            "a": 21.781178275476442,
+            "b": 58.20690983366272
+          },
+          "observations": {},
+          "dwell_s": 0.03999999999999915,
+          "command_motion_complete": true
+        }
+      },
+      {
+        "run_id": "2dc07031612e4171b5fb3f2fee3460fc",
+        "action_id": "position",
+        "command_seq": 2,
+        "owner_id": "de748a6e88064200b0be1558eb41870a",
+        "status": "completed",
+        "reason": "feedback_criteria_satisfied",
+        "parameters": {
+          "x": 78.3299979292052,
+          "y": 55.95186444167376
+        },
+        "targets": {
+          "a": 78.3299979292052,
+          "b": 55.95186444167376
+        },
+        "started_uptime_ms": 12760,
+        "completed_uptime_ms": 16660,
+        "package_sha256": "28bf139c8b1e9a023a53ca9323aa6b50cee9eeb2abfb409682fc1371e341ca7e",
+        "adapter_id": "forma.mujoco-joints",
+        "configuration_sha256": "705aca5106c7abaf2483ae021227b5563ff315acace9e65a21c8a3df6d14e6f5",
+        "adapter_version": 1,
+        "provenance": "contact-physics",
+        "feedback_source": "simulated",
+        "evidence": {
+          "feedback_sequence": 1671,
+          "positions": {
+            "a": 78.30479548102197,
+            "b": 55.952869461141724
+          },
+          "observations": {},
+          "dwell_s": 0.03999999999999915,
+          "command_motion_complete": true
+        }
+      },
+      {
+        "run_id": "55c7e1fb6c8f4118bf88017c2c9d2414",
+        "action_id": "position",
+        "command_seq": 2,
+        "owner_id": "de748a6e88064200b0be1558eb41870a",
+        "status": "completed",
+        "reason": "feedback_criteria_satisfied",
+        "parameters": {
+          "x": 70.0,
+          "y": 0.0
+        },
+        "targets": {
+          "a": 70.0,
+          "b": 0.0
+        },
+        "started_uptime_ms": 16660,
+        "completed_uptime_ms": 20520,
+        "package_sha256": "28bf139c8b1e9a023a53ca9323aa6b50cee9eeb2abfb409682fc1371e341ca7e",
+        "adapter_id": "forma.mujoco-joints",
+        "configuration_sha256": "705aca5106c7abaf2483ae021227b5563ff315acace9e65a21c8a3df6d14e6f5",
+        "adapter_version": 1,
+        "provenance": "contact-physics",
+        "feedback_source": "simulated",
+        "evidence": {
+          "feedback_sequence": 2057,
+          "positions": {
+            "a": 70.00394385773328,
+            "b": 0.026490545993678987
+          },
+          "observations": {},
+          "dwell_s": 0.03999999999999915,
+          "command_motion_complete": true
+        }
+      }
+    ],
+    "started_uptime_ms": 0,
+    "completed_uptime_ms": 20520
+  },
+  "trace": [
+    {
+      "time_s": 0.020000000000000004,
+      "positions": {
+        "a": -70.0,
+        "b": 0.0
+      },
+      "completed_waypoints": 0
+    },
+    {
+      "time_s": 0.22000000000000017,
+      "positions": {
+        "a": -67.70739511027418,
+        "b": 2.5316558629538273
+      },
+      "completed_waypoints": 0
+    },
+    {
+      "time_s": 0.4200000000000003,
+      "positions": {
+        "a": -64.99278411132218,
+        "b": 5.5293206075132515
+      },
+      "completed_waypoints": 0
+    },
+    {
+      "time_s": 0.6200000000000004,
+      "positions": {
+        "a": -62.276068901795206,
+        "b": 8.529308969658532
+      },
+      "completed_waypoints": 0
+    },
+    {
+      "time_s": 0.8200000000000006,
+      "positions": {
+        "a": -59.55934320583637,
+        "b": 11.529308911660744
+      },
+      "completed_waypoints": 0
+    },
+    {
+      "time_s": 1.0200000000000007,
+      "positions": {
+        "a": -56.84261745761792,
+        "b": 14.529308911371709
+      },
+      "completed_waypoints": 0
+    },
+    {
+      "time_s": 1.2200000000000009,
+      "positions": {
+        "a": -54.125891709139026,
+        "b": 17.529308911370272
+      },
+      "completed_waypoints": 0
+    },
+    {
+      "time_s": 1.420000000000001,
+      "positions": {
+        "a": -51.409165960658825,
+        "b": 20.52930891137027
+      },
+      "completed_waypoints": 0
+    },
+    {
+      "time_s": 1.6200000000000012,
+      "positions": {
+        "a": -48.69244021217863,
+        "b": 23.529308911370272
+      },
+      "completed_waypoints": 0
+    },
+    {
+      "time_s": 1.8200000000000014,
+      "positions": {
+        "a": -45.97571446369843,
+        "b": 26.529308911370276
+      },
+      "completed_waypoints": 0
+    },
+    {
+      "time_s": 2.019999999999999,
+      "positions": {
+        "a": -43.25898871521824,
+        "b": 29.529308911370276
+      },
+      "completed_waypoints": 0
+    },
+    {
+      "time_s": 2.219999999999977,
+      "positions": {
+        "a": -40.542262966738036,
+        "b": 32.529308911370286
+      },
+      "completed_waypoints": 0
+    },
+    {
+      "time_s": 2.419999999999955,
+      "positions": {
+        "a": -37.82553721825785,
+        "b": 35.529308911370286
+      },
+      "completed_waypoints": 0
+    },
+    {
+      "time_s": 2.619999999999933,
+      "positions": {
+        "a": -35.108811469777656,
+        "b": 38.529308911370286
+      },
+      "completed_waypoints": 0
+    },
+    {
+      "time_s": 2.819999999999911,
+      "positions": {
+        "a": -32.41437924516474,
+        "b": 41.50469083144844
+      },
+      "completed_waypoints": 0
+    },
+    {
+      "time_s": 3.019999999999889,
+      "positions": {
+        "a": -32.81638518191787,
+        "b": 42.288775106353384
+      },
+      "completed_waypoints": 1
+    },
+    {
+      "time_s": 3.219999999999867,
+      "positions": {
+        "a": -35.7582619595198,
+        "b": 43.64054973731285
+      },
+      "completed_waypoints": 1
+    },
+    {
+      "time_s": 3.419999999999845,
+      "positions": {
+        "a": -38.75797229972228,
+        "b": 45.015864304565184
+      },
+      "completed_waypoints": 1
+    },
+    {
+      "time_s": 3.619999999999823,
+      "positions": {
+        "a": -41.75797085618913,
+        "b": 46.391296184191134
+      },
+      "completed_waypoints": 1
+    },
+    {
+      "time_s": 3.819999999999801,
+      "positions": {
+        "a": -44.75797084899523,
+        "b": 47.76672864844877
+      },
+      "completed_waypoints": 1
+    },
+    {
+      "time_s": 4.019999999999779,
+      "positions": {
+        "a": -47.75797084895938,
+        "b": 49.14216111561994
+      },
+      "completed_waypoints": 1
+    },
+    {
+      "time_s": 4.219999999999757,
+      "positions": {
+        "a": -50.75797084895914,
+        "b": 50.5175935828056
+      },
+      "completed_waypoints": 1
+    },
+    {
+      "time_s": 4.419999999999735,
+      "positions": {
+        "a": -53.75797084895907,
+        "b": 51.89302604999134
+      },
+      "completed_waypoints": 1
+    },
+    {
+      "time_s": 4.619999999999713,
+      "positions": {
+        "a": -56.757970848959,
+        "b": 53.26845851717707
+      },
+      "completed_waypoints": 1
+    },
+    {
+      "time_s": 4.819999999999691,
+      "positions": {
+        "a": -59.75797084895894,
+        "b": 54.64389098436282
+      },
+      "completed_waypoints": 1
+    },
+    {
+      "time_s": 5.019999999999669,
+      "positions": {
+        "a": -62.75797084895887,
+        "b": 56.01932345154856
+      },
+      "completed_waypoints": 1
+    },
+    {
+      "time_s": 5.219999999999647,
+      "positions": {
+        "a": -65.75797084895882,
+        "b": 57.3947559187343
+      },
+      "completed_waypoints": 1
+    },
+    {
+      "time_s": 5.419999999999625,
+      "positions": {
+        "a": -68.75797084895876,
+        "b": 58.77018838592003
+      },
+      "completed_waypoints": 1
+    },
+    {
+      "time_s": 5.619999999999603,
+      "positions": {
+        "a": -71.75797084895868,
+        "b": 60.145620853105775
+      },
+      "completed_waypoints": 1
+    },
+    {
+      "time_s": 5.819999999999581,
+      "positions": {
+        "a": -74.75797084895864,
+        "b": 61.521053320291514
+      },
+      "completed_waypoints": 1
+    },
+    {
+      "time_s": 6.019999999999559,
+      "positions": {
+        "a": -75.92101230237668,
+        "b": 62.09884564787812
+      },
+      "completed_waypoints": 2
+    },
+    {
+      "time_s": 6.219999999999537,
+      "positions": {
+        "a": -73.20680710929952,
+        "b": 61.99480552239714
+      },
+      "completed_waypoints": 2
+    },
+    {
+      "time_s": 6.419999999999515,
+      "positions": {
+        "a": -70.20823139154378,
+        "b": 61.875249681043464
+      },
+      "completed_waypoints": 2
+    },
+    {
+      "time_s": 6.619999999999493,
+      "positions": {
+        "a": -67.20823848952102,
+        "b": 61.75561651597703
+      },
+      "completed_waypoints": 2
+    },
+    {
+      "time_s": 6.819999999999471,
+      "positions": {
+        "a": -64.2082385248942,
+        "b": 61.63598296556428
+      },
+      "completed_waypoints": 2
+    },
+    {
+      "time_s": 7.019999999999449,
+      "positions": {
+        "a": -61.20823852507054,
+        "b": 61.516349413231104
+      },
+      "completed_waypoints": 2
+    },
+    {
+      "time_s": 7.219999999999427,
+      "positions": {
+        "a": -58.20823852507149,
+        "b": 61.39671586088839
+      },
+      "completed_waypoints": 2
+    },
+    {
+      "time_s": 7.419999999999405,
+      "positions": {
+        "a": -55.20823852507157,
+        "b": 61.277082308545616
+      },
+      "completed_waypoints": 2
+    },
+    {
+      "time_s": 7.619999999999383,
+      "positions": {
+        "a": -52.20823852507162,
+        "b": 61.15744875620284
+      },
+      "completed_waypoints": 2
+    },
+    {
+      "time_s": 7.819999999999361,
+      "positions": {
+        "a": -49.20823852507169,
+        "b": 61.037815203860056
+      },
+      "completed_waypoints": 2
+    },
+    {
+      "time_s": 8.019999999999348,
+      "positions": {
+        "a": -46.20823852507176,
+        "b": 60.91818165151728
+      },
+      "completed_waypoints": 2
+    },
+    {
+      "time_s": 8.219999999999414,
+      "positions": {
+        "a": -43.208238525071806,
+        "b": 60.7985480991745
+      },
+      "completed_waypoints": 2
+    },
+    {
+      "time_s": 8.419999999999481,
+      "positions": {
+        "a": -40.20823852507188,
+        "b": 60.67891454683173
+      },
+      "completed_waypoints": 2
+    },
+    {
+      "time_s": 8.619999999999548,
+      "positions": {
+        "a": -37.208238525071934,
+        "b": 60.559280994488944
+      },
+      "completed_waypoints": 2
+    },
+    {
+      "time_s": 8.819999999999615,
+      "positions": {
+        "a": -34.802734605236004,
+        "b": 60.46335466812079
+      },
+      "completed_waypoints": 2
+    },
+    {
+      "time_s": 9.019999999999682,
+      "positions": {
+        "a": -33.0768392211027,
+        "b": 60.39452966952881
+      },
+      "completed_waypoints": 3
+    },
+    {
+      "time_s": 9.219999999999748,
+      "positions": {
+        "a": -30.087872311207796,
+        "b": 60.27533609310688
+      },
+      "completed_waypoints": 3
+    },
+    {
+      "time_s": 9.419999999999815,
+      "positions": {
+        "a": -27.08792729512846,
+        "b": 60.1557047334047
+      },
+      "completed_waypoints": 3
+    },
+    {
+      "time_s": 9.619999999999882,
+      "positions": {
+        "a": -24.087927569143474,
+        "b": 60.036071191989045
+      },
+      "completed_waypoints": 3
+    },
+    {
+      "time_s": 9.819999999999949,
+      "positions": {
+        "a": -21.0879275705091,
+        "b": 59.916437639700725
+      },
+      "completed_waypoints": 3
+    },
+    {
+      "time_s": 10.020000000000016,
+      "positions": {
+        "a": -18.087927570515973,
+        "b": 59.79680408735822
+      },
+      "completed_waypoints": 3
+    },
+    {
+      "time_s": 10.220000000000082,
+      "positions": {
+        "a": -15.087927570516069,
+        "b": 59.67717053501545
+      },
+      "completed_waypoints": 3
+    },
+    {
+      "time_s": 10.42000000000015,
+      "positions": {
+        "a": -12.087927570516134,
+        "b": 59.557536982672666
+      },
+      "completed_waypoints": 3
+    },
+    {
+      "time_s": 10.620000000000216,
+      "positions": {
+        "a": -9.087927570516197,
+        "b": 59.43790343032989
+      },
+      "completed_waypoints": 3
+    },
+    {
+      "time_s": 10.820000000000283,
+      "positions": {
+        "a": -6.08792757051626,
+        "b": 59.318269877987106
+      },
+      "completed_waypoints": 3
+    },
+    {
+      "time_s": 11.02000000000035,
+      "positions": {
+        "a": -3.0879275705163263,
+        "b": 59.19863632564432
+      },
+      "completed_waypoints": 3
+    },
+    {
+      "time_s": 11.220000000000416,
+      "positions": {
+        "a": -0.08792757051638846,
+        "b": 59.079002773301546
+      },
+      "completed_waypoints": 3
+    },
+    {
+      "time_s": 11.420000000000483,
+      "positions": {
+        "a": 2.91207242948355,
+        "b": 58.95936922095877
+      },
+      "completed_waypoints": 3
+    },
+    {
+      "time_s": 11.62000000000055,
+      "positions": {
+        "a": 5.912072429483484,
+        "b": 58.83973566861599
+      },
+      "completed_waypoints": 3
+    },
+    {
+      "time_s": 11.820000000000617,
+      "positions": {
+        "a": 8.912072429483421,
+        "b": 58.72010211627321
+      },
+      "completed_waypoints": 3
+    },
+    {
+      "time_s": 12.020000000000683,
+      "positions": {
+        "a": 11.912072429483354,
+        "b": 58.60046856393043
+      },
+      "completed_waypoints": 3
+    },
+    {
+      "time_s": 12.22000000000075,
+      "positions": {
+        "a": 14.912072429483288,
+        "b": 58.48083501158765
+      },
+      "completed_waypoints": 3
+    },
+    {
+      "time_s": 12.420000000000817,
+      "positions": {
+        "a": 17.91207242948323,
+        "b": 58.36120145924487
+      },
+      "completed_waypoints": 3
+    },
+    {
+      "time_s": 12.620000000000884,
+      "positions": {
+        "a": 20.91207242948316,
+        "b": 58.24156790690209
+      },
+      "completed_waypoints": 3
+    },
+    {
+      "time_s": 12.82000000000095,
+      "positions": {
+        "a": 22.093659942420853,
+        "b": 58.19444873637653
+      },
+      "completed_waypoints": 4
+    },
+    {
+      "time_s": 13.020000000001017,
+      "positions": {
+        "a": 24.936476887533864,
+        "b": 58.081083306441826
+      },
+      "completed_waypoints": 4
+    },
+    {
+      "time_s": 13.220000000001084,
+      "positions": {
+        "a": 27.93569355833946,
+        "b": 57.96148099158377
+      },
+      "completed_waypoints": 4
+    },
+    {
+      "time_s": 13.420000000001151,
+      "positions": {
+        "a": 30.935689654581715,
+        "b": 57.841847594914455
+      },
+      "completed_waypoints": 4
+    },
+    {
+      "time_s": 13.620000000001218,
+      "positions": {
+        "a": 33.93568963512708,
+        "b": 57.722214043347485
+      },
+      "completed_waypoints": 4
+    },
+    {
+      "time_s": 13.820000000001285,
+      "positions": {
+        "a": 36.935689635030066,
+        "b": 57.60258049100857
+      },
+      "completed_waypoints": 4
+    },
+    {
+      "time_s": 14.020000000001351,
+      "positions": {
+        "a": 39.93568963502952,
+        "b": 57.482946938665826
+      },
+      "completed_waypoints": 4
+    },
+    {
+      "time_s": 14.220000000001418,
+      "positions": {
+        "a": 42.935689635029455,
+        "b": 57.36331338632306
+      },
+      "completed_waypoints": 4
+    },
+    {
+      "time_s": 14.420000000001485,
+      "positions": {
+        "a": 45.935689635029405,
+        "b": 57.24367983398027
+      },
+      "completed_waypoints": 4
+    },
+    {
+      "time_s": 14.620000000001552,
+      "positions": {
+        "a": 48.935689635029334,
+        "b": 57.1240462816375
+      },
+      "completed_waypoints": 4
+    },
+    {
+      "time_s": 14.820000000001619,
+      "positions": {
+        "a": 51.93568963502926,
+        "b": 57.004412729294714
+      },
+      "completed_waypoints": 4
+    },
+    {
+      "time_s": 15.020000000001685,
+      "positions": {
+        "a": 54.935689635029206,
+        "b": 56.88477917695194
+      },
+      "completed_waypoints": 4
+    },
+    {
+      "time_s": 15.220000000001752,
+      "positions": {
+        "a": 57.935689635029135,
+        "b": 56.76514562460916
+      },
+      "completed_waypoints": 4
+    },
+    {
+      "time_s": 15.420000000001819,
+      "positions": {
+        "a": 60.93568963502908,
+        "b": 56.64551207226637
+      },
+      "completed_waypoints": 4
+    },
+    {
+      "time_s": 15.620000000001886,
+      "positions": {
+        "a": 63.93568963502902,
+        "b": 56.525878519923594
+      },
+      "completed_waypoints": 4
+    },
+    {
+      "time_s": 15.820000000001953,
+      "positions": {
+        "a": 66.93568963502896,
+        "b": 56.40624496758082
+      },
+      "completed_waypoints": 4
+    },
+    {
+      "time_s": 16.020000000002,
+      "positions": {
+        "a": 69.93568963502888,
+        "b": 56.28661141523804
+      },
+      "completed_waypoints": 4
+    },
+    {
+      "time_s": 16.22000000000189,
+      "positions": {
+        "a": 72.93568963502884,
+        "b": 56.16697786289526
+      },
+      "completed_waypoints": 4
+    },
+    {
+      "time_s": 16.420000000001778,
+      "positions": {
+        "a": 75.93568963502877,
+        "b": 56.04734431055248
+      },
+      "completed_waypoints": 4
+    },
+    {
+      "time_s": 16.620000000001667,
+      "positions": {
+        "a": 78.25723083672685,
+        "b": 55.95476623692939
+      },
+      "completed_waypoints": 4
+    },
+    {
+      "time_s": 16.820000000001556,
+      "positions": {
+        "a": 78.08535290291515,
+        "b": 54.31105555822556
+      },
+      "completed_waypoints": 5
+    },
+    {
+      "time_s": 17.020000000001446,
+      "positions": {
+        "a": 77.6407856367166,
+        "b": 51.32249821965484
+      },
+      "completed_waypoints": 5
+    },
+    {
+      "time_s": 17.220000000001335,
+      "positions": {
+        "a": 77.19416213618568,
+        "b": 48.322555244693376
+      },
+      "completed_waypoints": 5
+    },
+    {
+      "time_s": 17.420000000001224,
+      "positions": {
+        "a": 76.74752838831482,
+        "b": 45.32255552888038
+      },
+      "completed_waypoints": 5
+    },
+    {
+      "time_s": 17.620000000001113,
+      "positions": {
+        "a": 76.3008945893758,
+        "b": 42.322555530296704
+      },
+      "completed_waypoints": 5
+    },
+    {
+      "time_s": 17.820000000001002,
+      "positions": {
+        "a": 75.8542607901823,
+        "b": 39.32255553030383
+      },
+      "completed_waypoints": 5
+    },
+    {
+      "time_s": 18.02000000000089,
+      "positions": {
+        "a": 75.40762699098758,
+        "b": 36.32255553030393
+      },
+      "completed_waypoints": 5
+    },
+    {
+      "time_s": 18.22000000000078,
+      "positions": {
+        "a": 74.96099319179284,
+        "b": 33.322555530303994
+      },
+      "completed_waypoints": 5
+    },
+    {
+      "time_s": 18.42000000000067,
+      "positions": {
+        "a": 74.51435939259807,
+        "b": 30.322555530304054
+      },
+      "completed_waypoints": 5
+    },
+    {
+      "time_s": 18.62000000000056,
+      "positions": {
+        "a": 74.06772559340331,
+        "b": 27.322555530304122
+      },
+      "completed_waypoints": 5
+    },
+    {
+      "time_s": 18.820000000000448,
+      "positions": {
+        "a": 73.62109179420854,
+        "b": 24.322555530304182
+      },
+      "completed_waypoints": 5
+    },
+    {
+      "time_s": 19.020000000000337,
+      "positions": {
+        "a": 73.1744579950138,
+        "b": 21.322555530304246
+      },
+      "completed_waypoints": 5
+    },
+    {
+      "time_s": 19.220000000000226,
+      "positions": {
+        "a": 72.72782419581904,
+        "b": 18.322555530304307
+      },
+      "completed_waypoints": 5
+    },
+    {
+      "time_s": 19.420000000000115,
+      "positions": {
+        "a": 72.28119039662425,
+        "b": 15.32255553030437
+      },
+      "completed_waypoints": 5
+    },
+    {
+      "time_s": 19.620000000000005,
+      "positions": {
+        "a": 71.8345565974295,
+        "b": 12.32255553030444
+      },
+      "completed_waypoints": 5
+    },
+    {
+      "time_s": 19.819999999999894,
+      "positions": {
+        "a": 71.38792279823474,
+        "b": 9.322555530304498
+      },
+      "completed_waypoints": 5
+    },
+    {
+      "time_s": 20.019999999999783,
+      "positions": {
+        "a": 70.94128899903998,
+        "b": 6.322555530304564
+      },
+      "completed_waypoints": 5
+    },
+    {
+      "time_s": 20.219999999999672,
+      "positions": {
+        "a": 70.49465519984521,
+        "b": 3.322555530304631
+      },
+      "completed_waypoints": 5
+    },
+    {
+      "time_s": 20.41999999999956,
+      "positions": {
+        "a": 70.05584765096708,
+        "b": 0.37512376627841243
+      },
+      "completed_waypoints": 5
+    },
+    {
+      "time_s": 20.519999999999506,
+      "positions": {
+        "a": 70.00394385773328,
+        "b": 0.026490545993678987
+      },
+      "completed_waypoints": 6
+    }
+  ]
+}

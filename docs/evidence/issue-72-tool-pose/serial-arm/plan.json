@@ -1,0 +1,155 @@
+{
+  "format": "forma.tool-plan",
+  "version": 1,
+  "status": "planned",
+  "request_sha256": "649b094b47efb275e25a49c24d8c79f6923032aed60f99c6b7b71562f8c6a8cd",
+  "report_sha256": "2b746b40a15b0db96811502d03fd67ae05b6a43694ade555c6ff6ab43c69a3ac",
+  "configuration_sha256": "3fe9419154e73ec1076f9e17b7e3e3cefeac567e0e8da48ddd63c04bbf2e7e78",
+  "target": {
+    "site": "tcp",
+    "frame": "world",
+    "position_mm": [
+      168.9048909949827,
+      36.94272080603767,
+      0.0
+    ],
+    "quaternion_wxyz": [
+      0.9659258262890683,
+      0.0,
+      0.0,
+      0.25881904510252074
+    ],
+    "position_tolerance_mm": 0.1,
+    "orientation_tolerance_degree": 0.1
+  },
+  "solver": "scipy.optimize.least_squares:trf",
+  "versions": {
+    "scipy": "1.17.0",
+    "mujoco": "3.3.7"
+  },
+  "evaluations": 32,
+  "attempts": [
+    {
+      "pose": {
+        "site": "tcp",
+        "frame": "world",
+        "position_mm": [
+          168.90489099498268,
+          36.94272080603768,
+          0.0
+        ],
+        "quaternion_wxyz": [
+          0.9659258262890683,
+          0.0,
+          0.0,
+          0.25881904510252074
+        ],
+        "position_error_mm": 2.929642751054232e-14,
+        "orientation_error_degree": 0.0,
+        "satisfied": true,
+        "provenance": "simulated-ground-truth"
+      },
+      "optimizer_status": 3,
+      "path_findings": []
+    }
+  ],
+  "joint_request": {
+    "format": "forma.joint-plan-request",
+    "version": 1,
+    "configuration_sha256": "3fe9419154e73ec1076f9e17b7e3e3cefeac567e0e8da48ddd63c04bbf2e7e78",
+    "start": {
+      "a": 0.0,
+      "b": -20.0,
+      "c": 20.0
+    },
+    "goal": {
+      "a": 20.00000000000003,
+      "b": -30.000000000000064,
+      "c": 40.00000000000003
+    },
+    "resolution": {
+      "a": 1.0,
+      "b": 1.0,
+      "c": 1.0
+    },
+    "timeout_s": 1.0,
+    "max_checks": 100000
+  },
+  "joint_plan": {
+    "format": "forma.joint-plan",
+    "version": 1,
+    "status": "planned",
+    "scope": "sampled-native-joint-path",
+    "configuration_sha256": "3fe9419154e73ec1076f9e17b7e3e3cefeac567e0e8da48ddd63c04bbf2e7e78",
+    "request_sha256": "ef0a77d910694c099661e19d3b0809677768c5a48ae1845a4a5e9acd99f4f938",
+    "report_sha256": "cbf6caf6c4f1a4c76099df5b523d626d7fed746af37aa5e4ed25896e457b8dc8",
+    "planner": "OMPL RRTConnect",
+    "versions": {
+      "ompl": "2.0.1",
+      "mujoco": "3.3.7"
+    },
+    "units": {
+      "a": "degree",
+      "b": "degree",
+      "c": "degree"
+    },
+    "joint_bindings": {
+      "a": "shoulder",
+      "b": "elbow",
+      "c": "wrist"
+    },
+    "resolution": {
+      "a": 1.0,
+      "b": 1.0,
+      "c": 1.0
+    },
+    "waypoints": [
+      {
+        "a": 0.0,
+        "b": -20.0,
+        "c": 20.0
+      },
+      {
+        "a": -29.8982061600843,
+        "b": 18.897007798115794,
+        "c": -15.265806947857882
+      },
+      {
+        "a": -13.557474621004985,
+        "b": 2.8841500426711946,
+        "c": 2.8327137029294676
+      },
+      {
+        "a": 20.00000000000003,
+        "b": -30.000000000000064,
+        "c": 40.00000000000003
+      }
+    ],
+    "checked_states": 264,
+    "findings": [],
+    "execution_verified": false,
+    "continuous_collision_verified": false,
+    "collision_scope": "Native MJCF contact masks, exclusions and parent-body filtering; no added exclusions."
+  },
+  "pose": {
+    "site": "tcp",
+    "frame": "world",
+    "position_mm": [
+      168.90489099498268,
+      36.94272080603768,
+      0.0
+    ],
+    "quaternion_wxyz": [
+      0.9659258262890683,
+      0.0,
+      0.0,
+      0.25881904510252074
+    ],
+    "position_error_mm": 2.929642751054232e-14,
+    "orientation_error_degree": 0.0,
+    "satisfied": true,
+    "provenance": "simulated-ground-truth"
+  },
+  "findings": [],
+  "execution_verified": false
+}

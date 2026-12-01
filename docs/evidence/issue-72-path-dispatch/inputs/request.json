@@ -1,0 +1,19 @@
+{
+  "format": "forma.joint-plan-request",
+  "version": 1,
+  "configuration_sha256": "705aca5106c7abaf2483ae021227b5563ff315acace9e65a21c8a3df6d14e6f5",
+  "start": {
+    "a": -70.0,
+    "b": 0.0
+  },
+  "goal": {
+    "a": 70.0,
+    "b": 0.0
+  },
+  "resolution": {
+    "a": 1.0,
+    "b": 1.0
+  },
+  "timeout_s": 0.3,
+  "max_checks": 100000
+}

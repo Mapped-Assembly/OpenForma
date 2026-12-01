@@ -141,3 +141,48 @@ class MachineProcessAdapter:
             return AdapterResult(status='unknown', provenance=provenance, message='Missing machine feedback evidence.', machine_receipt=receipt)
         status = 'ready' if complete else 'unknown' if receipt.get('status') == 'running' else 'failed'
         return AdapterResult(status=status, provenance=provenance, message='Machine action status; not proof of chemical transformation.', machine_receipt=receipt)
+
+
+class CompositeProcessAdapter:
+    """Route pinned machine steps and attributed manual steps without taking device ownership."""
+
+    def __init__(self, machines: dict[str, MachineProcessAdapter]) -> None:
+        """Accept explicit host clients only; never discover, claim or arm a machine."""
+        if any(key != adapter.machine_id for key, adapter in machines.items()):
+            raise ValueError('Machine adapter keys must match their machine IDs.')
+        self.machines = dict(machines)
+        self.manual = ManualAdapter()
+        self.owner_run: str | None = None
+
+    def validate_routes(self, plan: ProcessExecutionPlan) -> None:
+        """Reject missing routes or previously owned adapters without changing ownership."""
+        required = {b.machine.machine_id for b in plan.bindings if b.machine}
+        if required - self.machines.keys():
+            raise ValueError('Missing host-supplied machine adapter.')
+        if self.owner_run is not None or any(a.owner_run is not None for a in self.machines.values()):
+            raise ValueError('Machine adapter instances cannot be shared between process runs.')
+
+    def bind_run(self, run_id: str, plan: ProcessExecutionPlan) -> None:
+        """Exclusively assign validated adapters to a process run."""
+        self.validate_routes(plan)
+        self.owner_run = run_id
+        for adapter in self.machines.values():
+            adapter.owner_run = run_id
+
+    def _route(self, binding: StepBinding) -> ProcessAdapter:
+        """Select solely from the pinned step binding; no manual fallback for machines."""
+        return self.manual if binding.machine is None else self.machines[binding.machine.machine_id]
+
+    def evidence_basis(self, plan: ProcessExecutionPlan, binding: StepBinding) -> str:
+        """Retain each adapter's original measured or illustrative evidence contract."""
+        return self._route(binding).evidence_basis(plan, binding)
+
+    def execute(self, plan: ProcessExecutionPlan, binding: StepBinding,
+                submission: StepSubmission) -> AdapterResult:
+        """Delegate evidence collection; ProcessRuntime still owns step completion."""
+        return self._route(binding).execute(plan, binding, submission)
+
+    def hold(self, binding: StepBinding) -> None:
+        """Request hold only on the active step's machine through its existing session."""
+        if binding.machine is not None:
+            self.machines[binding.machine.machine_id].client.command('hold')

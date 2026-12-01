@@ -19,6 +19,20 @@ permissions:
   contents: read
 
 jobs:
+  native-motion-planning:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned planner and native simulation
+        run: python -m pip install -e ".[motion-planning,control]" httpx pytest
+      - name: Require backend imports and native planning regressions
+        run: |
+          python -c "import ompl, mujoco"
+          python -m pytest tests/control/test_planning.py tests/control/test_path_execution.py tests/control/test_tool_planning.py -q
   control-and-native-firmware:
     strategy:
       fail-fast: false

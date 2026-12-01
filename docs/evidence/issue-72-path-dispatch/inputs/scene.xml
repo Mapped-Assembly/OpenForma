@@ -1,0 +1,7 @@
+<mujoco><option gravity="0 0 0" timestep=".002"/><worldbody>
+<geom name="barrier" type="box" pos="0 0 0" size=".015 .035 .04" margin=".003"/>
+<body name="carrier"><joint name="horizontal" type="slide" axis="1 0 0" range="-.1 .1" damping="1"/>
+<joint name="vertical" type="slide" axis="0 1 0" range="-.1 .1" damping="1"/>
+<geom name="payload" type="sphere" size=".008" mass=".1"/></body></worldbody>
+<actuator><position name="motor_a" joint="horizontal" kp="500" kv="20"/>
+<position name="motor_b" joint="vertical" kp="500" kv="20"/></actuator></mujoco>

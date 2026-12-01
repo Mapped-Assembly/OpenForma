@@ -1,0 +1,153 @@
+{
+  "format": "forma.machine-package",
+  "version": 1,
+  "definition": {
+    "format": "forma.control-definition",
+    "version": 1,
+    "machine_id": "finisher",
+    "name": "fixture",
+    "description": "",
+    "source_project_id": null,
+    "backend": "virtual",
+    "axes": [
+      {
+        "axis_id": "x",
+        "label": "X",
+        "unit": "mm",
+        "minimum": -20.0,
+        "maximum": 20.0,
+        "neutral": 0.0,
+        "max_rate": 20.0,
+        "component_ref": null,
+        "joint": null
+      }
+    ],
+    "timing": {
+      "update_ms": 20,
+      "telemetry_ms": 50,
+      "heartbeat_ms": 200,
+      "lease_ms": 500,
+      "link_loss_ms": 1000
+    },
+    "model_asset": null
+  },
+  "model_source": "opencad",
+  "mechanical": {
+    "format": "opencad-identity",
+    "assembly_snapshot": {
+      "version": 1,
+      "assembly": {
+        "id": "mechanism",
+        "name": "fixture",
+        "root_ids": [
+          "base-component"
+        ],
+        "components": {
+          "base-component": {
+            "id": "base-component",
+            "name": "Base",
+            "child_ids": [
+              "slide-component"
+            ],
+            "geometry_refs": [
+              "base-shape"
+            ],
+            "metadata": {
+              "keep": "original"
+            }
+          },
+          "slide-component": {
+            "id": "slide-component",
+            "name": "Slide",
+            "child_ids": [],
+            "geometry_refs": [
+              "slide-shape"
+            ]
+          }
+        }
+      }
+    },
+    "kinematic_joints": [
+      {
+        "id": "native-slide",
+        "type": "prismatic",
+        "parent_shape_id": "base-shape",
+        "child_shape_id": "slide-shape",
+        "axis": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "origin_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "lower_limit": -20.0,
+        "upper_limit": 20.0,
+        "unit": "mm",
+        "metadata": {
+          "keep": 42
+        }
+      }
+    ],
+    "joint_components": {
+      "native-slide": [
+        "base-component",
+        "slide-component"
+      ]
+    },
+    "axis_joints": {
+      "x": "native-slide"
+    }
+  },
+  "adapter": {
+    "adapter_id": "forma.ideal",
+    "version": 1,
+    "mode": "virtual",
+    "evidence": "ideal-kinematics",
+    "configuration_sha256": null,
+    "actuators": {
+      "x": "x"
+    },
+    "handlers": [
+      "move"
+    ],
+    "observations": {}
+  },
+  "actions": [
+    {
+      "action_id": "position",
+      "label": "Position slide",
+      "handler": "move",
+      "parameters": {
+        "distance": {
+          "unit": "mm",
+          "minimum": -20.0,
+          "maximum": 20.0
+        }
+      },
+      "parameter_axes": {
+        "distance": "x"
+      },
+      "targets": {},
+      "tool_parameters": [],
+      "axes": [
+        "x"
+      ],
+      "rates": {
+        "x": 20.0
+      },
+      "completion": {
+        "source": "simulated",
+        "positions": true,
+        "tolerance": 0.01,
+        "conditions": [],
+        "dwell_s": 0.04,
+        "timeout_s": 2.0
+      }
+    }
+  ],
+  "operating_notes": [],
+  "artifacts": []
+}
