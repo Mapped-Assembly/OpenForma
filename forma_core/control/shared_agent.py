@@ -90,6 +90,7 @@ class SharedTaskRunner(MachineTaskRunner):
                 raise ControlError("task_completion_needs_evidence")
             async with task.action_lock:
                 contract = GoalContract.model_validate(task.record["goal_contract"])
+                task.record.pop("goal_verification", None)
                 if contract.sha256 != task.record["goal_sha256"]:
                     raise ControlError("goal_contract_changed")
                 # Disarm before verifying: held objects must survive release of control.
