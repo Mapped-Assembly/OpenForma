@@ -15,7 +15,8 @@ from .models import ControlModel
 from .opencode_worker import OpenCodeTaskAgent
 from .runtime import ControlError
 from .shared_world import SharedWorld
-from .tasks import MachineTaskRunner, TaskAgent
+from .tasks import TaskAgent
+from .shared_agent import SharedTaskRunner
 
 PREFIX = "/api/control/v2/machines"
 
@@ -61,7 +62,7 @@ def create_app(manifest: Path, output: Path, *, worker: Path | None = None,
     world = SharedWorld(manifest)
     workers = Workers(world, worker, output) if worker is not None else None
     selected = agent or workers
-    tasks = MachineTaskRunner(world.registry, selected, output / "tasks") if selected else None
+    tasks = SharedTaskRunner(world, selected, output / "tasks") if selected else None
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
