@@ -137,4 +137,7 @@ transmission links and every driven axis. Unknown ratings and unsupported drives
 must block the relevant claim. Native initialization alone does not establish
 mechatronic compatibility. Do not change native unit-gear semantics to insert a
 physical gearbox twice. Read `docs/mechatronic-coherence.md` for the supported
-brushed-DC rotary envelope and remaining trajectory, thermal and hardware limits.
+brushed-DC rotary and screw/belt linear envelopes and remaining trajectory, thermal
+and hardware limits. Linear axes require explicit lead/pitch-radius, efficiency,
+force rating, input-shaft speed and travel bounds; never treat native newtons as
+newton-metres or assume that a screw is self-locking.

@@ -91,13 +91,14 @@ def test_stale_machine_and_missing_chain() -> None:
 
 @pytest.mark.parametrize('kind', ['linear', 'bldc', 'stepper'])
 def test_unsupported_drives(kind: str) -> None:
-    """Never apply brushed-DC equations to a linear or phase-current actuator."""
+    """Never infer a linear conversion or apply DC equations to phase-current drives."""
     c, m = fixture()
     if kind == 'linear':
         m.axes[0].unit = 'mm'; c.machine_sha256 = fingerprint(m)
     else:
         c.drives[0].motor_model = kind
-    assert any(f.code == 'drive_model' and f.classification == 'unsupported' for f in evaluate(c, m))
+    expected = ('linear_transmission_missing', 'missing') if kind == 'linear' else ('drive_model', 'unsupported')
+    assert any((f.code, f.classification) == expected for f in evaluate(c, m))
 
 
 def test_unknown_native_cap_and_nonfinite_ratings() -> None:
@@ -121,7 +122,8 @@ def test_missing_electrical_connections() -> None:
     assert 'driver_power_binding' in {f.code for f in evaluate(c, m)}
 
 
-def test_parallel_axes_share_source_without_diversity_credit() -> None:
+@pytest.mark.parametrize('linear_kind', [None, 'screw', 'belt'])
+def test_parallel_axes_share_source_without_diversity_credit(linear_kind: str | None) -> None:
     """A second independent output adds simultaneous load to the same source."""
     c, m = fixture()
     axis = m.axes[0].model_copy(deep=True); axis.axis_id = 'second'; axis.component_ref = 'M2'; m.axes.append(axis)
@@ -144,6 +146,15 @@ def test_parallel_axes_share_source_without_diversity_credit() -> None:
     for b in c.electrical.runtime_bindings: b.machine_sha256 = c.machine_sha256
     drive = c.drives[0].model_copy(deep=True); drive.axis_id = 'second'; drive.motor_object_id = 'motor-2'
     drive.controller_object_id = 'controller-2'; drive.transmission_ref = 'gear-2'; c.drives.append(drive)
+    if linear_kind is not None:
+        from forma_core.control.mechatronics import ScrewTransmission, BeltTransmission
+        m.axes[1].unit = 'mm'
+        common = dict(efficiency=.8, output_force_limit_n=20., maximum_input_speed_rad_s=100., minimum_mm=-100., maximum_mm=100.)
+        drive.linear_transmission = (ScrewTransmission(kind='screw', lead_m_per_rev=.01, **common) if linear_kind == 'screw'
+                                     else BeltTransmission(kind='belt', pitch_radius_m=.01, **common))
+        c.electrical.parts[2].engineering.motor.maximum_speed_rad_s = 100.
+        c.machine_sha256 = fingerprint(m)
+        for b in c.electrical.runtime_bindings: b.machine_sha256 = c.machine_sha256
     assert evaluate(c, m) == []
     c.electrical.power_domains[0].current_limit_a = 1
     assert 'electrical.power_overload' in {f.code for f in evaluate(c, m)}
