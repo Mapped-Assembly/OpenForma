@@ -1,0 +1,9 @@
+# Shared-world contact evidence (#86)
+
+The shared host exposes active native geom/body contact pairs, contact position and normal, distance, normal and tangential force, and entity pose/velocity. Native contact evidence is simulated ground truth, never measured hardware evidence. Positive force between two geoms is evidence of contact, not by itself a stable grasp or support. No synthetic custody or attachment is introduced.
+
+Action completion in shared worlds requires an advancing world_sequence after dispatch; repeated reads of the same physical sample cannot complete an action. Standalone adapters retain their original feedback behavior.
+
+The fixture tests/control/test_contact_transfer.py declares a fixed Cartesian position stage and two independently actuated fingers, a free rigid payload and fixed support. It dispatches registered numerical position and finger actions via MachineRuntime and checks bilateral positive contact, native payload lift and lateral displacement, supported release, and an empty grasp that cannot move the payload. The sequence lives only in the regression fixture, not in runtime or agent instructions. The finger action's completion is not a grasp assertion; the separate native evidence checks are essential.
+
+Limitations: shared-world path validation remains unsupported (existing PathExecution requires the standalone native adapter); generic online grasp planning, collision-aware shared-world paths and goal predicates remain pending. No claim of validated quadruped gait, force closure, arbitrary grasp stability or physical hardware operation. The fixture must pass native CI before a contact-transfer success claim.
