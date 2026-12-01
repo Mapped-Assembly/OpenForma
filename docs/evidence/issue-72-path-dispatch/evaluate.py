@@ -10,7 +10,7 @@ from tests.control.test_path_execution import Harness
 def evaluate(root: Path) -> None:
     """Preserve declarations and actual feedback evidence without per-waypoint actions."""
     inputs=root/'inputs';inputs.mkdir(exist_ok=True)
-    h=Harness(inputs)
+    h=Harness(inputs, search=True)
     package=h.runtime.action_execution.package
     (inputs/'package.json').write_text(package.model_dump_json(indent=2)+'\n')
     (inputs/'request.json').write_text(h.request.model_dump_json(indent=2)+'\n')

@@ -12,17 +12,25 @@ pytest.importorskip('ompl')
 from forma_core.control import MachineRuntime, ControlError
 from forma_core.control.mujoco_joints import MujocoJointAdapter, load_mujoco_configuration
 from forma_core.control.package import MachinePackage
-from forma_core.control.planning import plan_joint_path, _finish
+from forma_core.control.planning import JointPlanReport, plan_joint_path, _finish
 from tests.control.test_planning import fixture
 
 
 class Harness:
     """Drive native time through existing externally heartbeated runtime commands."""
-    def __init__(self, root: Path) -> None:
+    def __init__(self, root: Path, *, search: bool = False) -> None:
         """Declare one reusable position action, not one action per waypoint."""
         path,self.request=fixture(root)
-        self.report=plan_joint_path(path,self.request)
-        assert self.report.status=='planned'
+        if search:
+            self.report=plan_joint_path(path,self.request)
+        else:
+            # Dispatcher tests use a recorded native-valid route; randomized
+            # search is exercised separately by the planning integration suite.
+            self.report=JointPlanReport.model_validate_json(
+                (Path(__file__).parent/'fixtures/xy-planned-route.json').read_bytes())
+            assert self.report.configuration_sha256==self.request.configuration_sha256
+            self.report=_finish(self.report)
+        assert self.report.status=='planned', self.report.model_dump(mode='json')
         self.now=0.;self.seq=0
         self.adapter=MujocoJointAdapter(load_mujoco_configuration(path),root,clock=lambda:self.now)
         package=MachinePackage(definition=self.adapter.definition(),adapter=self.adapter.describe(),model_source='external',
