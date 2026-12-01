@@ -186,13 +186,10 @@ def create_app(manifest: Path, output: Path, *, worker: Path | None = None,
         return record
 
     @app.post(PREFIX + "/{machine_id}/tasks/stop")
-    async def stop(machine_id: str, body: Session):
-        runtime = world.registry.get(machine_id)
-        runtime._require_owner(body.session_id)
-        result = tasks.cancel(machine_id) if tasks else None
-        if runtime.owner:
-            runtime.release(body.session_id)
-        return result
+    async def stop(machine_id: str):
+        # Trusted local operator may cancel a task without its private worker token.
+        world.registry.get(machine_id)
+        return tasks.cancel(machine_id) if tasks else None
 
     return app
 
