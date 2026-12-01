@@ -59,7 +59,7 @@ def process_runtime_tool(payload: dict[str, Any], *, registry: DomainRegistry | 
     if request.action == 'schema':
         return {'request': ProcessToolInput.model_json_schema(),
                 'authority': 'OpenForma owns process state and evidence; OpenCAD supplies geometry only.',
-                'machine_execution': 'Inject MachineProcessAdapter into ProcessRuntime in an authorized host. Never replay physical commands from a transcript.'}
+                'machine_execution': 'Inject MachineProcessAdapter or CompositeProcessAdapter with shared ResourceReservations into ProcessRuntime in an authorized host. Never replay physical commands from a transcript.'}
     assert request.plan is not None and request.run_id is not None
     if request.action == 'simulate':
         assert request.workcell is not None
