@@ -1,0 +1,38 @@
+{
+  "format": "forma.tool-plan-request",
+  "version": 1,
+  "configuration_sha256": "3fe9419154e73ec1076f9e17b7e3e3cefeac567e0e8da48ddd63c04bbf2e7e78",
+  "start": {
+    "a": 0.0,
+    "b": -20.0,
+    "c": 20.0
+  },
+  "resolution": {
+    "a": 1.0,
+    "b": 1.0,
+    "c": 1.0
+  },
+  "target": {
+    "site": "tcp",
+    "frame": "world",
+    "position_mm": [
+      168.9048909949827,
+      36.94272080603767,
+      0.0
+    ],
+    "quaternion_wxyz": [
+      0.9659258262890683,
+      0.0,
+      0.0,
+      0.25881904510252074
+    ],
+    "position_tolerance_mm": 0.1,
+    "orientation_tolerance_degree": 0.1
+  },
+  "seeds": 4,
+  "random_seed": 0,
+  "max_evaluations": 2000,
+  "timeout_s": 5.0,
+  "path_timeout_s": 1.0,
+  "max_checks": 100000
+}

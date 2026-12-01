@@ -145,6 +145,7 @@ class PathCommand(CommandBase):
     report: dict[str, JsonValue]
     start_tolerance: FiniteFloat = Field(default=0.0001, gt=0, le=0.1)
     tracking_tolerance: dict[str, FiniteFloat] = Field(min_length=1)
+    tool_target: dict[str, JsonValue] | None = None
 
 
 Command = Annotated[SimpleCommand | HoldCommand | MoveCommand | JogCommand | ActionCommand | PathCommand, Field(discriminator="op")]

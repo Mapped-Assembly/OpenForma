@@ -70,6 +70,10 @@ class PathExecution:
             raise ControlError('path_action_binding_changed')
         request = JointPlanRequest.model_validate(command.request)
         report = JointPlanReport.model_validate(command.report)
+        tool_target = None
+        if command.tool_target is not None:
+            from .tool_planning import ToolPoseTarget
+            tool_target = ToolPoseTarget.model_validate(command.tool_target)
         if len(report.waypoints) < 2 or len(report.waypoints) > 1000 or report.status != 'planned' or report.findings:
             raise ControlError('path_report_invalid')
         supplied = report.report_sha256
@@ -123,12 +127,17 @@ class PathExecution:
                     if any(c.dist <= c.includemargin for c in data.contact):
                         raise ControlError('path_native_collision')
             adapter._verified_inputs()
+            if tool_target is not None:
+                from .tool_planning import site_pose_evidence
+                if not site_pose_evidence(model,data,tool_target)['satisfied']:
+                    raise ControlError('path_tool_goal_mismatch')
         finally:
             fresh.close()
         self._at_start(runtime, request.start, command.start_tolerance)
         return dict(waypoints=report.waypoints, model_sha256=native_model_digest(adapter),
             configuration_sha256=adapter.config.sha256, package_sha256=execution.package.sha256,
             definition_sha256=digest({a:spec.model_dump(mode='json') for a,spec in runtime.axes.items()}),
+            tool_target=tool_target.model_dump(mode='json') if tool_target else None,
             report_sha256=report.report_sha256, validated_states=checks)
 
     @staticmethod
@@ -235,6 +244,19 @@ class PathExecution:
         record['completed_waypoints'] += 1
         self.index += 1
         if self.index==len(record['waypoints']):
+            if record['tool_target'] is not None:
+                from .tool_planning import ToolPoseTarget, site_pose_evidence
+                try:
+                    pose = site_pose_evidence(runtime.adapter.model,runtime.adapter.data,
+                                              ToolPoseTarget.model_validate(record['tool_target']))
+                    pose['feedback_sequence'] = runtime.feedback_sequence
+                    record['tool_evidence'] = pose
+                    if not pose['satisfied']:
+                        self.interrupt('path_tool_feedback_mismatch',runtime,failed=True)
+                        return
+                except (ValueError,KeyError,TypeError):
+                    self.interrupt('path_tool_feedback_unavailable',runtime,failed=True)
+                    return
             record.update(status='completed',reason='native_waypoint_feedback_satisfied',
                 completed_uptime_ms=round((runtime.clock()-runtime.started)*1000))
             runtime._event('path','completed',run_id=self.current)
