@@ -119,6 +119,15 @@ execution section of `docs/declarative-mujoco-joints.md` for scope and limitatio
 
 ## Unified execution preflight
 
+Discover machine actions with `machine capabilities PACKAGE.json` before authoring
+new operations. Preserve declared action IDs and native component relationships.
+Derived entries are unregistered authoring templates: review and adopt them into a
+new package revision before dispatch. Require needed actions/handlers/observations
+explicitly; never infer grasp, transfer or sealing from an axis or component name.
+Discovery does not establish readiness or task completion. Read
+`docs/capability-discovery.md` for the supported derivation and API boundaries.
+
+
 For static fully bound native joint machines, `machine plan-joints CONFIG REQUEST`
 can search a sampled collision-aware joint path using OMPL and the pinned MJCF.
 Inspect `machine plan-joints-schema` and `docs/native-motion-planning.md` first.

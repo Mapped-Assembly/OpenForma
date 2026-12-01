@@ -205,6 +205,47 @@ class PackageArtifact(ControlModel):
         return self
 
 
+def validate_machine_binding(definition: MachineDefinition, adapter: AdapterContract, mechanical: OpenCADIdentity | None, model_source: str) -> None:
+    """Validate machine/adapter/native identities, shared by discovery and packages."""
+    axes = {a.axis_id: a for a in definition.axes}
+    if adapter.mode != definition.backend or set(adapter.actuators) != set(axes):
+        raise ValueError("Adapter backend/axis set must match the machine.")
+    if (model_source == "opencad") != (mechanical is not None):
+        raise ValueError("OpenCAD packages require native identity; external models must be labelled external.")
+    if mechanical:
+        if set(mechanical.axis_joints) != set(axes):
+            raise ValueError("Every axis requires an OpenCAD joint identity.")
+        joints = {j["id"]: j for j in mechanical.kinematic_joints}
+        by_child = {j["child_shape_id"]: j for j in joints.values()}
+        joint_axes = {j: a for a, j in mechanical.axis_joints.items()}
+        for aid, jid in mechanical.axis_joints.items():
+            axis, joint = axes[aid], joints[jid]
+            angular = joint["type"] == "revolute"
+            lo, hi = joint["lower_limit"], joint["upper_limit"]
+            if angular:
+                lo, hi = math.degrees(lo), math.degrees(hi)
+            if axis.unit != ("degree" if angular else "mm") or axis.minimum < lo-1e-8 or axis.maximum > hi+1e-8:
+                raise ValueError("Operational limits cannot exceed native joint limits or change units.")
+            if axis.joint:
+                parent_shape = joint["parent_shape_id"]
+                parent_axis = None
+                while parent_shape in by_child:
+                    ancestor = by_child[parent_shape]
+                    if ancestor["type"] != "fixed":
+                        if ancestor["id"] not in joint_axes:
+                            raise ValueError("Viewer binding has an unbound movable ancestor.")
+                        parent_axis = joint_axes[ancestor["id"]]
+                        break
+                    parent_shape = ancestor["parent_shape_id"]
+                if axis.joint.parent_axis != parent_axis:
+                    raise ValueError("Viewer hierarchy must match native kinematic ancestry.")
+                norm = math.sqrt(sum(v*v for v in joint["axis"]))
+                if axis.joint.joint_id != jid or axis.joint.kind != joint["type"] or axis.joint.sign != 1:
+                    raise ValueError("Viewer joint binding must preserve native joint identity and direction.")
+                if any(abs(a-b/norm) > 1e-8 for a, b in zip(axis.joint.axis, joint["axis"])) or any(abs(a-b) > 1e-8 for a, b in zip(axis.joint.origin_mm, joint["origin_mm"])):
+                    raise ValueError("Viewer joint frames must match source frames.")
+
+
 class MachinePackage(ControlModel):
     format: Literal["forma.machine-package"] = "forma.machine-package"
     version: Literal[1] = 1
@@ -218,43 +259,8 @@ class MachinePackage(ControlModel):
 
     @model_validator(mode="after")
     def validate_contract(self):
+        validate_machine_binding(self.definition, self.adapter, self.mechanical, self.model_source)
         axes = {a.axis_id: a for a in self.definition.axes}
-        if self.adapter.mode != self.definition.backend or set(self.adapter.actuators) != set(axes):
-            raise ValueError("Adapter backend/axis set must match the machine.")
-        if (self.model_source == "opencad") != (self.mechanical is not None):
-            raise ValueError("OpenCAD packages require native identity; external models must be labelled external.")
-        if self.mechanical:
-            if set(self.mechanical.axis_joints) != set(axes):
-                raise ValueError("Every axis requires an OpenCAD joint identity.")
-            joints = {j["id"]: j for j in self.mechanical.kinematic_joints}
-            by_child = {j["child_shape_id"]: j for j in joints.values()}
-            joint_axes = {j: a for a, j in self.mechanical.axis_joints.items()}
-            for aid, jid in self.mechanical.axis_joints.items():
-                axis, joint = axes[aid], joints[jid]
-                angular = joint["type"] == "revolute"
-                lo, hi = joint["lower_limit"], joint["upper_limit"]
-                if angular:
-                    lo, hi = math.degrees(lo), math.degrees(hi)
-                if axis.unit != ("degree" if angular else "mm") or axis.minimum < lo-1e-8 or axis.maximum > hi+1e-8:
-                    raise ValueError("Operational limits cannot exceed native joint limits or change units.")
-                if axis.joint:
-                    parent_shape = joint["parent_shape_id"]
-                    parent_axis = None
-                    while parent_shape in by_child:
-                        ancestor = by_child[parent_shape]
-                        if ancestor["type"] != "fixed":
-                            if ancestor["id"] not in joint_axes:
-                                raise ValueError("Viewer binding has an unbound movable ancestor.")
-                            parent_axis = joint_axes[ancestor["id"]]
-                            break
-                        parent_shape = ancestor["parent_shape_id"]
-                    if axis.joint.parent_axis != parent_axis:
-                        raise ValueError("Viewer hierarchy must match native kinematic ancestry.")
-                    norm = math.sqrt(sum(v*v for v in joint["axis"]))
-                    if axis.joint.joint_id != jid or axis.joint.kind != joint["type"] or axis.joint.sign != 1:
-                        raise ValueError("Viewer joint binding must preserve native joint identity and direction.")
-                    if any(abs(a-b/norm) > 1e-8 for a, b in zip(axis.joint.axis, joint["axis"])) or any(abs(a-b) > 1e-8 for a, b in zip(axis.joint.origin_mm, joint["origin_mm"])):
-                        raise ValueError("Viewer joint frames must match source frames.")
         ids = [a.action_id for a in self.actions]
         if len(ids) != len(set(ids)):
             raise ValueError("Action IDs must be unique.")

@@ -17,6 +17,16 @@ def _write(value, output):
 def register_parser(subparsers):
     parser = subparsers.add_parser("machine", help="Inspect and validate executable machine packages (no execution).")
     commands = parser.add_subparsers(dest="machine_command", required=True)
+    capabilities = commands.add_parser("capabilities", help="Discover declared actions and axis-action candidates without motion.")
+    capabilities.add_argument("input", type=Path)
+    capabilities.add_argument("--output")
+    capabilities.add_argument("--human", action="store_true")
+    capabilities.add_argument("--require-action", action="append", default=[])
+    capabilities.add_argument("--require-handler", action="append", default=[])
+    capabilities.add_argument("--require-observation", action="append", default=[])
+    capabilities.set_defaults(func=capabilities_command)
+
+
     tool = commands.add_parser('plan-tool',help='Solve a declared native site pose and plan its joint path.')
     tool.add_argument('configuration',type=Path)
     tool.add_argument('request',type=Path)
@@ -140,6 +150,22 @@ def mechatronics_schema_command(args: Namespace) -> int:
     from .mechatronics import MechatronicContract
     _write(MechatronicContract.model_json_schema(), args.output)
     return 0
+
+
+def capabilities_command(args: Namespace) -> int:
+    """Discover a pinned package; exit 2 for invalid inputs or unmet requests."""
+    from .capabilities import discover_package, render_capabilities
+    report = discover_package(args.input, required_actions=tuple(args.require_action),
+        required_handlers=tuple(args.require_handler), required_observations=tuple(args.require_observation))
+    if args.human:
+        value = render_capabilities(report)
+        if args.output:
+            Path(args.output).write_text(value, encoding='utf-8')
+        else:
+            print(value, end='')
+    else:
+        _write(report.model_dump(mode='json'), args.output)
+    return 2 if report.status == 'blocked' else 0
 
 
 def plan_joints_schema_command(args: Namespace) -> int:

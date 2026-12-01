@@ -58,7 +58,7 @@ jobs:
       - name: Test control runtime, native firmware and service
         run: python -m unittest tests.control.test_runtime tests.control.test_client tests.control.test_service tests.control.test_package tests.control.test_tasks tests.control.test_mujoco_joints tests.control.test_cad_mujoco tests.firmware.test_sil -v
       - name: Test physical CAD readiness and execution guards
-        run: python -m pytest tests/control/test_physical_handoff.py tests/control/test_readiness.py tests/control/test_mechatronics.py tests/control/test_linear_mechatronics.py tests/projects/test_electronics_engineering.py -q
+        run: python -m pytest tests/control/test_capabilities.py tests/control/test_physical_handoff.py tests/control/test_readiness.py tests/control/test_mechatronics.py tests/control/test_linear_mechatronics.py tests/projects/test_electronics_engineering.py -q
       - name: Verify portable two-rover workcell
         if: runner.os == 'Linux'
         run: |

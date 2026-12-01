@@ -13,6 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field, FiniteFloat
 
 from forma_core.control import COMMAND_ADAPTER, ControlError, MachineDefinition, MachineRegistry, MachineRuntime
 from forma_core.control.package import load_machine_package
+from forma_core.control.capabilities import discover_capabilities, discover_declared_package
 from forma_core.control.tasks import MachineTaskRunner
 from forma_core.control.opencode_worker import OpenCodeTaskAgent
 from forma_core.firmware.sil.adapter import FirmwareSilAdapter
@@ -199,7 +200,14 @@ def create_app(registry=None, *, package_paths=(), task_agent=None, task_directo
     @app.get(PREFIX+"/{machine_id}/capabilities")
     async def capabilities(machine_id: str):
         machine = registry.get(machine_id)
+        package = machine.action_execution.package if machine.action_execution else None
+        discovery = None
+        if callable(getattr(machine.adapter, 'describe', None)):
+            discovery = (discover_declared_package(package, installed_adapter=machine.adapter) if package else
+                discover_capabilities(machine.definition, machine.adapter.describe(),
+                    installed_adapter=machine.adapter)).model_dump(mode='json')
         return dict(definition=machine.definition.model_dump(mode="json"), protocol_version=2,
+                     discovery=discovery,
                      command_schema=COMMAND_ADAPTER.json_schema(),
                       tool_ik=hasattr(machine.adapter, "inverse_kinematics"),
                       simulation_reset=machine.definition.backend == "virtual" and callable(getattr(machine.adapter, "fresh", None)),

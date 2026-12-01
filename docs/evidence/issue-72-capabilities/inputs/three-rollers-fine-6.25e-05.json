@@ -1,0 +1,581 @@
+{
+  "format": "forma.machine-package",
+  "version": 1,
+  "definition": {
+    "format": "forma.control-definition",
+    "version": 1,
+    "machine_id": "conveyor",
+    "name": "conveyor",
+    "description": "",
+    "source_project_id": null,
+    "backend": "virtual",
+    "axes": [
+      {
+        "axis_id": "left",
+        "label": "left",
+        "unit": "degree",
+        "minimum": -360.0,
+        "maximum": 360.0,
+        "neutral": 0.0,
+        "max_rate": 40.0,
+        "component_ref": "left",
+        "joint": null
+      },
+      {
+        "axis_id": "right",
+        "label": "right",
+        "unit": "degree",
+        "minimum": -360.0,
+        "maximum": 360.0,
+        "neutral": 0.0,
+        "max_rate": 40.0,
+        "component_ref": "right",
+        "joint": null
+      },
+      {
+        "axis_id": "middle",
+        "label": "middle",
+        "unit": "degree",
+        "minimum": -360.0,
+        "maximum": 360.0,
+        "neutral": 0.0,
+        "max_rate": 40.0,
+        "component_ref": "middle",
+        "joint": null
+      }
+    ],
+    "timing": {
+      "update_ms": 20,
+      "telemetry_ms": 50,
+      "heartbeat_ms": 200,
+      "lease_ms": 500,
+      "link_loss_ms": 1000
+    },
+    "model_asset": null
+  },
+  "model_source": "opencad",
+  "mechanical": {
+    "format": "opencad-identity",
+    "assembly_snapshot": {
+      "version": 1,
+      "assembly": {
+        "id": "conveyor",
+        "name": "conveyor",
+        "root_ids": [
+          "base",
+          "payload"
+        ],
+        "components": {
+          "base": {
+            "id": "base",
+            "name": "base",
+            "child_ids": [
+              "left",
+              "right",
+              "middle"
+            ],
+            "geometry_refs": [
+              "geom_base"
+            ],
+            "feature_refs": [],
+            "transform": {
+              "translation_mm": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "rotation_quaternion_xyzw": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            },
+            "metadata": {}
+          },
+          "left": {
+            "id": "left",
+            "name": "left",
+            "child_ids": [],
+            "geometry_refs": [
+              "geom_left"
+            ],
+            "feature_refs": [],
+            "transform": {
+              "translation_mm": [
+                -45.0,
+                0.0,
+                30.0
+              ],
+              "rotation_quaternion_xyzw": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            },
+            "metadata": {}
+          },
+          "right": {
+            "id": "right",
+            "name": "right",
+            "child_ids": [],
+            "geometry_refs": [
+              "geom_right"
+            ],
+            "feature_refs": [],
+            "transform": {
+              "translation_mm": [
+                45.0,
+                0.0,
+                30.0
+              ],
+              "rotation_quaternion_xyzw": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            },
+            "metadata": {}
+          },
+          "payload": {
+            "id": "payload",
+            "name": "payload",
+            "child_ids": [],
+            "geometry_refs": [
+              "geom_payload"
+            ],
+            "feature_refs": [],
+            "transform": {
+              "translation_mm": [
+                0.0,
+                0.0,
+                50.0
+              ],
+              "rotation_quaternion_xyzw": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            },
+            "metadata": {}
+          },
+          "middle": {
+            "id": "middle",
+            "name": "middle",
+            "child_ids": [],
+            "geometry_refs": [
+              "geom_middle"
+            ],
+            "feature_refs": [],
+            "transform": {
+              "translation_mm": [
+                0.0,
+                0.0,
+                30.0
+              ],
+              "rotation_quaternion_xyzw": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            },
+            "metadata": {}
+          }
+        },
+        "metadata": {}
+      }
+    },
+    "kinematic_joints": [
+      {
+        "id": "joint_left",
+        "type": "revolute",
+        "unit": "radian",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "origin_mm": [
+          -45,
+          0,
+          30
+        ],
+        "lower_limit": -6.283185307179586,
+        "upper_limit": 6.283185307179586,
+        "parent_shape_id": "geom_base",
+        "child_shape_id": "geom_left"
+      },
+      {
+        "id": "joint_right",
+        "type": "revolute",
+        "unit": "radian",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "origin_mm": [
+          45,
+          0,
+          30
+        ],
+        "lower_limit": -6.283185307179586,
+        "upper_limit": 6.283185307179586,
+        "parent_shape_id": "geom_base",
+        "child_shape_id": "geom_right"
+      },
+      {
+        "id": "joint_middle",
+        "type": "revolute",
+        "unit": "radian",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "origin_mm": [
+          0,
+          0,
+          30
+        ],
+        "lower_limit": -6.283185307179586,
+        "upper_limit": 6.283185307179586,
+        "parent_shape_id": "geom_base",
+        "child_shape_id": "geom_middle"
+      }
+    ],
+    "joint_components": {
+      "joint_left": [
+        "base",
+        "left"
+      ],
+      "joint_right": [
+        "base",
+        "right"
+      ],
+      "joint_middle": [
+        "base",
+        "middle"
+      ]
+    },
+    "axis_joints": {
+      "left": "joint_left",
+      "right": "joint_right",
+      "middle": "joint_middle"
+    }
+  },
+  "adapter": {
+    "adapter_id": "forma.mujoco-joints",
+    "version": 1,
+    "mode": "virtual",
+    "evidence": "contact-physics",
+    "configuration_sha256": "70da3fdaa9491363d1f4e34f45d38879f84f680b9e99f77b8d6a611d89c0ec90",
+    "actuators": {
+      "left": "left",
+      "right": "right",
+      "middle": "middle"
+    },
+    "handlers": [
+      "move"
+    ],
+    "observations": {
+      "max_penetration_mm": {
+        "path": [
+          "max_penetration_mm"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "body:base:travel_mm": {
+        "path": [
+          "body_travel_mm",
+          "base"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "body:left:travel_mm": {
+        "path": [
+          "body_travel_mm",
+          "left"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "body:right:travel_mm": {
+        "path": [
+          "body_travel_mm",
+          "right"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "body:middle:travel_mm": {
+        "path": [
+          "body_travel_mm",
+          "middle"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "body:payload:travel_mm": {
+        "path": [
+          "body_travel_mm",
+          "payload"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "body:base:x_mm": {
+        "path": [
+          "body_position_mm",
+          "base",
+          "x"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "body:base:y_mm": {
+        "path": [
+          "body_position_mm",
+          "base",
+          "y"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "body:base:z_mm": {
+        "path": [
+          "body_position_mm",
+          "base",
+          "z"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "body:left:x_mm": {
+        "path": [
+          "body_position_mm",
+          "left",
+          "x"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "body:left:y_mm": {
+        "path": [
+          "body_position_mm",
+          "left",
+          "y"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "body:left:z_mm": {
+        "path": [
+          "body_position_mm",
+          "left",
+          "z"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "body:right:x_mm": {
+        "path": [
+          "body_position_mm",
+          "right",
+          "x"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "body:right:y_mm": {
+        "path": [
+          "body_position_mm",
+          "right",
+          "y"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "body:right:z_mm": {
+        "path": [
+          "body_position_mm",
+          "right",
+          "z"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "body:middle:x_mm": {
+        "path": [
+          "body_position_mm",
+          "middle",
+          "x"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "body:middle:y_mm": {
+        "path": [
+          "body_position_mm",
+          "middle",
+          "y"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "body:middle:z_mm": {
+        "path": [
+          "body_position_mm",
+          "middle",
+          "z"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "body:payload:x_mm": {
+        "path": [
+          "body_position_mm",
+          "payload",
+          "x"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "body:payload:y_mm": {
+        "path": [
+          "body_position_mm",
+          "payload",
+          "y"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "body:payload:z_mm": {
+        "path": [
+          "body_position_mm",
+          "payload",
+          "z"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "geom:geom_base:normal_force_n": {
+        "path": [
+          "geom_normal_force_n",
+          "geom_base"
+        ],
+        "value_type": "number",
+        "unit": "N"
+      },
+      "geom:geom_left:normal_force_n": {
+        "path": [
+          "geom_normal_force_n",
+          "geom_left"
+        ],
+        "value_type": "number",
+        "unit": "N"
+      },
+      "geom:geom_right:normal_force_n": {
+        "path": [
+          "geom_normal_force_n",
+          "geom_right"
+        ],
+        "value_type": "number",
+        "unit": "N"
+      },
+      "geom:geom_middle:normal_force_n": {
+        "path": [
+          "geom_normal_force_n",
+          "geom_middle"
+        ],
+        "value_type": "number",
+        "unit": "N"
+      },
+      "geom:geom_payload:normal_force_n": {
+        "path": [
+          "geom_normal_force_n",
+          "geom_payload"
+        ],
+        "value_type": "number",
+        "unit": "N"
+      }
+    }
+  },
+  "actions": [
+    {
+      "action_id": "station-0",
+      "label": "Station 0",
+      "handler": "move",
+      "parameters": {},
+      "parameter_axes": {},
+      "targets": {
+        "left": 150.0,
+        "right": 150.0,
+        "middle": 150.0
+      },
+      "tool_parameters": [],
+      "axes": [
+        "left",
+        "right",
+        "middle"
+      ],
+      "rates": {
+        "left": 40.0,
+        "right": 40.0,
+        "middle": 40.0
+      },
+      "completion": {
+        "source": "simulated",
+        "positions": true,
+        "tolerance": 0.2,
+        "conditions": [
+          {
+            "observation": "body:payload:x_mm",
+            "operator": "gte",
+            "value": 30.0
+          },
+          {
+            "observation": "body:payload:z_mm",
+            "operator": "gte",
+            "value": 49.0
+          },
+          {
+            "observation": "body:payload:z_mm",
+            "operator": "lte",
+            "value": 51.0
+          },
+          {
+            "observation": "geom:geom_payload:normal_force_n",
+            "operator": "gte",
+            "value": 0.1
+          },
+          {
+            "observation": "body:payload:x_mm",
+            "operator": "lte",
+            "value": 45.0
+          },
+          {
+            "observation": "body:payload:y_mm",
+            "operator": "gte",
+            "value": -2.0
+          },
+          {
+            "observation": "body:payload:y_mm",
+            "operator": "lte",
+            "value": 2.0
+          }
+        ],
+        "dwell_s": 0.2,
+        "timeout_s": 8.0
+      }
+    }
+  ],
+  "operating_notes": [],
+  "artifacts": []
+}

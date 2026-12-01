@@ -1,0 +1,59 @@
+...................................................................... [ 27%]
+............................................................... [ 51%]
+....................ssssss........................................ [ 76%]
+....................F..................................... [ 99%]
+..                                                                       [100%]
+=================================== FAILURES ===================================
+____________________ test_mcp_dispatch_uses_process_runtime ____________________
+
+    def test_mcp_dispatch_uses_process_runtime() -> None:
+        """The existing authenticated MCP handler recognizes the new domain operation."""
+        import asyncio
+>       from apps.api.opencode_mcp import _call_tool, opencode_mcp_tools
+
+tests/projects/test_process_runtime.py:235: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+apps/api/opencode_mcp.py:11: in <module>
+    from apps.api.a2a import _persist_mcp_compile
+apps/api/a2a.py:23: in <module>
+    from forma_core.agents.workflows import (
+forma_core/agents/workflows.py:6: in <module>
+    from forma_core.agents.orchestrator import HardwarePipelineOrchestrator
+forma_core/agents/orchestrator.py:22: in <module>
+    from forma_core.llm import (
+forma_core/llm.py:3: in <module>
+    from forma_core.llm_providers import *  # noqa: F401,F403
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+forma_core/llm_providers.py:6: in <module>
+    from forma_core.vertex_auth import build_vertex_credentials
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    """Google Cloud credentials for Vertex AI across local ADC and Vercel OIDC."""
+    
+    from __future__ import annotations
+    
+    from contextvars import ContextVar, Token
+    from typing import Any
+    
+>   from google.auth import identity_pool
+E   ModuleNotFoundError: No module named 'google'
+
+forma_core/vertex_auth.py:8: ModuleNotFoundError
+=============================== warnings summary ===============================
+../../../../opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] tests/control/test_so101.py:23: Run setup_so101.py with the robot-sim extra first
+SKIPPED [1] tests/control/test_so101.py:53: Run setup_so101.py with the robot-sim extra first
+SKIPPED [1] tests/control/test_so101.py:66: Run setup_so101.py with the robot-sim extra first
+SKIPPED [1] tests/control/test_so101.py:39: Run setup_so101.py with the robot-sim extra first
+SKIPPED [1] tests/control/test_so101.py:103: Optional simulation/web dependencies required
+SKIPPED [1] tests/control/test_so101.py:114: Optional simulation/web dependencies required
+FAILED tests/projects/test_process_runtime.py::test_mcp_dispatch_uses_process_runtime
+1 failed, 252 passed, 6 skipped, 1 warning, 31 subtests passed in 87.22s (0:01:27)

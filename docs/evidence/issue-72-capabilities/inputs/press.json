@@ -1,0 +1,316 @@
+{
+  "format": "forma.machine-package",
+  "version": 1,
+  "definition": {
+    "format": "forma.control-definition",
+    "version": 1,
+    "machine_id": "press",
+    "name": "press",
+    "description": "",
+    "source_project_id": null,
+    "backend": "virtual",
+    "axes": [
+      {
+        "axis_id": "ram",
+        "label": "ram",
+        "unit": "mm",
+        "minimum": -100.0,
+        "maximum": 30.0,
+        "neutral": 0.0,
+        "max_rate": 100.0,
+        "component_ref": "ram",
+        "joint": null
+      }
+    ],
+    "timing": {
+      "update_ms": 20,
+      "telemetry_ms": 50,
+      "heartbeat_ms": 200,
+      "lease_ms": 500,
+      "link_loss_ms": 1000
+    },
+    "model_asset": null
+  },
+  "model_source": "opencad",
+  "mechanical": {
+    "format": "opencad-identity",
+    "assembly_snapshot": {
+      "version": 1,
+      "assembly": {
+        "id": "press",
+        "name": "press",
+        "root_ids": [
+          "bed"
+        ],
+        "components": {
+          "bed": {
+            "id": "bed",
+            "name": "bed",
+            "child_ids": [
+              "ram"
+            ],
+            "geometry_refs": [
+              "geom_bed"
+            ],
+            "feature_refs": [],
+            "transform": {
+              "translation_mm": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "rotation_quaternion_xyzw": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            },
+            "metadata": {}
+          },
+          "ram": {
+            "id": "ram",
+            "name": "ram",
+            "child_ids": [],
+            "geometry_refs": [
+              "geom_ram"
+            ],
+            "feature_refs": [],
+            "transform": {
+              "translation_mm": [
+                0.0,
+                0.0,
+                80.0
+              ],
+              "rotation_quaternion_xyzw": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            },
+            "metadata": {}
+          }
+        },
+        "metadata": {}
+      }
+    },
+    "kinematic_joints": [
+      {
+        "id": "joint_ram",
+        "type": "prismatic",
+        "unit": "mm",
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "origin_mm": [
+          0,
+          0,
+          80
+        ],
+        "lower_limit": -100,
+        "upper_limit": 30,
+        "parent_shape_id": "geom_bed",
+        "child_shape_id": "geom_ram"
+      }
+    ],
+    "joint_components": {
+      "joint_ram": [
+        "bed",
+        "ram"
+      ]
+    },
+    "axis_joints": {
+      "ram": "joint_ram"
+    }
+  },
+  "adapter": {
+    "adapter_id": "forma.mujoco-joints",
+    "version": 1,
+    "mode": "virtual",
+    "evidence": "contact-physics",
+    "configuration_sha256": "c7ec2e972877970d12b300cdedf8ec2ebf52c63821c7961f1c955b140d5c2743",
+    "actuators": {
+      "ram": "ram"
+    },
+    "handlers": [
+      "move"
+    ],
+    "observations": {
+      "max_penetration_mm": {
+        "path": [
+          "max_penetration_mm"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "body:bed:travel_mm": {
+        "path": [
+          "body_travel_mm",
+          "bed"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "body:ram:travel_mm": {
+        "path": [
+          "body_travel_mm",
+          "ram"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "body:bed:x_mm": {
+        "path": [
+          "body_position_mm",
+          "bed",
+          "x"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "body:bed:y_mm": {
+        "path": [
+          "body_position_mm",
+          "bed",
+          "y"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "body:bed:z_mm": {
+        "path": [
+          "body_position_mm",
+          "bed",
+          "z"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "body:ram:x_mm": {
+        "path": [
+          "body_position_mm",
+          "ram",
+          "x"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "body:ram:y_mm": {
+        "path": [
+          "body_position_mm",
+          "ram",
+          "y"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "body:ram:z_mm": {
+        "path": [
+          "body_position_mm",
+          "ram",
+          "z"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "geom:geom_bed:normal_force_n": {
+        "path": [
+          "geom_normal_force_n",
+          "geom_bed"
+        ],
+        "value_type": "number",
+        "unit": "N"
+      },
+      "geom:geom_ram:normal_force_n": {
+        "path": [
+          "geom_normal_force_n",
+          "geom_ram"
+        ],
+        "value_type": "number",
+        "unit": "N"
+      }
+    }
+  },
+  "actions": [
+    {
+      "action_id": "station-0",
+      "label": "Station 0",
+      "handler": "move",
+      "parameters": {},
+      "parameter_axes": {},
+      "targets": {
+        "ram": -40.0
+      },
+      "tool_parameters": [],
+      "axes": [
+        "ram"
+      ],
+      "rates": {
+        "ram": 80.0
+      },
+      "completion": {
+        "source": "simulated",
+        "positions": true,
+        "tolerance": 0.2,
+        "conditions": [],
+        "dwell_s": 0.2,
+        "timeout_s": 8.0
+      }
+    },
+    {
+      "action_id": "station-1",
+      "label": "Station 1",
+      "handler": "move",
+      "parameters": {},
+      "parameter_axes": {},
+      "targets": {
+        "ram": 10.0
+      },
+      "tool_parameters": [],
+      "axes": [
+        "ram"
+      ],
+      "rates": {
+        "ram": 80.0
+      },
+      "completion": {
+        "source": "simulated",
+        "positions": true,
+        "tolerance": 0.2,
+        "conditions": [],
+        "dwell_s": 0.2,
+        "timeout_s": 8.0
+      }
+    },
+    {
+      "action_id": "station-2",
+      "label": "Station 2",
+      "handler": "move",
+      "parameters": {},
+      "parameter_axes": {},
+      "targets": {
+        "ram": 0.0
+      },
+      "tool_parameters": [],
+      "axes": [
+        "ram"
+      ],
+      "rates": {
+        "ram": 80.0
+      },
+      "completion": {
+        "source": "simulated",
+        "positions": true,
+        "tolerance": 0.2,
+        "conditions": [],
+        "dwell_s": 0.2,
+        "timeout_s": 8.0
+      }
+    }
+  ],
+  "operating_notes": [],
+  "artifacts": []
+}
