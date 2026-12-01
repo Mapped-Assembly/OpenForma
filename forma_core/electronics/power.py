@@ -60,25 +60,30 @@ def power_budget(ir: ElectricalIR) -> dict[str, Demand]:
 
 
 class MotionSample(DomainModel):
-    """Interval-constant joint-output torque and speed in SI, including modelled load."""
+    """Interval-constant rotary load at gearbox output, in SI, including modelled load."""
 
     duration_s: Positive
     torque_nm: float
     speed_rad_s: float
 
 
-class MotorHistory(DomainModel):
-    """Normalized simulator output, not raw MuJoCo ctrl or actuator_force arrays."""
+class MotorOperatingDemand(DomainModel):
+    """Declared rotary load samples; no simulation or measurement provenance implied."""
 
     motor_object_id: Text
     controller_object_id: Text
     design_sha256: Digest
-    simulation_sha256: Digest
-    joint_id: Text
     gear_ratio: Positive | None = None
     gear_efficiency: Efficiency | None = None
     bus_voltage_v: Positive | None = None
     samples: list[MotionSample] = Field(min_length=1)
+
+
+class MotorHistory(MotorOperatingDemand):
+    """Normalized simulator output with its original source and joint identity."""
+
+    simulation_sha256: Digest
+    joint_id: Text
 
 
 class MotorEstimate(Demand):
@@ -91,7 +96,7 @@ class MotorEstimate(Demand):
     limit_violations: list[str] = Field(default_factory=list)
 
 
-def estimate_motor_history(ir: ElectricalIR, history: MotorHistory) -> MotorEstimate:
+def estimate_motor_demand(ir: ElectricalIR, history: MotorOperatingDemand) -> MotorEstimate:
     """Estimate brushed-DC motoring/stall demand with explicitly sourced constants.
 
     tau_motor = abs(tau_joint)/(ratio*gear_efficiency); omega_motor =
@@ -102,7 +107,7 @@ def estimate_motor_history(ir: ElectricalIR, history: MotorHistory) -> MotorEsti
     from .validation import design_digest
 
     ir = type(ir).model_validate(ir.model_dump())
-    history = MotorHistory.model_validate(history.model_dump())
+    history = MotorOperatingDemand.model_validate(history.model_dump())
     if history.design_sha256 != design_digest(ir):
         raise ValueError("Motion history is pinned to a different electrical design.")
     objects = {c.object_id: c for c in ir.components}
@@ -150,3 +155,10 @@ def estimate_motor_history(ir: ElectricalIR, history: MotorHistory) -> MotorEsti
                          peak_motor_current_a=max(currents), peak_bus_current_a=max(powers)/bus,
                          copper_loss_average_w=sum(p*s.duration_s for p, s in zip(losses, history.samples))/duration,
                          limit_violations=sorted(violations))
+
+
+def estimate_motor_history(ir: ElectricalIR, history: MotorHistory) -> MotorEstimate:
+    """Validate simulation provenance fields and reuse the declared-load estimator."""
+    history = MotorHistory.model_validate(history.model_dump())
+    demand = MotorOperatingDemand.model_validate(history.model_dump(exclude={'simulation_sha256', 'joint_id'}))
+    return estimate_motor_demand(ir, demand)

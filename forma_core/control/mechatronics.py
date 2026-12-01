@@ -2,21 +2,52 @@
 from __future__ import annotations
 
 import math
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import Field
+from pydantic import Field, model_validator
 
 from forma_core.domains.base import DomainModel, Text, fingerprint
 from forma_core.electronics.contracts import Digest, Efficiency, Positive, SourceReference
 from forma_core.electronics.models import ElectricalIR
-from forma_core.electronics.power import MotorHistory, estimate_motor_history
+from forma_core.electronics.power import MotorOperatingDemand, estimate_motor_demand
 from forma_core.electronics.validation import design_digest, validate_engineering, validate_runtime_bindings
 from .diagnostics import Classification, ExecutionFinding
 from .models import MachineDefinition
 
 
+class LinearTransmission(DomainModel):
+    """Sourced operating limits in the native axis coordinate; unknown is not zero."""
+
+    efficiency: Efficiency | None = None
+    output_force_limit_n: Positive | None = None
+    maximum_input_speed_rad_s: Positive | None = None
+    minimum_mm: float | None = None
+    maximum_mm: float | None = None
+
+    @model_validator(mode='after')
+    def ordered_travel(self) -> LinearTransmission:
+        """Reject an inverted declared travel envelope while preserving unknowns."""
+        if self.minimum_mm is not None and self.maximum_mm is not None and self.minimum_mm >= self.maximum_mm:
+            raise ValueError('Linear transmission travel must be ordered in axis coordinates.')
+        return self
+
+
+class ScrewTransmission(LinearTransmission):
+    """Lead is translation per full screw revolution, not multi-start thread pitch."""
+
+    kind: Literal['screw']
+    lead_m_per_rev: Positive | None = None
+
+
+class BeltTransmission(LinearTransmission):
+    """Drive pulley effective pitch radius; arbitrary outer radius is not equivalent."""
+
+    kind: Literal['belt']
+    pitch_radius_m: Positive | None = None
+
+
 class DriveChain(DomainModel):
-    """One rotary output, one DC motor/driver and a sourced transmission rating."""
+    """One rotary or linear output, one DC motor/driver and sourced transmission ratings."""
 
     axis_id: Text
     motor_object_id: Text
@@ -28,6 +59,7 @@ class DriveChain(DomainModel):
     gear_ratio: Positive | None = None
     gear_efficiency: Efficiency | None = None
     output_torque_limit_nm: Positive | None = None
+    linear_transmission: Annotated[ScrewTransmission | BeltTransmission, Field(discriminator="kind")] | None = None
 
 
 class MechatronicContract(DomainModel):
@@ -87,8 +119,15 @@ def validate_mechatronics(
         if axis is None or drive.motor_object_id not in objects or drive.controller_object_id not in objects or drive.power_domain_id not in domains:
             add('drive_reference', 'invalid', refs, 'Drive references an unknown axis, component or power domain.')
             continue
-        if axis.unit != 'degree' or drive.motor_model != 'brushed-dc':
-            add('drive_model', 'unsupported', refs, 'Only rotary geared brushed-DC motoring is modeled; linear, phase-current and other drives need their owning model.')
+        if drive.motor_model != 'brushed-dc':
+            add('drive_model', 'unsupported', refs, 'Only brushed-DC motoring is modeled; phase-current and other drives need their owning model.')
+            continue
+        linear = drive.linear_transmission
+        if axis.unit == 'mm' and linear is None:
+            add('linear_transmission_missing', 'missing', refs, 'A linear axis needs an explicit screw or belt conversion.')
+            continue
+        if axis.unit == 'degree' and linear is not None:
+            add('transmission_units', 'invalid', refs, 'A linear conversion cannot be attached to a rotary axis.')
             continue
         bindings = [b for b in ir.runtime_bindings if b.axis_id == drive.axis_id and b.object_id == drive.motor_object_id]
         if len(bindings) != 1:
@@ -128,6 +167,10 @@ def validate_mechatronics(
             add('driver_supply_return', 'missing', refs + [domain.source_object_id],
                 'Driver and its declared source need an explicit shared return net.')
         missing = [key for key in ('transmission_source', 'gear_ratio', 'gear_efficiency', 'output_torque_limit_nm') if getattr(drive, key) is None]
+        if linear is not None:
+            linear_fields = ['efficiency', 'output_force_limit_n', 'maximum_input_speed_rad_s', 'minimum_mm', 'maximum_mm']
+            linear_fields.append('lead_m_per_rev' if isinstance(linear, ScrewTransmission) else 'pitch_radius_m')
+            missing.extend('linear_transmission.' + key for key in linear_fields if getattr(linear, key) is None)
         motor = motor_part.engineering.motor if motor_part.engineering else None
         missing += ['motor.' + key for key in ('continuous_current_limit_a', 'maximum_speed_rad_s') if motor is None or getattr(motor, key) is None]
         effort = effort_limits.get(drive.axis_id)
@@ -141,23 +184,42 @@ def validate_mechatronics(
         if missing:
             add('drive_rating_unknown', 'unverified', refs, 'Required ratings or transmission facts are unknown.', {'unknowns': missing})
             continue
-        speed = math.radians(axis.max_rate)
-        history = MotorHistory(motor_object_id=drive.motor_object_id, controller_object_id=drive.controller_object_id,
-            design_sha256=design_digest(ir), simulation_sha256=fingerprint({'kind': 'declared-envelope-not-simulation', 'machine': machine.model_dump(mode='json'), 'drive': drive.model_dump(mode='json'), 'effort': effort}),
-            joint_id=axis.joint.joint_id if axis.joint else axis.axis_id,
+        if linear is None:
+            torque, speed = effort, math.radians(axis.max_rate)
+            output_witness = {'joint_effort_nm': effort, 'joint_speed_rad_s': speed}
+        else:
+            meters_per_radian = (linear.lead_m_per_rev / (2 * math.pi)
+                                 if isinstance(linear, ScrewTransmission) else linear.pitch_radius_m)
+            torque = effort * meters_per_radian / linear.efficiency
+            speed = axis.max_rate * 0.001 / meters_per_radian
+            output_witness = {'joint_force_n': effort, 'joint_speed_m_s': axis.max_rate * 0.001,
+                              'meters_per_radian': meters_per_radian, 'conversion_efficiency': linear.efficiency}
+            for code, required, limit, unit in (
+                ('transmission_force', effort, linear.output_force_limit_n, 'N'),
+                ('transmission_input_speed', speed, linear.maximum_input_speed_rad_s, 'rad/s'),
+            ):
+                if required > limit:
+                    add(code, 'infeasible', refs, 'Linear transmission envelope exceeds its declared rating.',
+                        {'required': required, 'limit': limit, 'unit': unit, **output_witness})
+            if axis.minimum < linear.minimum_mm or axis.maximum > linear.maximum_mm:
+                add('transmission_travel', 'infeasible', refs, 'Machine travel exceeds the transmission stroke in the same axis coordinates.',
+                    {'axis_minimum_mm': axis.minimum, 'axis_maximum_mm': axis.maximum,
+                     'transmission_minimum_mm': linear.minimum_mm, 'transmission_maximum_mm': linear.maximum_mm})
+        history = MotorOperatingDemand(motor_object_id=drive.motor_object_id, controller_object_id=drive.controller_object_id,
+            design_sha256=design_digest(ir),
             gear_ratio=drive.gear_ratio, gear_efficiency=drive.gear_efficiency, bus_voltage_v=domain.voltage_v,
-            samples=[{'duration_s': 1, 'torque_nm': effort, 'speed_rad_s': speed}])
-        estimate = estimate_motor_history(ir, history)
+            samples=[{'duration_s': 1, 'torque_nm': torque, 'speed_rad_s': speed}])
+        estimate = estimate_motor_demand(ir, history)
         if estimate.unknowns:
             add('motor_estimate_unknown', 'unverified', refs, 'Existing electrical estimator lacks sourced constants/ratings.', {'unknowns': estimate.unknowns})
             continue
-        witness = {'joint_effort_nm': effort, 'joint_speed_rad_s': speed,
+        witness = {**output_witness, 'gear_output_torque_nm': torque, 'gear_output_speed_rad_s': speed,
                    'motor_current_a': estimate.peak_motor_current_a, 'bus_power_w': estimate.peak_w,
                    'motor_speed_rad_s': speed * drive.gear_ratio}
         for violation in estimate.limit_violations:
             add('drive.' + violation, 'infeasible', refs, 'DC operating envelope exceeds the declared controller or voltage limit.', witness)
         for code, demand, limit in (
-            ('transmission_torque', effort, drive.output_torque_limit_nm),
+            ('transmission_torque', torque, drive.output_torque_limit_nm),
             ('motor_continuous_current', estimate.peak_motor_current_a, motor.continuous_current_limit_a),
             ('motor_speed', speed * drive.gear_ratio, motor.maximum_speed_rad_s),
         ):
