@@ -1,25 +1,26 @@
-# OpenForma
+<h1 align="center"><img src="docs/assets/openforma-banner.png" width="100%" alt="OpenForma — Design and run physical systems"></h1>
 
-**Describe a physical system; generate its engineering domains.**
+<p align="center">
+  <a href="https://pypi.org/project/openforma/"><img alt="PyPI version" src="https://img.shields.io/pypi/v/openforma?style=flat-square"></a>
+  <a href="pyproject.toml"><img alt="Python 3.11 or later" src="https://img.shields.io/badge/python-3.11%2B-3776ab?style=flat-square"></a>
+  <a href="LICENSE"><img alt="Mozilla Public License 2.0" src="https://img.shields.io/badge/license-MPL--2.0-207d82?style=flat-square"></a>
+</p>
 
-OpenForma selects independently owned MechanicalIR, ElectricalIR, BiologicalIR,
-FluidicIR, ChemicalIR, ProcessIR and ThermalIR artifacts according to requested
-scope. The standard generation entry point returns portable artifacts, typed
-relationships, supported checks, assumptions and unresolved information. Existing
-HardwareIR projects keep their compatibility workflows.
+<p align="center"><a href="#quick-start">Quick start</a> · <a href="#see-it-in-action">Demos</a> · <a href="docs/process-runtime.md">Process runtime</a> · <a href="docs/README.md">Documentation</a> · <a href="CONTRIBUTING.md">Contribute</a></p>
 
-See [unified generation and the architecture audit](docs/unified-generation.md)
-for usage, the chemistry-first benchmark and explicit validation limits.
-
-[![License: MPL 2.0](https://img.shields.io/badge/license-MPL--2.0-blue.svg)](LICENSE)
-[![PyPI](https://img.shields.io/pypi/v/openforma.svg)](https://pypi.org/project/openforma/)
-[![GitHub stars](https://img.shields.io/github/stars/caid-technologies/Forma-OSS?style=social)](https://github.com/caid-technologies/Forma-OSS)
-
-**[Try Form](https://caid-technologies.us/)** · [Browse projects](https://caid-technologies.us/projects) · [Run locally](#quick-start) · [Documentation](docs/README.md)
+OpenForma turns a description of a physical system into portable engineering models. A project can combine mechanical, electrical, biological, fluidic, chemical, process, and thermal models. The generation result records how they relate, which checks ran, and which assumptions remain open. See the [generation workflow and architecture audit](docs/unified-generation.md).
 
 ## See it in action
 
-Mechanical design and motion previews:
+### A workcell in motion
+
+A simulated operator moves a 300 g block from tray A to tray B and back. The runtime tracks each grasp, release, and change of support across eight process steps.
+
+<p align="center"><a href="examples/process_runtime/human-round-trip/README.md"><img src="examples/process_runtime/human-round-trip/replay.gif" width="600" alt="Simulated operator transferring a block between two trays and returning it to the first tray"></a></p>
+
+[Run the example](examples/process_runtime/human-round-trip/README.md) · [Inspect its JSON request](examples/process_runtime/human-round-trip/request.json) · [Read the verification record](examples/process_runtime/human-round-trip/verification.json) · [See which invalid transfers fail](examples/process_runtime/human-round-trip/negative-checks.json)
+
+### Mechanical motion previews
 
 | Hexapod walking | Screw-driven arm | Robotic 3D printer |
 | --- | --- | --- |
@@ -56,13 +57,15 @@ You need **Python 3.11+**, **Node.js and npm** (Node.js 22+ recommended), **Git*
 **macOS / Linux**
 
 ```bash
-curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/caid-technologies/Forma-OSS/main/scripts/development/install-opencode.sh | bash
+export FORMA_OSS_REPO_URL=https://github.com/Mapped-Assembly/OpenForma.git
+curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/Mapped-Assembly/OpenForma/main/scripts/development/install-opencode.sh | bash
 ```
 
 **Windows PowerShell**
 
 ```powershell
-irm https://raw.githubusercontent.com/caid-technologies/Forma-OSS/main/scripts/development/install-opencode.ps1 | iex
+$env:FORMA_OSS_REPO_URL = "https://github.com/Mapped-Assembly/OpenForma.git"
+irm https://raw.githubusercontent.com/Mapped-Assembly/OpenForma/main/scripts/development/install-opencode.ps1 | iex
 ```
 
 The installer creates `~/forma-workspace`, adds the Forma skill and MCP connection, installs missing app dependencies, and starts the backend and frontend. Keep that terminal open, then open a second terminal:
@@ -85,8 +88,8 @@ Open the local UI at [localhost:3000](http://localhost:3000). CAD generation and
 Clone the repository and start the app:
 
 ```bash
-git clone https://github.com/caid-technologies/Forma-OSS.git
-cd Forma-OSS
+git clone https://github.com/Mapped-Assembly/OpenForma.git
+cd OpenForma
 ./scripts/development/dev.sh
 ```
 
@@ -107,15 +110,6 @@ forma-oss --help
 See the [CLI and runtime reference](docs/runtime-reference.md) for generation, iteration, local credentials, and cloud sync.
 
 </details>
-
-### Publishing packages
-
-This repository publishes its existing package identities from a GitHub Release:
-
-- `openforma` is built from the root `pyproject.toml` and published to PyPI.
-- `@isayahc/forma-gui` is built from `packages/forma-gui` and published to npm.
-
-The `Publish packages` workflow validates both distributions before publishing. Configure the repository `NPM_TOKEN` secret and the PyPI trusted publisher for the `pypi` environment before creating a release. Update the package version in its own metadata, then publish a matching GitHub Release.
 
 ## Install Forma for Cursor / Grok Bot
 
@@ -140,11 +134,13 @@ With the local agent workflow, your host agent supplies the model and Forma perf
 | Install or self-host Form | [Setup](docs/setup.md) · [CLI and runtime reference](docs/runtime-reference.md) |
 | Connect my own agent | [Agent integrations](docs/agent-clients.md) · [Model and image configuration](docs/opencode-models-and-images.md) |
 | Understand the project format | [Hardware Intermediate Representation](docs/hardware-ir.md) · [Architecture](docs/architecture.md) |
+| Inspect electrical ratings, harnesses, and power budgets | [Electronics engineering contracts](docs/electronics-engineering.md) |
+| Check whether a machine is ready to run | [Execution readiness](docs/execution-readiness.md) · [Mechatronic checks](docs/mechatronic-coherence.md) |
 | Explore examples and motion | [Examples](docs/examples.md) · [Gear motion preview](docs/gear-motion-preview.md) |
 | Reconstruct CAD history in Onshape, NX, or Fusion | [AI-assisted CAD migrations](docs/ai-cad-migrations.md) |
 | Contribute or evaluate results | [Contributing](CONTRIBUTING.md) · [Development](docs/development.md) · [Evaluations](evals/README.md) |
 
-[All documentation](docs/README.md) · [Roadmap](docs/roadmap.md) · [Report a bug](https://github.com/caid-technologies/Forma-OSS/issues/new/choose)
+[All documentation](docs/README.md) · [Roadmap](docs/roadmap.md) · [Report a bug](https://github.com/Mapped-Assembly/OpenForma/issues/new/choose)
 
 ## Build with us
 
@@ -153,6 +149,18 @@ Try a design, share what worked, or help improve CAD generation, validation, exa
 **If you want open-source hardware design to be easier, star Forma to follow its progress and help other builders find it.**
 
 Built by [Caid Technologies](https://caid-technologies.us/). Licensed under the [Mozilla Public License 2.0](LICENSE).
+
+<details>
+<summary>Maintainers · Publishing packages</summary>
+
+This repository publishes its existing package identities from a GitHub Release:
+
+- `openforma` is built from the root `pyproject.toml` and published to PyPI.
+- `@isayahc/forma-gui` is built from `packages/forma-gui` and published to npm.
+
+The `Publish packages` workflow validates both distributions before publishing. Configure the repository `NPM_TOKEN` secret and the PyPI trusted publisher for the `pypi` environment before creating a release. Update the package version in its own metadata, then publish a matching GitHub Release.
+
+</details>
 
 ## Citation
 
@@ -167,7 +175,3 @@ If you use Forma-OSS in research, publications, or other academic work, please c
   note = {Open-source software}
 }
 ```
-
-### Electronics engineering contracts
-
-See [the electronics engineering reference](docs/electronics-engineering.md) for typed ratings, harnesses, power budgets, runtime bindings and revision-bound evidence in ElectricalIR, including a generic example and explicit limitations.
