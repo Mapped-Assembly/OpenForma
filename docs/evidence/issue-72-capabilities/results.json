@@ -1,0 +1,241 @@
+{
+  "baseline": "aa38a460bc0e011a60a663cfb5354281d5611c31",
+  "python": "3.12.14",
+  "scope": "contract-discovery",
+  "machines": [
+    {
+      "input": "arm.json",
+      "input_sha256": "0df99fa70fdff318d5f03a3297b1c8ea180aea9f6be1c7b8e2669b12f230b384",
+      "package_sha256": "0c0ebfd9d061141caef7b0c6756ee2cb9dd859af429f7f7834591f3b730d895c",
+      "discovery_sha256": "15bc1b4005c0aef35ac9021e840c9663801ae305448d299e78034a603fe74537",
+      "status": "complete",
+      "declared_actions": 3,
+      "candidate_actions": 3,
+      "relationships": [
+        {
+          "axis_id": "shoulder",
+          "actuator": "shoulder",
+          "joint_id": "joint_shoulder",
+          "component_ref": "shoulder",
+          "parent_component": "base",
+          "child_component": "shoulder",
+          "parent_axis": null,
+          "native_parent_shape": "geom_base",
+          "native_child_shape": "geom_shoulder"
+        },
+        {
+          "axis_id": "elbow",
+          "actuator": "elbow",
+          "joint_id": "joint_elbow",
+          "component_ref": "elbow",
+          "parent_component": "shoulder",
+          "child_component": "elbow",
+          "parent_axis": null,
+          "native_parent_shape": "geom_shoulder",
+          "native_child_shape": "geom_elbow"
+        },
+        {
+          "axis_id": "wrist",
+          "actuator": "wrist",
+          "joint_id": "joint_wrist",
+          "component_ref": "wrist",
+          "parent_component": "elbow",
+          "child_component": "wrist",
+          "parent_axis": null,
+          "native_parent_shape": "geom_elbow",
+          "native_child_shape": "geom_wrist"
+        }
+      ],
+      "rejected_handlers": [
+        "grasp",
+        "seal",
+        "transfer-material"
+      ],
+      "adapter_verified": false,
+      "execution_verified": false
+    },
+    {
+      "input": "gantry-0.00025.json",
+      "input_sha256": "e58fd8445d75ffa4a68c9d9f9d03d039aa24bde836db3bf85a54241fc65c25e2",
+      "package_sha256": "e72436520d35ecb446e0d588e12581eb9a3c540e8f00212ff0f647b361d18bb1",
+      "discovery_sha256": "970aeae6a651c82d01548a8fb2416ebc823924bd7b31245e10b3ba2036f2af54",
+      "status": "complete",
+      "declared_actions": 3,
+      "candidate_actions": 3,
+      "relationships": [
+        {
+          "axis_id": "x",
+          "actuator": "x",
+          "joint_id": "joint_x",
+          "component_ref": "x",
+          "parent_component": "base",
+          "child_component": "x",
+          "parent_axis": null,
+          "native_parent_shape": "geom_base",
+          "native_child_shape": "geom_x"
+        },
+        {
+          "axis_id": "y",
+          "actuator": "y",
+          "joint_id": "joint_y",
+          "component_ref": "y",
+          "parent_component": "x",
+          "child_component": "y",
+          "parent_axis": null,
+          "native_parent_shape": "geom_x",
+          "native_child_shape": "geom_y"
+        },
+        {
+          "axis_id": "z",
+          "actuator": "z",
+          "joint_id": "joint_z",
+          "component_ref": "z",
+          "parent_component": "y",
+          "child_component": "z",
+          "parent_axis": null,
+          "native_parent_shape": "geom_y",
+          "native_child_shape": "geom_z"
+        }
+      ],
+      "rejected_handlers": [
+        "grasp",
+        "seal",
+        "transfer-material"
+      ],
+      "adapter_verified": false,
+      "execution_verified": false
+    },
+    {
+      "input": "packager-0.00025.json",
+      "input_sha256": "d45474846079a24de40d3d968943deed66d80edb904d442dbd330c98fbea2636",
+      "package_sha256": "0dcd3e3cdebc27de2d55dd4fe912515410a9d8911f0068051df6a5c0a9354a3c",
+      "discovery_sha256": "808e8cde6c52f383c11788f4bb98e39248cc6c51ec070bf0415320c534cb426d",
+      "status": "complete",
+      "declared_actions": 3,
+      "candidate_actions": 3,
+      "relationships": [
+        {
+          "axis_id": "pusher",
+          "actuator": "pusher",
+          "joint_id": "joint_pusher",
+          "component_ref": "pusher",
+          "parent_component": "bed",
+          "child_component": "pusher",
+          "parent_axis": null,
+          "native_parent_shape": "geom_bed",
+          "native_child_shape": "geom_pusher"
+        },
+        {
+          "axis_id": "head",
+          "actuator": "head",
+          "joint_id": "joint_head",
+          "component_ref": "head",
+          "parent_component": "bed",
+          "child_component": "head",
+          "parent_axis": null,
+          "native_parent_shape": "geom_bed",
+          "native_child_shape": "geom_head"
+        },
+        {
+          "axis_id": "gate",
+          "actuator": "gate",
+          "joint_id": "joint_gate",
+          "component_ref": "gate",
+          "parent_component": "bed",
+          "child_component": "gate",
+          "parent_axis": null,
+          "native_parent_shape": "geom_bed",
+          "native_child_shape": "geom_gate"
+        }
+      ],
+      "rejected_handlers": [
+        "grasp",
+        "seal",
+        "transfer-material"
+      ],
+      "adapter_verified": false,
+      "execution_verified": false
+    },
+    {
+      "input": "press.json",
+      "input_sha256": "f38569a534028f341ec87267bd6ed8046d18d4fe4db5a04e4b8fcdb20effd1bb",
+      "package_sha256": "3cc286fbf746ee69b626bc3d00dde28c24ae56b30d53c05d60028e744cd15c0b",
+      "discovery_sha256": "9a3801681549532f1ea3d56c12790384a0cc64465cf5c84eac9069c566535e16",
+      "status": "complete",
+      "declared_actions": 3,
+      "candidate_actions": 1,
+      "relationships": [
+        {
+          "axis_id": "ram",
+          "actuator": "ram",
+          "joint_id": "joint_ram",
+          "component_ref": "ram",
+          "parent_component": "bed",
+          "child_component": "ram",
+          "parent_axis": null,
+          "native_parent_shape": "geom_bed",
+          "native_child_shape": "geom_ram"
+        }
+      ],
+      "rejected_handlers": [
+        "grasp",
+        "seal",
+        "transfer-material"
+      ],
+      "adapter_verified": false,
+      "execution_verified": false
+    },
+    {
+      "input": "three-rollers-fine-6.25e-05.json",
+      "input_sha256": "7d2797daad63c212cf41c10345f2d92513c41720c12c4bd72a1ed755f0f8dda2",
+      "package_sha256": "f403cf03d8fb6ad068535e554b0fc3290a66a5d39d6d8a0819cdd4e5d2953f75",
+      "discovery_sha256": "cd3c09bc35e310cbbe820c6ac348e9aa4f838af1a98e169be31e3687d5b68a43",
+      "status": "complete",
+      "declared_actions": 1,
+      "candidate_actions": 3,
+      "relationships": [
+        {
+          "axis_id": "left",
+          "actuator": "left",
+          "joint_id": "joint_left",
+          "component_ref": "left",
+          "parent_component": "base",
+          "child_component": "left",
+          "parent_axis": null,
+          "native_parent_shape": "geom_base",
+          "native_child_shape": "geom_left"
+        },
+        {
+          "axis_id": "right",
+          "actuator": "right",
+          "joint_id": "joint_right",
+          "component_ref": "right",
+          "parent_component": "base",
+          "child_component": "right",
+          "parent_axis": null,
+          "native_parent_shape": "geom_base",
+          "native_child_shape": "geom_right"
+        },
+        {
+          "axis_id": "middle",
+          "actuator": "middle",
+          "joint_id": "joint_middle",
+          "component_ref": "middle",
+          "parent_component": "base",
+          "child_component": "middle",
+          "parent_axis": null,
+          "native_parent_shape": "geom_base",
+          "native_child_shape": "geom_middle"
+        }
+      ],
+      "rejected_handlers": [
+        "grasp",
+        "seal",
+        "transfer-material"
+      ],
+      "adapter_verified": false,
+      "execution_verified": false
+    }
+  ],
+  "limits": "No native execution, timing/token reduction, task completion or hardware claim."
+}

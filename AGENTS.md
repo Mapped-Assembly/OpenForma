@@ -119,6 +119,14 @@ execution section of `docs/declarative-mujoco-joints.md` for scope and limitatio
 
 ## Unified execution preflight
 
+Discover machine actions with `machine capabilities PACKAGE.json` before authoring
+new operations. Preserve declared action IDs and native component relationships.
+Derived entries are unregistered authoring templates: review and adopt them into a
+new package revision before dispatch. Require needed actions/handlers/observations
+explicitly; never infer grasp, transfer or sealing from an axis or component name.
+Discovery does not establish readiness or task completion. Read
+`docs/capability-discovery.md` for the supported derivation and API boundaries.
+
 Before attempting native machine execution, use `machine readiness INPUT` (JSON
 output by default, `--human` for a readable report). Declare needed loose roots,
 observations and actions with `--require-free-body`, `--require-observation` and

@@ -1,0 +1,542 @@
+{
+  "format": "forma.machine-package",
+  "version": 1,
+  "definition": {
+    "format": "forma.control-definition",
+    "version": 1,
+    "machine_id": "arm",
+    "name": "arm",
+    "description": "",
+    "source_project_id": null,
+    "backend": "virtual",
+    "axes": [
+      {
+        "axis_id": "shoulder",
+        "label": "shoulder",
+        "unit": "degree",
+        "minimum": -119.99999999999999,
+        "maximum": 119.99999999999999,
+        "neutral": 0.0,
+        "max_rate": 120.0,
+        "component_ref": "shoulder",
+        "joint": null
+      },
+      {
+        "axis_id": "elbow",
+        "label": "elbow",
+        "unit": "degree",
+        "minimum": -119.99999999999999,
+        "maximum": 119.99999999999999,
+        "neutral": 0.0,
+        "max_rate": 120.0,
+        "component_ref": "elbow",
+        "joint": null
+      },
+      {
+        "axis_id": "wrist",
+        "label": "wrist",
+        "unit": "degree",
+        "minimum": -119.99999999999999,
+        "maximum": 119.99999999999999,
+        "neutral": 0.0,
+        "max_rate": 120.0,
+        "component_ref": "wrist",
+        "joint": null
+      }
+    ],
+    "timing": {
+      "update_ms": 20,
+      "telemetry_ms": 50,
+      "heartbeat_ms": 200,
+      "lease_ms": 500,
+      "link_loss_ms": 1000
+    },
+    "model_asset": null
+  },
+  "model_source": "opencad",
+  "mechanical": {
+    "format": "opencad-identity",
+    "assembly_snapshot": {
+      "version": 1,
+      "assembly": {
+        "id": "arm",
+        "name": "arm",
+        "root_ids": [
+          "base"
+        ],
+        "components": {
+          "base": {
+            "id": "base",
+            "name": "base",
+            "child_ids": [
+              "shoulder"
+            ],
+            "geometry_refs": [
+              "geom_base"
+            ],
+            "feature_refs": [],
+            "transform": {
+              "translation_mm": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "rotation_quaternion_xyzw": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            },
+            "metadata": {}
+          },
+          "shoulder": {
+            "id": "shoulder",
+            "name": "shoulder",
+            "child_ids": [
+              "elbow"
+            ],
+            "geometry_refs": [
+              "geom_shoulder"
+            ],
+            "feature_refs": [],
+            "transform": {
+              "translation_mm": [
+                0.0,
+                0.0,
+                60.0
+              ],
+              "rotation_quaternion_xyzw": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            },
+            "metadata": {}
+          },
+          "elbow": {
+            "id": "elbow",
+            "name": "elbow",
+            "child_ids": [
+              "wrist"
+            ],
+            "geometry_refs": [
+              "geom_elbow"
+            ],
+            "feature_refs": [],
+            "transform": {
+              "translation_mm": [
+                100.0,
+                0.0,
+                0.0
+              ],
+              "rotation_quaternion_xyzw": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            },
+            "metadata": {}
+          },
+          "wrist": {
+            "id": "wrist",
+            "name": "wrist",
+            "child_ids": [],
+            "geometry_refs": [
+              "geom_wrist"
+            ],
+            "feature_refs": [],
+            "transform": {
+              "translation_mm": [
+                80.0,
+                0.0,
+                0.0
+              ],
+              "rotation_quaternion_xyzw": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            },
+            "metadata": {}
+          }
+        },
+        "metadata": {}
+      }
+    },
+    "kinematic_joints": [
+      {
+        "id": "joint_shoulder",
+        "type": "revolute",
+        "unit": "radian",
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "origin_mm": [
+          0,
+          0,
+          60
+        ],
+        "lower_limit": -2.0943951023931953,
+        "upper_limit": 2.0943951023931953,
+        "parent_shape_id": "geom_base",
+        "child_shape_id": "geom_shoulder"
+      },
+      {
+        "id": "joint_elbow",
+        "type": "revolute",
+        "unit": "radian",
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "origin_mm": [
+          100,
+          0,
+          0
+        ],
+        "lower_limit": -2.0943951023931953,
+        "upper_limit": 2.0943951023931953,
+        "parent_shape_id": "geom_shoulder",
+        "child_shape_id": "geom_elbow"
+      },
+      {
+        "id": "joint_wrist",
+        "type": "revolute",
+        "unit": "radian",
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "origin_mm": [
+          80,
+          0,
+          0
+        ],
+        "lower_limit": -2.0943951023931953,
+        "upper_limit": 2.0943951023931953,
+        "parent_shape_id": "geom_elbow",
+        "child_shape_id": "geom_wrist"
+      }
+    ],
+    "joint_components": {
+      "joint_shoulder": [
+        "base",
+        "shoulder"
+      ],
+      "joint_elbow": [
+        "shoulder",
+        "elbow"
+      ],
+      "joint_wrist": [
+        "elbow",
+        "wrist"
+      ]
+    },
+    "axis_joints": {
+      "shoulder": "joint_shoulder",
+      "elbow": "joint_elbow",
+      "wrist": "joint_wrist"
+    }
+  },
+  "adapter": {
+    "adapter_id": "forma.mujoco-joints",
+    "version": 1,
+    "mode": "virtual",
+    "evidence": "contact-physics",
+    "configuration_sha256": "5dcdaf6074e5d08b0f3b15e9065e90ce46ca6038cca126ec888d0c7d8858132e",
+    "actuators": {
+      "shoulder": "shoulder",
+      "elbow": "elbow",
+      "wrist": "wrist"
+    },
+    "handlers": [
+      "move"
+    ],
+    "observations": {
+      "max_penetration_mm": {
+        "path": [
+          "max_penetration_mm"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "body:base:travel_mm": {
+        "path": [
+          "body_travel_mm",
+          "base"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "body:shoulder:travel_mm": {
+        "path": [
+          "body_travel_mm",
+          "shoulder"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "body:elbow:travel_mm": {
+        "path": [
+          "body_travel_mm",
+          "elbow"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "body:wrist:travel_mm": {
+        "path": [
+          "body_travel_mm",
+          "wrist"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "body:base:x_mm": {
+        "path": [
+          "body_position_mm",
+          "base",
+          "x"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "body:base:y_mm": {
+        "path": [
+          "body_position_mm",
+          "base",
+          "y"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "body:base:z_mm": {
+        "path": [
+          "body_position_mm",
+          "base",
+          "z"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "body:shoulder:x_mm": {
+        "path": [
+          "body_position_mm",
+          "shoulder",
+          "x"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "body:shoulder:y_mm": {
+        "path": [
+          "body_position_mm",
+          "shoulder",
+          "y"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "body:shoulder:z_mm": {
+        "path": [
+          "body_position_mm",
+          "shoulder",
+          "z"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "body:elbow:x_mm": {
+        "path": [
+          "body_position_mm",
+          "elbow",
+          "x"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "body:elbow:y_mm": {
+        "path": [
+          "body_position_mm",
+          "elbow",
+          "y"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "body:elbow:z_mm": {
+        "path": [
+          "body_position_mm",
+          "elbow",
+          "z"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "body:wrist:x_mm": {
+        "path": [
+          "body_position_mm",
+          "wrist",
+          "x"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "body:wrist:y_mm": {
+        "path": [
+          "body_position_mm",
+          "wrist",
+          "y"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "body:wrist:z_mm": {
+        "path": [
+          "body_position_mm",
+          "wrist",
+          "z"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "geom:geom_base:normal_force_n": {
+        "path": [
+          "geom_normal_force_n",
+          "geom_base"
+        ],
+        "value_type": "number",
+        "unit": "N"
+      },
+      "geom:geom_shoulder:normal_force_n": {
+        "path": [
+          "geom_normal_force_n",
+          "geom_shoulder"
+        ],
+        "value_type": "number",
+        "unit": "N"
+      },
+      "geom:geom_elbow:normal_force_n": {
+        "path": [
+          "geom_normal_force_n",
+          "geom_elbow"
+        ],
+        "value_type": "number",
+        "unit": "N"
+      },
+      "geom:geom_wrist:normal_force_n": {
+        "path": [
+          "geom_normal_force_n",
+          "geom_wrist"
+        ],
+        "value_type": "number",
+        "unit": "N"
+      }
+    }
+  },
+  "actions": [
+    {
+      "action_id": "station-0",
+      "label": "Station 0",
+      "handler": "move",
+      "parameters": {},
+      "parameter_axes": {},
+      "targets": {
+        "shoulder": 25.0,
+        "elbow": -40.0,
+        "wrist": 30.0
+      },
+      "tool_parameters": [],
+      "axes": [
+        "shoulder",
+        "elbow",
+        "wrist"
+      ],
+      "rates": {
+        "shoulder": 80.0,
+        "elbow": 80.0,
+        "wrist": 80.0
+      },
+      "completion": {
+        "source": "simulated",
+        "positions": true,
+        "tolerance": 0.2,
+        "conditions": [],
+        "dwell_s": 0.2,
+        "timeout_s": 8.0
+      }
+    },
+    {
+      "action_id": "station-1",
+      "label": "Station 1",
+      "handler": "move",
+      "parameters": {},
+      "parameter_axes": {},
+      "targets": {
+        "shoulder": -30.0,
+        "elbow": 50.0,
+        "wrist": -20.0
+      },
+      "tool_parameters": [],
+      "axes": [
+        "shoulder",
+        "elbow",
+        "wrist"
+      ],
+      "rates": {
+        "shoulder": 80.0,
+        "elbow": 80.0,
+        "wrist": 80.0
+      },
+      "completion": {
+        "source": "simulated",
+        "positions": true,
+        "tolerance": 0.2,
+        "conditions": [],
+        "dwell_s": 0.2,
+        "timeout_s": 8.0
+      }
+    },
+    {
+      "action_id": "station-2",
+      "label": "Station 2",
+      "handler": "move",
+      "parameters": {},
+      "parameter_axes": {},
+      "targets": {
+        "shoulder": 0.0,
+        "elbow": 0.0,
+        "wrist": 0.0
+      },
+      "tool_parameters": [],
+      "axes": [
+        "shoulder",
+        "elbow",
+        "wrist"
+      ],
+      "rates": {
+        "shoulder": 80.0,
+        "elbow": 80.0,
+        "wrist": 80.0
+      },
+      "completion": {
+        "source": "simulated",
+        "positions": true,
+        "tolerance": 0.2,
+        "conditions": [],
+        "dwell_s": 0.2,
+        "timeout_s": 8.0
+      }
+    }
+  ],
+  "operating_notes": [],
+  "artifacts": []
+}

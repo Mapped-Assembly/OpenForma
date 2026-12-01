@@ -7,7 +7,15 @@ import math
 import uuid
 
 from .models import MoveCommand
-from .package import MachinePackage
+from .package import MachinePackage, AdapterContract
+
+
+def validate_installed_adapter(contract: AdapterContract, adapter: object) -> None:
+    """Use the same installed-contract/IK checks for discovery and action dispatch."""
+    if not hasattr(adapter, "describe") or adapter.describe() != contract:
+        raise ValueError("Installed adapter contract differs from the machine package binding.")
+    if "tool_move" in contract.handlers and not callable(getattr(adapter, "inverse_kinematics", None)):
+        raise ValueError("Bound adapter has no tool IK implementation.")
 
 
 class ActionExecution:
@@ -20,10 +28,7 @@ class ActionExecution:
         self.satisfied_since = None
 
     def bind(self, adapter):
-        if not hasattr(adapter, "describe") or adapter.describe() != self.package.adapter:
-            raise ValueError("Installed adapter contract differs from the machine package binding.")
-        if "tool_move" in self.package.adapter.handlers and not callable(getattr(adapter, "inverse_kinematics", None)):
-            raise ValueError("Bound adapter has no tool IK implementation.")
+        validate_installed_adapter(self.package.adapter, adapter)
 
     def prepare(self, command, adapter):
         from .runtime import ControlError

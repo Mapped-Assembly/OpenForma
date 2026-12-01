@@ -1,0 +1,607 @@
+{
+  "format": "forma.machine-package",
+  "version": 1,
+  "definition": {
+    "format": "forma.control-definition",
+    "version": 1,
+    "machine_id": "packager",
+    "name": "packager",
+    "description": "",
+    "source_project_id": null,
+    "backend": "virtual",
+    "axes": [
+      {
+        "axis_id": "pusher",
+        "label": "pusher",
+        "unit": "mm",
+        "minimum": 0.0,
+        "maximum": 100.0,
+        "neutral": 0.0,
+        "max_rate": 100.0,
+        "component_ref": "pusher",
+        "joint": null
+      },
+      {
+        "axis_id": "head",
+        "label": "head",
+        "unit": "mm",
+        "minimum": -50.0,
+        "maximum": 10.0,
+        "neutral": 0.0,
+        "max_rate": 100.0,
+        "component_ref": "head",
+        "joint": null
+      },
+      {
+        "axis_id": "gate",
+        "label": "gate",
+        "unit": "degree",
+        "minimum": -90.0,
+        "maximum": 90.0,
+        "neutral": 0.0,
+        "max_rate": 120.0,
+        "component_ref": "gate",
+        "joint": null
+      }
+    ],
+    "timing": {
+      "update_ms": 20,
+      "telemetry_ms": 50,
+      "heartbeat_ms": 200,
+      "lease_ms": 500,
+      "link_loss_ms": 1000
+    },
+    "model_asset": null
+  },
+  "model_source": "opencad",
+  "mechanical": {
+    "format": "opencad-identity",
+    "assembly_snapshot": {
+      "version": 1,
+      "assembly": {
+        "id": "packager",
+        "name": "packager",
+        "root_ids": [
+          "bed",
+          "carton"
+        ],
+        "components": {
+          "bed": {
+            "id": "bed",
+            "name": "bed",
+            "child_ids": [
+              "pusher",
+              "head",
+              "gate"
+            ],
+            "geometry_refs": [
+              "geom_bed"
+            ],
+            "feature_refs": [],
+            "transform": {
+              "translation_mm": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "rotation_quaternion_xyzw": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            },
+            "metadata": {}
+          },
+          "pusher": {
+            "id": "pusher",
+            "name": "pusher",
+            "child_ids": [],
+            "geometry_refs": [
+              "geom_pusher"
+            ],
+            "feature_refs": [],
+            "transform": {
+              "translation_mm": [
+                -110.0,
+                0.0,
+                35.0
+              ],
+              "rotation_quaternion_xyzw": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            },
+            "metadata": {}
+          },
+          "head": {
+            "id": "head",
+            "name": "head",
+            "child_ids": [],
+            "geometry_refs": [
+              "geom_head"
+            ],
+            "feature_refs": [],
+            "transform": {
+              "translation_mm": [
+                60.0,
+                0.0,
+                100.0
+              ],
+              "rotation_quaternion_xyzw": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            },
+            "metadata": {}
+          },
+          "gate": {
+            "id": "gate",
+            "name": "gate",
+            "child_ids": [],
+            "geometry_refs": [
+              "geom_gate"
+            ],
+            "feature_refs": [],
+            "transform": {
+              "translation_mm": [
+                120.0,
+                0.0,
+                35.0
+              ],
+              "rotation_quaternion_xyzw": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            },
+            "metadata": {}
+          },
+          "carton": {
+            "id": "carton",
+            "name": "carton",
+            "child_ids": [],
+            "geometry_refs": [
+              "geom_carton"
+            ],
+            "feature_refs": [],
+            "transform": {
+              "translation_mm": [
+                -70.0,
+                70.0,
+                20.0
+              ],
+              "rotation_quaternion_xyzw": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            },
+            "metadata": {}
+          }
+        },
+        "metadata": {}
+      }
+    },
+    "kinematic_joints": [
+      {
+        "id": "joint_pusher",
+        "type": "prismatic",
+        "unit": "mm",
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "origin_mm": [
+          -110,
+          0,
+          35
+        ],
+        "lower_limit": 0,
+        "upper_limit": 100,
+        "parent_shape_id": "geom_bed",
+        "child_shape_id": "geom_pusher"
+      },
+      {
+        "id": "joint_head",
+        "type": "prismatic",
+        "unit": "mm",
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "origin_mm": [
+          60,
+          0,
+          100
+        ],
+        "lower_limit": -50,
+        "upper_limit": 10,
+        "parent_shape_id": "geom_bed",
+        "child_shape_id": "geom_head"
+      },
+      {
+        "id": "joint_gate",
+        "type": "revolute",
+        "unit": "radian",
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "origin_mm": [
+          120,
+          0,
+          35
+        ],
+        "lower_limit": -1.5707963267948966,
+        "upper_limit": 1.5707963267948966,
+        "parent_shape_id": "geom_bed",
+        "child_shape_id": "geom_gate"
+      }
+    ],
+    "joint_components": {
+      "joint_pusher": [
+        "bed",
+        "pusher"
+      ],
+      "joint_head": [
+        "bed",
+        "head"
+      ],
+      "joint_gate": [
+        "bed",
+        "gate"
+      ]
+    },
+    "axis_joints": {
+      "pusher": "joint_pusher",
+      "head": "joint_head",
+      "gate": "joint_gate"
+    }
+  },
+  "adapter": {
+    "adapter_id": "forma.mujoco-joints",
+    "version": 1,
+    "mode": "virtual",
+    "evidence": "contact-physics",
+    "configuration_sha256": "036ab428b92f0cdf2f9507bd515c238781df30dec473ca811474c2fa1b374026",
+    "actuators": {
+      "pusher": "pusher",
+      "head": "head",
+      "gate": "gate"
+    },
+    "handlers": [
+      "move"
+    ],
+    "observations": {
+      "max_penetration_mm": {
+        "path": [
+          "max_penetration_mm"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "body:bed:travel_mm": {
+        "path": [
+          "body_travel_mm",
+          "bed"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "body:pusher:travel_mm": {
+        "path": [
+          "body_travel_mm",
+          "pusher"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "body:head:travel_mm": {
+        "path": [
+          "body_travel_mm",
+          "head"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "body:gate:travel_mm": {
+        "path": [
+          "body_travel_mm",
+          "gate"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "body:carton:travel_mm": {
+        "path": [
+          "body_travel_mm",
+          "carton"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "body:bed:x_mm": {
+        "path": [
+          "body_position_mm",
+          "bed",
+          "x"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "body:bed:y_mm": {
+        "path": [
+          "body_position_mm",
+          "bed",
+          "y"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "body:bed:z_mm": {
+        "path": [
+          "body_position_mm",
+          "bed",
+          "z"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "body:pusher:x_mm": {
+        "path": [
+          "body_position_mm",
+          "pusher",
+          "x"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "body:pusher:y_mm": {
+        "path": [
+          "body_position_mm",
+          "pusher",
+          "y"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "body:pusher:z_mm": {
+        "path": [
+          "body_position_mm",
+          "pusher",
+          "z"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "body:head:x_mm": {
+        "path": [
+          "body_position_mm",
+          "head",
+          "x"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "body:head:y_mm": {
+        "path": [
+          "body_position_mm",
+          "head",
+          "y"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "body:head:z_mm": {
+        "path": [
+          "body_position_mm",
+          "head",
+          "z"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "body:gate:x_mm": {
+        "path": [
+          "body_position_mm",
+          "gate",
+          "x"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "body:gate:y_mm": {
+        "path": [
+          "body_position_mm",
+          "gate",
+          "y"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "body:gate:z_mm": {
+        "path": [
+          "body_position_mm",
+          "gate",
+          "z"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "body:carton:x_mm": {
+        "path": [
+          "body_position_mm",
+          "carton",
+          "x"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "body:carton:y_mm": {
+        "path": [
+          "body_position_mm",
+          "carton",
+          "y"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "body:carton:z_mm": {
+        "path": [
+          "body_position_mm",
+          "carton",
+          "z"
+        ],
+        "value_type": "number",
+        "unit": "mm"
+      },
+      "geom:geom_bed:normal_force_n": {
+        "path": [
+          "geom_normal_force_n",
+          "geom_bed"
+        ],
+        "value_type": "number",
+        "unit": "N"
+      },
+      "geom:geom_pusher:normal_force_n": {
+        "path": [
+          "geom_normal_force_n",
+          "geom_pusher"
+        ],
+        "value_type": "number",
+        "unit": "N"
+      },
+      "geom:geom_head:normal_force_n": {
+        "path": [
+          "geom_normal_force_n",
+          "geom_head"
+        ],
+        "value_type": "number",
+        "unit": "N"
+      },
+      "geom:geom_gate:normal_force_n": {
+        "path": [
+          "geom_normal_force_n",
+          "geom_gate"
+        ],
+        "value_type": "number",
+        "unit": "N"
+      },
+      "geom:geom_carton:normal_force_n": {
+        "path": [
+          "geom_normal_force_n",
+          "geom_carton"
+        ],
+        "value_type": "number",
+        "unit": "N"
+      }
+    }
+  },
+  "actions": [
+    {
+      "action_id": "station-0",
+      "label": "Station 0",
+      "handler": "move",
+      "parameters": {},
+      "parameter_axes": {},
+      "targets": {
+        "pusher": 70.0,
+        "head": 0.0,
+        "gate": 60.0
+      },
+      "tool_parameters": [],
+      "axes": [
+        "pusher",
+        "head",
+        "gate"
+      ],
+      "rates": {
+        "pusher": 80.0,
+        "head": 80.0,
+        "gate": 80.0
+      },
+      "completion": {
+        "source": "simulated",
+        "positions": true,
+        "tolerance": 0.2,
+        "conditions": [],
+        "dwell_s": 0.2,
+        "timeout_s": 8.0
+      }
+    },
+    {
+      "action_id": "station-1",
+      "label": "Station 1",
+      "handler": "move",
+      "parameters": {},
+      "parameter_axes": {},
+      "targets": {
+        "pusher": 70.0,
+        "head": -40.0,
+        "gate": 60.0
+      },
+      "tool_parameters": [],
+      "axes": [
+        "pusher",
+        "head",
+        "gate"
+      ],
+      "rates": {
+        "pusher": 80.0,
+        "head": 80.0,
+        "gate": 80.0
+      },
+      "completion": {
+        "source": "simulated",
+        "positions": true,
+        "tolerance": 0.2,
+        "conditions": [],
+        "dwell_s": 0.2,
+        "timeout_s": 8.0
+      }
+    },
+    {
+      "action_id": "station-2",
+      "label": "Station 2",
+      "handler": "move",
+      "parameters": {},
+      "parameter_axes": {},
+      "targets": {
+        "pusher": 0.0,
+        "head": 0.0,
+        "gate": 0.0
+      },
+      "tool_parameters": [],
+      "axes": [
+        "pusher",
+        "head",
+        "gate"
+      ],
+      "rates": {
+        "pusher": 80.0,
+        "head": 80.0,
+        "gate": 80.0
+      },
+      "completion": {
+        "source": "simulated",
+        "positions": true,
+        "tolerance": 0.2,
+        "conditions": [],
+        "dwell_s": 0.2,
+        "timeout_s": 8.0
+      }
+    }
+  ],
+  "operating_notes": [],
+  "artifacts": []
+}
