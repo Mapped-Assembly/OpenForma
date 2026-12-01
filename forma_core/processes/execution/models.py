@@ -51,12 +51,13 @@ class StepBinding(DomainModel):
     required_criteria: list[Text] = Field(default_factory=list)
     evaluations: list[Text] = Field(default_factory=list)
     machine: MachineBinding | None = None
+    resources: list[Text] = Field(default_factory=list)
 
     @model_validator(mode='after')
     def unique_requirements(self) -> StepBinding:
         """Avoid ambiguous repeated completion obligations."""
         for values in ([r.name for r in self.conditions], [r.name for r in self.readings], self.required_batch_streams,
-                       self.required_criteria, self.evaluations):
+                       self.required_criteria, self.evaluations, self.resources):
             unique(values, 'step requirement')
         return self
 
@@ -69,11 +70,13 @@ class ProcessExecutionPlan(DomainModel):
     process: ProcessIR
     bindings: list[StepBinding]
     experiment: ExperimentPlan | None = None
+    resources: list[Text] = Field(default_factory=list)
 
     @model_validator(mode='after')
     def references(self) -> ProcessExecutionPlan:
         """Require explicit step coverage and resolvable native references."""
         unique([b.step_id for b in self.bindings], 'step binding')
+        unique(self.resources, 'resource')
         steps = {s.step_id: s for s in self.process.steps}
         if not steps or set(steps) != {b.step_id for b in self.bindings}:
             raise ValueError('Bindings must cover every native ProcessStep exactly once.')
@@ -81,6 +84,8 @@ class ProcessExecutionPlan(DomainModel):
         evaluations = {e.evaluation_id for e in self.experiment.request.evaluations} if self.experiment else set()
         criteria = {c.criterion_id for c in self.experiment.request.criteria} if self.experiment else set()
         for binding in self.bindings:
+            if set(binding.resources) - set(self.resources):
+                raise ValueError('Unresolved shared resource.')
             if set(binding.evaluations) - evaluations or set(binding.required_criteria) - criteria:
                 raise ValueError('Unresolved scientific evaluation or criterion.')
             operation = steps[binding.step_id].operation_id
@@ -146,7 +151,7 @@ class ProcessEvent(DomainModel):
     plan_sha256: Digest
     timestamp: datetime
     step_id: Text | None
-    kind: Literal['started', 'submitted', 'completed', 'cancelled']
+    kind: Literal['started', 'submitted', 'completed', 'cancelled', 'resources_released']
     payload: dict[str, Any] = Field(default_factory=dict)
     previous_sha256: Digest | None
     sha256: Digest

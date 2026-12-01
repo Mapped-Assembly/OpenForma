@@ -96,7 +96,7 @@ hash-linked events with run/plan identity, timestamps, sequence and provenance.
 Viewers must consume this state, not drive process state from animation callbacks.
 Hashes detect accidental edits; they are not digital signatures or operator
 identity verification. Hosts must authenticate operators, serialize runtime calls,
-secure uploads and persist records. Concurrent/distributed scheduling, crash-safe
+secure uploads and persist records. Within-run concurrent/distributed scheduling, crash-safe
 machine dispatch recovery, automatic retry, process cancellation compensation,
 physical inventory balances and reaction kinetics are not implemented.
 The optional [virtual workcell bridge](virtual-workcells.md) adds conservative
@@ -104,3 +104,75 @@ virtual inventory and feedback-driven GIF export; it does not provide those phys
 
 No physical trials were performed. Physical provenance checks enforce declared
 record types; software cannot prove the truth of an operator's submitted readings.
+
+## Host-local composition and shared resources
+
+Use `CompositeProcessAdapter` for one process containing steps on multiple machines
+and manual steps. A step with `machine` always routes to the explicitly supplied
+`MachineProcessAdapter` with that machine ID. A step without `machine` routes to
+`ManualAdapter` and requires attributed measured-form operator evidence. There is
+no fallback from a missing machine to a manual acknowledgement.
+
+Declare shared resource IDs in `ProcessExecutionPlan.resources` and the subset
+needed by each step in `StepBinding.resources`. Supply the **same**
+`ResourceReservations` instance to every process run in the host that can use those
+resources. IDs refer to actual shared resources across those runs; aliases are not
+resolved automatically. Machine-bound steps also reserve `machine:<machine_id>`;
+explicit resources use a separate `resource:<resource_id>` namespace.
+
+```python
+from forma_core.processes.execution import (
+    CompositeProcessAdapter, MachineProcessAdapter, ProcessRuntime, ResourceReservations,
+)
+
+reservations = ResourceReservations()  # One shared authority for this host.
+# plan is a validated ProcessExecutionPlan; clients are explicitly authorized
+# ControlClients whose sessions/arming/heartbeats remain the host's responsibility.
+adapter = CompositeProcessAdapter({
+    machine_id: MachineProcessAdapter(client, machine_id)
+    for machine_id, client in clients.items()
+})
+runtime = ProcessRuntime(plan, "trial-001", adapter=adapter, reservations=reservations)
+```
+
+`start()` atomically reserves all of the step's resources or none before changing
+step state. Starting still sends no device command. `ready_steps()` includes
+resource availability, but it is advisory: `start()` rechecks atomically. The
+snapshot includes the authority's current reservations with owner run/step IDs;
+the started event records the acquired resource keys. Duplicate run IDs within
+one authority and adapter reuse between runs are rejected.
+
+| Outcome | Resource and dependency behavior |
+| --- | --- |
+| Action still running, missing process readings, or unknown dispatch result | Keep reservations; no dependent step starts; never redispatch the action |
+| Machine receipt and all process completion gates pass | Complete the step and release its reservations |
+| Machine failure/interruption/timeout | Fail the step, stop further scheduling in that run, retain reservations |
+| Cancellation | Request Hold on the active machine only; retain reservations after cancellation |
+| Hold transport failure | Raise the failure; do not claim cancellation or release resources |
+
+A host/operator must reconcile a failed or cancelled step before its resources can
+be reused. Call `reconcile_resources(step_id, submission)` with an explicit,
+attributed acknowledgement and measured-form evidence documenting that the device
+is stopped and the resources are safe to reuse. This produces a hash-linked
+`resources_released` event. It does not complete, resume, retry or physically verify
+the failed process. Repeated identical reconciliation IDs are idempotent; changed
+content under an existing ID is rejected. Unknown active work must first be
+cancelled successfully; it cannot be released merely because a timeout elapsed.
+
+This first slice remains **one active step per process run**. Independent runs can
+progress concurrently through the shared authority; acquisition is atomic and
+has no automatic expiry. Step completion releases ownership rather than promising
+an uninterrupted fixture reservation across several steps. There is no fairness
+queue, cross-run dependency graph, distributed lock, persistent reservation
+recovery, multi-step transaction or compensation engine. Hosts must serialize
+calls on each runtime, persist evidence, and reconcile live machines after a host
+restart before admitting new work. This authority coordinates cooperating process
+runs, not arbitrary external device clients; MachineRuntime remains responsible
+for leases, watchdogs and command ownership.
+
+The [composition benchmark](../examples/process_runtime/composition/README.md)
+uses two actual MachineRuntime instances with ideal virtual feedback, one shared
+fixture and a manual record fixture. It validates orchestration, not physical
+fixture occupancy, grasp, material transfer or real human work. Live composition
+is an injected-host API; the portable CLI/MCP transcript command does not acquire
+resource authorities or discover physical clients.

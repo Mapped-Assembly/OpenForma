@@ -9,7 +9,8 @@ from forma_core.domains.base import fingerprint, unique
 from forma_core.domains.quantities import convert, UNITS
 from forma_core.experiments.models import ExperimentRun
 from forma_core.processes.validation import validate_process
-from .adapters import ProcessAdapter, ManualAdapter
+from .adapters import ProcessAdapter, ManualAdapter, CompositeProcessAdapter
+from .resources import ResourceReservations
 from .models import ProcessExecutionPlan, ProcessEvent, StepSubmission, ReadingRequirement
 
 
@@ -21,7 +22,8 @@ class ProcessRuntime:
     """
 
     def __init__(self, plan: ProcessExecutionPlan, run_id: str, *, adapter: ProcessAdapter | None = None,
-                 clock: Callable[[], datetime] | None = None) -> None:
+                 clock: Callable[[], datetime] | None = None,
+                 reservations: ResourceReservations | None = None) -> None:
         """Pin a validated native process and its preregistered experiment, if supplied."""
         self._plan = ProcessExecutionPlan.model_validate(plan.model_dump(mode='json'))
         if not run_id.strip():
@@ -32,13 +34,26 @@ class ProcessRuntime:
         self.run_id = run_id
         self.plan_sha256 = fingerprint(self._plan)
         self.adapter = adapter or ManualAdapter()
+        if (self._plan.resources or isinstance(self.adapter, CompositeProcessAdapter)) and reservations is None:
+            raise ValueError('Composed/resource-bound runs require a host reservation authority.')
+        self.reservations = reservations
         from .adapters import MachineProcessAdapter
+        if isinstance(self.adapter, CompositeProcessAdapter):
+            self.adapter.validate_routes(self._plan)
         if isinstance(self.adapter, MachineProcessAdapter):
             if self.adapter.owner_run is not None:
                 raise ValueError("Machine adapter instances cannot be shared between process runs.")
-            self.adapter.owner_run = run_id
+        if reservations is not None and any(b.machine for b in self._plan.bindings):
+            if not isinstance(self.adapter, (CompositeProcessAdapter, MachineProcessAdapter)):
+                raise ValueError('Resource-bound machine steps require explicit machine adapters.')
         self.clock = clock or (lambda: datetime.now(timezone.utc))
         self._started = self._now()
+        if reservations is not None:
+            reservations.register(run_id)
+        if isinstance(self.adapter, CompositeProcessAdapter):
+            self.adapter.bind_run(run_id, self._plan)
+        elif isinstance(self.adapter, MachineProcessAdapter):
+            self.adapter.owner_run = run_id
         self._steps = {s.step_id: s for s in self._plan.process.steps}
         self._bindings = {s.step_id: s for s in self._plan.bindings}
         self._states = {sid: 'pending' for sid in self._steps}
@@ -49,6 +64,7 @@ class ProcessRuntime:
         self._active: str | None = None
         self._cancelled = False
         self._provenances: set[str] = set()
+        self._reconciliations: dict[str, str] = {}
 
     def _now(self) -> datetime:
         """Use timezone-aware monotonic-in-history event timestamps."""
@@ -70,19 +86,31 @@ class ProcessRuntime:
 
     def ready_steps(self) -> list[str]:
         """Return dependency-ready steps without silently scheduling any execution."""
-        if self._cancelled or self._active is not None:
+        if self._cancelled or self._active is not None or 'failed' in self._states.values():
             return []
         return [sid for sid, step in self._steps.items() if self._states[sid] == 'pending'
-                and all(self._states[parent] == 'completed' for parent in step.depends_on)]
+                and all(self._states[parent] == 'completed' for parent in step.depends_on)
+                and (self.reservations is None or self.reservations.available(self._resource_keys(sid), (self.run_id, sid)))]
+
+    def _resource_keys(self, step_id: str) -> list[str]:
+        """Namespace user resources separately from automatic exclusive machine reservations."""
+        binding = self._bindings[step_id]
+        keys = ['resource:' + name for name in binding.resources]
+        if binding.machine is not None:
+            keys.append('machine:' + binding.machine.machine_id)
+        return keys
 
     def start(self, step_id: str) -> dict[str, Any]:
         """Start one ready step; starting alone never invokes a device."""
         if step_id not in self.ready_steps():
             raise ValueError('Step is not dependency-ready or another step is active.')
         self._now()
+        if self.reservations is not None:
+            self.reservations.acquire(self._resource_keys(step_id), (self.run_id, step_id))
         self._active = step_id
         self._states[step_id] = 'running'
-        self._event('started', step_id, {'operation_id': self._steps[step_id].operation_id})
+        self._event('started', step_id, {'operation_id': self._steps[step_id].operation_id,
+                    'resources': self._resource_keys(step_id) if self.reservations is not None else []})
         return self.snapshot()
 
     def _requirements(self, requirements: list[ReadingRequirement], submission: StepSubmission) -> list[str]:
@@ -195,6 +223,8 @@ class ProcessRuntime:
             self._states[step_id] = 'completed'
             self._active = None
             self._event('completed', step_id, {'provenance': result.provenance, 'physical_verification': 'not_evaluated'})
+            if self.reservations is not None:
+                self.reservations.release((self.run_id, step_id))
         elif status == 'failed':
             self._states[step_id] = 'failed'
             self._active = None
@@ -209,11 +239,43 @@ class ProcessRuntime:
         from .adapters import MachineProcessAdapter
         if isinstance(self.adapter, MachineProcessAdapter) and self._active is not None:
             self.adapter.client.command('hold')
+        if isinstance(self.adapter, CompositeProcessAdapter) and self._active is not None:
+            self.adapter.hold(self._bindings[self._active])
         self._cancelled = True
         if self._active:
             self._states[self._active] = 'cancelled'
         self._event('cancelled', self._active, {})
         self._active = None
+        return self.snapshot()
+
+    def reconcile_resources(self, step_id: str, submission: StepSubmission) -> dict[str, Any]:
+        """Record an attributed host/operator release after failure/cancellation, never retry motion.
+
+        The host must verify the device is stopped and the resource is safe to reuse.
+        This acknowledgement does not prove a physical state or complete the failed step.
+        """
+        if self.reservations is None or self._states.get(step_id) not in {'failed', 'cancelled'}:
+            raise ValueError('Only terminal failed/cancelled steps can be reconciled.')
+        submission = StepSubmission.model_validate(submission.model_dump(mode='json'))
+        digest = fingerprint({'step_id': step_id, 'submission': submission.model_dump(mode='json')})
+        if submission.submission_id in self._submissions:
+            raise ValueError('Submission ID already used for process evidence.')
+        previous = self._reconciliations.get(submission.submission_id)
+        if previous is not None:
+            if previous != digest:
+                raise ValueError('Reconciliation ID already belongs to different content.')
+            return self.snapshot()
+        unique([e.source_id for e in submission.evidence], 'reconciliation evidence ID')
+        if not submission.actor.strip() or not submission.acknowledged or not submission.evidence or any(e.basis != 'measured' for e in submission.evidence):
+            raise ValueError('Reconciliation requires attributed measured evidence and acknowledgement.')
+        if submission.readings or submission.reading_evidence or submission.batches or submission.observations:
+            raise ValueError('Reconciliation is a release acknowledgement, not a process observation.')
+        if not any(owner == {'run_id': self.run_id, 'step_id': step_id}
+                   for owner in self.reservations.snapshot().values()):
+            raise ValueError('Step has no reservations to release.')
+        self._event('resources_released', step_id, {'submission': submission.model_dump(mode='json')})
+        self._reconciliations[submission.submission_id] = digest
+        self.reservations.release((self.run_id, step_id))
         return self.snapshot()
 
     def snapshot(self, *, include_events: bool = True) -> dict[str, Any]:
@@ -228,6 +290,7 @@ class ProcessRuntime:
             'status': 'cancelled' if self._cancelled else 'completed' if all(s == 'completed' for s in self._states.values()) else 'failed' if 'failed' in self._states.values() else 'running',
             'steps': self._states, 'operations': operations, 'active_step': self._active,
             'ready_steps': self.ready_steps(), 'batches': self._batches,
+            'reservations': self.reservations.snapshot() if self.reservations is not None else {},
             'events': [e.model_dump(mode='json') for e in self._events] if include_events else [],
             'event_count': len(self._events),
             'last_event_sha256': self._events[-1].sha256 if self._events else None,

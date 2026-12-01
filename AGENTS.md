@@ -161,3 +161,15 @@ brushed-DC rotary and screw/belt linear envelopes and remaining trajectory, ther
 and hardware limits. Linear axes require explicit lead/pitch-radius, efficiency,
 force rating, input-shaft speed and travel bounds; never treat native newtons as
 newton-metres or assume that a screw is self-locking.
+
+## Runtime composition
+
+For processes spanning multiple machines and manual work, use the existing
+`ProcessRuntime` with `CompositeProcessAdapter` and host-shared
+`ResourceReservations`. Declare resources on the execution plan and each step;
+use dependencies and actual completion evidence for handoffs. MachineRuntime
+retains leases, watchdogs and action ownership. Never substitute manual success
+for an unavailable machine route. Failed, cancelled and ambiguous steps retain
+resources until explicit reconciliation; do not add timeout-based releases or
+implicit motion retries. Read `docs/process-runtime.md` and
+`examples/process_runtime/composition/README.md` for the bounded host-local scope.
