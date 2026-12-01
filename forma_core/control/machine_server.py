@@ -12,6 +12,7 @@ from fastapi.responses import JSONResponse
 from pydantic import Field
 
 from .models import ControlModel
+from .goal_verification import GoalContract
 from .opencode_worker import OpenCodeTaskAgent
 from .runtime import ControlError
 from .shared_world import SharedWorld
@@ -42,6 +43,7 @@ class Goal(ControlModel):
     session_id: str | None = None
     model: str | None = None
     reset: Literal[False] = False
+    goal_contract: GoalContract | None = None
 
 
 class Workers:
@@ -178,7 +180,11 @@ def create_app(manifest: Path, output: Path, *, worker: Path | None = None,
         world.registry.get(machine_id)
         if tasks is None or (workers and agent is None and not workers.members[machine_id].availability()["available"]):
             return JSONResponse({"reason": "task_worker_unavailable"}, status_code=503)
-        return tasks.start(machine_id, body.goal, session_id=body.session_id, model=body.model)
+        try:
+            return tasks.start(machine_id, body.goal, session_id=body.session_id, model=body.model,
+                               goal_contract=body.goal_contract)
+        except ValueError as error:
+            raise ControlError(str(error)) from None
 
     @app.get(PREFIX + "/{machine_id}/tasks/latest")
     async def latest(machine_id: str):
