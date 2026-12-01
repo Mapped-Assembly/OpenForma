@@ -123,6 +123,10 @@ For static fully bound native joint machines, `machine plan-joints CONFIG REQUES
 can search a sampled collision-aware joint path using OMPL and the pinned MJCF.
 Inspect `machine plan-joints-schema` and `docs/native-motion-planning.md` first.
 Preserve the request's exact configuration hash, start/goal, units and resolution.
+For runtime dispatch, use `op=path` with one registered parameterized all-axis
+position action and explicit start/tracking tolerances. Do not manually register
+one temporary action per waypoint. Read `docs/runtime-path-dispatch.md`; maintain
+external heartbeats and treat interruptions as terminal until explicitly replanned.
 Search failure is not proof of infeasibility. A returned path is not a controller
 or execution receipt: explicitly author waypoints as actions, retain leases and
 fresh feedback, and rerun physical/readiness checks. Do not apply planner query

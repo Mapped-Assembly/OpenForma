@@ -64,6 +64,32 @@ class ControlClient:
     def action_result(self, run_id: str):
         return self._request("/actions/"+quote(run_id, safe=""))
 
+    def path_result(self, run_id: str) -> dict[str, Any]:
+        """Read the route receipt and native per-waypoint evidence."""
+        return self._request('/paths/'+quote(run_id,safe=''))
+
+    def path_and_wait(self, action_id: str, request: dict[str, Any], report: dict[str, Any],
+                      *, tracking_tolerance: dict[str,float], start_tolerance: float = .0001,
+                      timeout: float = 120.) -> dict[str, Any]:
+        """Dispatch a planned route with explicit bounds and external heartbeats.
+
+        The caller must already own and arm the machine. No implicit acquisition,
+        arming, replan, action registration or resume occurs on failure.
+        """
+        reply = self.command('path',action_id=action_id,request=request,report=report,
+            tracking_tolerance=tracking_tolerance,start_tolerance=start_tolerance)
+        deadline = time.monotonic()+timeout
+        while time.monotonic()<deadline:
+            result = self.path_result(reply['path_run_id'])
+            if result['status']=='completed':
+                return result
+            if result['status']!='running':
+                raise RuntimeError(f"Path {result['status']}: {result['reason']}")
+            self.command('heartbeat')
+            time.sleep(.1)
+        self.command('hold')
+        raise TimeoutError('Path feedback did not complete before client timeout.')
+
     def act_and_wait(self, action_id: str, parameters=None, *, timeout=60):
         """Execute a declared action; completion is evaluated by the runtime.
 

@@ -169,7 +169,7 @@ def execution_readiness(
         try:
             from .mechatronics import MechatronicContract
             sidecar = Path(mechatronics).resolve()
-            label = str(sidecar.relative_to(root)) if sidecar.is_relative_to(root) else str(sidecar)
+            label = sidecar.relative_to(root).as_posix() if sidecar.is_relative_to(root) else sidecar.as_posix()
             if pin(sidecar, label):
                 mechatronic_contract = MechatronicContract.model_validate_json(sidecar.read_bytes())
         except Exception as error:
@@ -204,7 +204,7 @@ def execution_readiness(
             report.input_kind = report.input_kind if package else 'mujoco-joints'
             config = MujocoJointConfiguration.model_validate_json(config_path.read_bytes())
             for artifact in config.artifacts:
-                pin(config_path.parent / artifact.path, str((config_path.parent / artifact.path).relative_to(root)), artifact.sha256)
+                pin(config_path.parent / artifact.path, (config_path.parent / artifact.path).relative_to(root).as_posix(), artifact.sha256)
             if package and package.definition != config.definition:
                 finding('definition_mismatch', 'invalid', 'control.package', 'definition', 'Package and native configuration definitions differ.', 'Regenerate both from the same machine revision.')
         elif package is None:

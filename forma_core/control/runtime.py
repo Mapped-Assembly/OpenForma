@@ -12,7 +12,8 @@ import uuid
 from pydantic import ValidationError
 
 from .adapters import MachineAdapter, VirtualAdapter
-from .models import COMMAND_ADAPTER, ActionCommand, Feedback, HoldCommand, JogCommand, MachineDefinition, MoveCommand
+from .models import COMMAND_ADAPTER, ActionCommand, Feedback, HoldCommand, JogCommand, MachineDefinition, MoveCommand, PathCommand
+from .path_execution import PathExecution
 
 
 class ControlError(ValueError):
@@ -38,6 +39,7 @@ class MachineRuntime:
         if self.adapter.mode != definition.backend:
             raise ValueError("Adapter mode differs from the machine definition.")
         self.action_execution = None
+        self.path_execution = PathExecution()
         if package is not None:
             from .actions import ActionExecution
             if package.definition != definition:
@@ -94,6 +96,7 @@ class MachineRuntime:
                     self._event("fault", feedback.fault)
                 if self.action_execution:
                     self.action_execution.observe(self)
+                self.path_execution.observe(self)
                 return False
         except Exception as error:
             if self.execution_error is None:
@@ -109,9 +112,11 @@ class MachineRuntime:
             self._event("fault", f"Adapter failed: {type(error).__name__}. Restart after correcting adapter.")
             if self.action_execution:
                 self.action_execution.observe(self)
+            self.path_execution.observe(self)
             return False
         if self.action_execution:
             self.action_execution.observe(self)
+        self.path_execution.observe(self)
         return True
 
     def _require_owner(self, session_id):
@@ -127,6 +132,7 @@ class MachineRuntime:
         if self.action_execution:
             self.action_execution.bind(adapter)
             self.action_execution.interrupt("adapter_reset", self)
+        self.path_execution.interrupt('adapter_reset', self)
         self.adapter = adapter
         self.execution_error = None
         self.commanded = {a: None for a in self.axes}
@@ -145,6 +151,7 @@ class MachineRuntime:
             raise ControlError("control_busy")
         if self.action_execution:
             self.action_execution.interrupt("ownership_changed", self)
+        self.path_execution.interrupt('ownership_changed', self)
         self.plans.clear()
         if self.enabled:
             self.state, self.targets = "LINK_LOST", dict(self.commanded)
@@ -171,6 +178,7 @@ class MachineRuntime:
         self._require_owner(session_id)
         if self.action_execution:
             self.action_execution.interrupt("released", self)
+        self.path_execution.interrupt('released', self)
         self.plans.clear()
         if self.state != "FAULT":
             self.state = "DISARMED"
@@ -224,8 +232,25 @@ class MachineRuntime:
                 raise ControlError("stale_sequence")
             if self.state == "FAULT":
                 raise ControlError("adapter_fault")
-            if command.op in ("move", "jog", "hold", "action") and self.state not in ("ARMED", "HOLD"):
+            if command.op in ("move", "jog", "hold", "action", "path") and self.state not in ("ARMED", "HOLD"):
                 raise ControlError("invalid_state")
+            if isinstance(command, PathCommand):
+                try:
+                    prepared = self.path_execution.prepare(command, self)
+                except ControlError:
+                    raise
+                except (ValueError, TypeError, KeyError, OSError) as error:
+                    raise ControlError('path_validation_failed') from error
+                # Validation may be expensive: refresh feedback/watchdog and lease
+                # before accepting motion, rather than executing from a stale read.
+                self.tick()
+                if self.state not in ('ARMED', 'HOLD') or self.leases.get(command.lease_id, 0) <= self.clock():
+                    raise ControlError('path_authority_expired')
+                self.path_execution._at_start(self, prepared['waypoints'][0], command.start_tolerance)
+                run_id = self.path_execution.begin(command, prepared, self)
+                self.last_seq, self.last_valid = command.seq, self.clock()
+                self._event('path','started',run_id=run_id,seq=command.seq)
+                return dict(accepted=True,ack_seq=self.last_seq,path_run_id=run_id,telemetry=self.snapshot())
             original, action = command, None
             if isinstance(command, ActionCommand):
                 if self.action_execution is None:
@@ -246,6 +271,7 @@ class MachineRuntime:
                         raise ControlError("rate_limit")
                 if self.action_execution:
                     self.action_execution.interrupt("superseded", self)
+                self.path_execution.interrupt('superseded', self)
                 self._move(command.targets, rates, command.coordinated)
             elif isinstance(command, JogCommand):
                 self._axis_ids(command.velocities)
@@ -253,6 +279,7 @@ class MachineRuntime:
                     raise ControlError("rate_limit")
                 if self.action_execution:
                     self.action_execution.interrupt("manual_jog", self)
+                self.path_execution.interrupt('manual_jog', self)
                 self._cancel(command.velocities)
                 targets = {a: self.axes[a].maximum if v > 0 else self.axes[a].minimum
                            for a, v in command.velocities.items() if v != 0}
@@ -265,6 +292,7 @@ class MachineRuntime:
                 self._axis_ids(ids)
                 if self.action_execution:
                     self.action_execution.interrupt("held", self)
+                self.path_execution.interrupt('held', self)
                 self._cancel(ids)
                 if not self.plans:
                     self.state = "HOLD"
@@ -275,6 +303,7 @@ class MachineRuntime:
             elif command.op == "disarm":
                 if self.action_execution:
                     self.action_execution.interrupt("disarmed", self)
+                self.path_execution.interrupt('disarmed', self)
                 self.plans.clear()
                 self.targets, self.state = {a: None for a in self.axes}, "DISARMED"
             if not self._output():
@@ -300,6 +329,7 @@ class MachineRuntime:
             self.plans.clear()
             self.targets, self.state = dict(self.commanded), "LINK_LOST"
             self._event("link_loss", "Command traffic timed out; explicit Arm required.")
+        self.path_execution.guard(self)
         if self.state == "ARMED":
             pending = []
             for plan in self.plans:
@@ -327,7 +357,8 @@ class MachineRuntime:
                     execution=self.feedback.diagnostics.model_dump(mode="json") if self.feedback.diagnostics else None,
                     execution_fault=self.execution_error["reason"] if self.execution_error else self.feedback.fault,
                     execution_error=dict(self.execution_error) if self.execution_error else None,
-                    action=self.action_execution.snapshot() if self.action_execution else None)
+                    action=self.action_execution.snapshot() if self.action_execution else None,
+                    path=self.path_execution.snapshot())
 
 
 class MachineRegistry:

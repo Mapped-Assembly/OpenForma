@@ -71,10 +71,12 @@ actions into a new MachinePackage. Execute through ordinary MachineRuntime lease
 arming, native controls, watchdogs and fresh feedback. Do not send the final goal
 alone when the path detours. A host must detect state/scene changes and replan.
 
-No automatic live path dispatcher is introduced in this slice. The regression
-test explicitly adopts an XY detour into existing `MachineAction` objects and
-executes them sequentially using the unchanged runtime. That test establishes one
-simulated handoff, not feasibility of every returned geometric path.
+The runtime now accepts `op=path` through the ordinary v2 command protocol. It
+references one existing parameterized position action rather than registering
+temporary actions for each waypoint. See [runtime path dispatch](runtime-path-dispatch.md)
+for authority, starting-state, revision, tracking and completion requirements.
+The original planner regression also preserves explicit waypoint authoring as an
+alternative. Neither establishes feasibility of every returned geometric path.
 
 OMPL search is randomized and time-bounded; identical inputs need not return an
 identical polyline. Preserve the actual path receipt for replay. Native libraries
@@ -93,8 +95,8 @@ an optional planner adapter and request/result artifacts, not a replacement IR o
 new case-specific controller.
 
 Task-space IK and pose constraints, contact-aware manipulation, time parameterization,
-dynamic obstacles and a revision/state-checked live path dispatcher remain future
-work. This PR is independent of capability-discovery PR #77 and extends main #76.
+and dynamic obstacles remain future work. The initial planner implementation was
+independent of capability-discovery PR #77 and extended main #76.
 
 References: [OMPL state validity and discrete motion checks](https://ompl.kavrakilab.org/core/stateValidation.html),
 [OMPL Python bindings](https://ompl.kavrakilab.org/core/python.html),
