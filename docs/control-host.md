@@ -8,15 +8,14 @@ Importing the core runtime does not require the web dependencies.
 
 ## Install and start
 
-After a release containing this change:
+Available starting with OpenForma 0.4.3:
 
 ```bash
-python -m pip install 'openforma[control]'
+python -m pip install 'openforma[control]>=0.4.3'
 openforma-control --machine-package /absolute/path/machine.json --host 127.0.0.1 --port 8766
 ```
 
-The existing 0.4.2 registry artifact predates this host. Until the next release,
-install a built wheel containing this change with its `[control]` extra. No npm
+Install the Python package with its `[control]` extra. No npm
 package, example directory, source checkout, frontend build, cloud account or
 credentials are needed at runtime. The JSON and any hashed artifacts it references
 are application input files; paths remain relative to that package document.
