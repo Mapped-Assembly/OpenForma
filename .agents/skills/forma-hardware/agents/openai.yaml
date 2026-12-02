@@ -1,4 +1,4 @@
 interface:
   display_name: "Forma Hardware"
   short_description: "Compile and validate hardware with Forma"
-  default_prompt: "Use $forma-hardware to initialize assets under /forma-workspace/<project-id>/v0, allocate v1, v2 and subsequent versions under the same project ID before revising them, then compile and validate a safe low-voltage hardware prototype entirely inside that directory."
+  default_prompt: "Use $forma-hardware and OpenForma tools and managed adapters to build assets. Initialize assets under /forma-workspace/<project-id>/v0, allocate v1, v2 and subsequent versions under the same project ID before revising them, then compile and validate a safe low-voltage hardware prototype entirely inside that directory."

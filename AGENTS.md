@@ -2,6 +2,14 @@
 
 ## Asset storage and revisions
 
+Use **OpenForma to build assets**, through its supported CLI, Python APIs, MCP
+tools and managed adapters. Author asset declarations against OpenForma schemas,
+then use OpenForma to validate, build/export and execute them as applicable. For
+CAD, use OpenForma's managed OpenCAD/formacad adapter. Saving an independently
+built asset into `/forma-workspace` does not satisfy this workflow. If a required
+build operation is unsupported, report the capability gap before substituting a
+custom generator or bypassing the OpenForma pipeline.
+
 All coding-agent asset projects belong under `/forma-workspace/<project-id>/v0`
 on initialization. Use `python -m forma_core.asset_workspace` (or the portable
 skill's `scripts/create_project.py`) to allocate the directory. Retain that project

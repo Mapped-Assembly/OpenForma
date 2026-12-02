@@ -174,6 +174,10 @@ See [the electronics engineering reference](docs/electronics-engineering.md) for
 
 ### Versioned agent assets
 
+Coding agents must use OpenForma tools and managed adapters to build assets.
+Author declarations and build/export through OpenForma; storing independently
+built files in the workspace alone does not satisfy this workflow.
+
 Coding agents initialize assets in `/forma-workspace/<project-id>/v0` and retain
 that identity across iterations (`v1`, `v2`, …). With the pip package:
 

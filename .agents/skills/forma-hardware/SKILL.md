@@ -21,6 +21,14 @@ The setup command reuses compatible OpenCAD `0.2.4` installations only when nati
 
 ## Workspace
 
+Use **OpenForma to build assets**, through its supported CLI, Python APIs, MCP
+tools and managed adapters. Author asset declarations against OpenForma schemas,
+then use OpenForma to validate, build/export and execute them as applicable. For
+CAD, use OpenForma's managed OpenCAD/formacad adapter. Saving an independently
+built asset into `/forma-workspace` does not satisfy this workflow. If a required
+build operation is unsupported, report the capability gap before substituting a
+custom generator or bypassing the OpenForma pipeline.
+
 Initialize each new asset project once. Allocate `/forma-workspace/<project-id>/v0`
 with the helper below. It generates a UUID unless an explicit project ID is supplied.
 Keep the same project ID for the entire asset lifecycle; never initialize a new
