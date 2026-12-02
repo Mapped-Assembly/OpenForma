@@ -94,8 +94,8 @@ class AgentSkillCompatibilityTests(unittest.TestCase):
 
         with TemporaryDirectory() as temporary_directory:
             workspace = Path(temporary_directory) / "forma-workspace"
-            project_path = module.create_project_directory(workspace)
-            self.assertEqual(workspace, project_path.parent.parent)
+            project_path = module.create_asset_directory(workspace)
+            self.assertEqual(workspace / "assets", project_path.parent.parent)
             self.assertEqual("v0", project_path.name)
             UUID(project_path.parent.name)
             self.assertTrue(project_path.is_dir())

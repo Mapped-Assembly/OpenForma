@@ -178,19 +178,19 @@ Coding agents must use OpenForma tools and managed adapters to build assets.
 Author declarations and build/export through OpenForma; storing independently
 built files in the workspace alone does not satisfy this workflow.
 
-Coding agents initialize assets in `/forma-workspace/<project-id>/v0` and retain
+Coding agents initialize assets in `/forma-workspace/assets/<asset-id>/v0` and retain
 that identity across iterations (`v1`, `v2`, …). With the pip package:
 
 ```bash
-# New project: prints its v0 directory and generates the project ID.
+# New asset: prints its v0 directory and generates the asset ID.
 python -m forma_core.asset_workspace
-# Revision: use the project ID printed in the initial path.
-python -m forma_core.asset_workspace --project-id <project-id> --next
+# Revision: use the asset ID printed in the initial path.
+python -m forma_core.asset_workspace --asset-id <asset-id> --next
 ```
 
 Each allocation is empty. Copy the required source inputs into the new version,
 then keep all declarations, CAD, renders and execution evidence there. Earlier
 versions remain untouched. `--workspace PATH` explicitly overrides the absolute
-`/forma-workspace` default; permission failures never redirect output silently.
+`/forma-workspace` default; `assets/` is appended to that root. Permission failures never redirect output silently.
 The OpenCode launcher workspace (`~/forma-workspace`) holds agent configuration;
 the asset storage default above is independent of that launcher directory.

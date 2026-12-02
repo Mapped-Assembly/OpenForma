@@ -37,8 +37,8 @@ class CadWorkspaceVersionTests(unittest.TestCase):
             artifact = first / "outputs" / "model.step"
             artifact.write_bytes(b"original")
             second = _cad_workspace("robot-arm")
-            self.assertEqual(Path(root) / "robot-arm" / "v0" / "cad", first)
-            self.assertEqual(Path(root) / "robot-arm" / "v1" / "cad", second)
+            self.assertEqual(Path(root) / "assets" / "robot-arm" / "v0" / "cad", first)
+            self.assertEqual(Path(root) / "assets" / "robot-arm" / "v1" / "cad", second)
             self.assertEqual(b"original", artifact.read_bytes())
             self.assertTrue((second / "outputs").is_dir())
 

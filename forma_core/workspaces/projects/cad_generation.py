@@ -385,15 +385,15 @@ def _adapter_path() -> Path:
 
 
 def _cad_workspace(project_id: str | None) -> Path:
-    """Allocate a fresh CAD revision under the stable asset project identity."""
-    from forma_core.asset_workspace import create_project_directory, next_project_version
+    """Allocate a fresh CAD revision under the stable asset identity."""
+    from forma_core.asset_workspace import create_asset_directory, next_asset_version
 
     workspace = config.optional("FORMA_CAD_WORKSPACE")
     identity = str(project_id) if project_id is not None else str(uuid4())
     try:
-        revision = create_project_directory(workspace, project_id=identity)
+        revision = create_asset_directory(workspace, asset_id=identity)
     except FileExistsError:
-        revision = next_project_version(identity, workspace)
+        revision = next_asset_version(identity, workspace)
     project_root = revision / "cad"
     project_root.mkdir()
     (project_root / "outputs").mkdir()

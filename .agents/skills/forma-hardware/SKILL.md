@@ -29,20 +29,20 @@ built asset into `/forma-workspace` does not satisfy this workflow. If a require
 build operation is unsupported, report the capability gap before substituting a
 custom generator or bypassing the OpenForma pipeline.
 
-Initialize each new asset project once. Allocate `/forma-workspace/<project-id>/v0`
-with the helper below. It generates a UUID unless an explicit project ID is supplied.
-Keep the same project ID for the entire asset lifecycle; never initialize a new
-project just because the user requests a revision.
+Initialize each new asset once. Allocate `/forma-workspace/assets/<asset-id>/v0`
+with the helper below. It generates a UUID unless an explicit asset ID is supplied.
+Keep the same asset ID for the entire asset lifecycle; never initialize a new
+asset just because the user requests a revision.
 
 ```bash
 PROJECT_DIR=$(python <skill-directory>/scripts/create_project.py)
-PROJECT_ID=$(basename "$(dirname "$PROJECT_DIR")")
+ASSET_ID=$(basename "$(dirname "$PROJECT_DIR")")
 ```
 
 Before editing an existing asset, reserve the next version:
 
 ```bash
-PROJECT_DIR=$(python <skill-directory>/scripts/create_project.py --project-id "$PROJECT_ID" --next)
+PROJECT_DIR=$(python <skill-directory>/scripts/create_project.py --asset-id "$ASSET_ID" --next)
 ```
 
 The allocator returns `v1`, `v2`, … using the highest existing numeric version plus
@@ -54,13 +54,14 @@ CAD source, meshes, renders, traces and validation evidence together in that ver
 Use relative asset references within the version whenever supported.
 
 For pip installations, the equivalent commands are `forma-workspace` and
-`forma-workspace --project-id "$PROJECT_ID" --next` (also available via
+`forma-workspace --asset-id "$ASSET_ID" --next` (also available via
 `python -m forma_core.asset_workspace`). The default is the absolute root
 `/forma-workspace`, not the current directory or `~/forma-workspace`. An explicit
-`--workspace` override supports isolated tests or hosts requiring another root;
+`--workspace` override changes the workspace root; `assets/` is always appended.
+It supports isolated tests or hosts requiring another root;
 never silently fall back when permissions prevent writing the default root.
 
-The directory project ID is the stable local asset identity. A hosted compiler's
+The directory asset ID is the stable local asset identity. A hosted compiler's
 project/revision ID is separate linkage and must not rename or reinitialize the
 local asset directory. Arbitrary agent shell writes are governed by these
 instructions; the allocator does not sandbox the agent's filesystem access.

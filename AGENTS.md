@@ -10,11 +10,11 @@ built asset into `/forma-workspace` does not satisfy this workflow. If a require
 build operation is unsupported, report the capability gap before substituting a
 custom generator or bypassing the OpenForma pipeline.
 
-All coding-agent asset projects belong under `/forma-workspace/<project-id>/v0`
+All coding-agent assets belong under `/forma-workspace/assets/<asset-id>/v0`
 on initialization. Use `python -m forma_core.asset_workspace` (or the portable
-skill's `scripts/create_project.py`) to allocate the directory. Retain that project
+skill's `scripts/create_project.py`) to allocate the directory. Retain that asset
 ID across iterations. Before editing, run `python -m forma_core.asset_workspace
---project-id ID --next` and put the revised sources and generated outputs in the
+--asset-id ID --next` and put the revised sources and generated outputs in the
 returned `vN` directory. Copy needed inputs explicitly; new versions start empty.
 Never overwrite earlier versions or create another identity for the same asset.
 Store declarations, CAD, meshes, images, traces and evidence in that version.
