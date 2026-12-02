@@ -126,3 +126,19 @@ CLI with two declarative virtual machines and verifies negotiation, explicit
 claim/arm, declared action completion, simulated feedback, joint mapping,
 unsupported bindings/protocol rejection, hold interruption, watchdog link loss
 and release. Both fixtures use ideal kinematics, not hardware or collision physics.
+
+## Ordered observations
+
+The additive `state_sync` capability advertises `forma.control-state` version 1,
+`full_snapshot: true`, and an opaque host `epoch`. HTTP `/state` and WebSocket
+`/stream` now include `sync` with the same format/version/epoch and a strictly
+increasing safe-integer `revision` per machine, shared by both transports.
+Revisions order **observations**, not physics mutations or commands. Gaps are
+normal when several observers read the same machine. Every message is a full
+snapshot; clients do not apply missing deltas. A newly constructed host receives
+a new epoch even when machine IDs and configuration are unchanged.
+
+Recent `events` are still bounded to 20 entries and keep their existing IDs.
+Clients must report gaps instead of claiming complete event history. Snapshot
+ordering does not supply durable event replay, wall-clock synchronization,
+automatic ownership recovery or permission to resume execution.

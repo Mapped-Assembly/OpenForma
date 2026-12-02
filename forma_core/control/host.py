@@ -4,6 +4,7 @@ from __future__ import annotations
 import asyncio
 from contextlib import asynccontextmanager
 import json
+from uuid import uuid4
 from pathlib import Path
 from typing import Literal, Any
 from collections.abc import AsyncIterator, Awaitable, Callable, Sequence
@@ -126,6 +127,21 @@ def create_app(
     temporary = TemporaryDirectory(prefix="openforma-control-") if task_directory is None else None
     tasks = MachineTaskRunner(registry, task_agent, task_directory if task_directory is not None else temporary.name)
 
+    runtime_epoch = uuid4().hex
+    observation_revisions: dict[str, int] = {}
+
+    def observe(machine_id: str) -> dict[str, Any]:
+        """Order full observations across HTTP and WS without inventing physical revisions."""
+        machine = registry.get(machine_id)
+        revision = observation_revisions.get(machine_id, 0) + 1
+        if revision > 9007199254740991:
+            raise ControlError("observation_sequence_exhausted")
+        observation_revisions[machine_id] = revision
+        return dict(sync={"format": "forma.control-state", "version": 1,
+                          "epoch": runtime_epoch, "revision": revision},
+                    telemetry=machine.snapshot(), events=list(machine.events)[-20:],
+                    task=tasks.snapshot(machine_id))
+
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         """Tick registered runtimes and release resources on host shutdown."""
@@ -222,6 +238,7 @@ def create_app(
                 discover_capabilities(machine.definition, machine.adapter.describe(),
                     installed_adapter=machine.adapter)).model_dump(mode='json')
         return dict(definition=machine.definition.model_dump(mode="json"), protocol_version=2,
+                     state_sync={"format": "forma.control-state", "version": 1, "full_snapshot": True, "epoch": runtime_epoch},
                      spatial={"format": "forma.control-spatial", "version": 1,
                               "linear_unit": "mm", "angular_unit": "degree",
                               "joint_frames": "declared_joint_binding",
@@ -276,7 +293,7 @@ def create_app(
         """Read telemetry, recent events and current task state."""
         machine = registry.get(machine_id)
         machine.tick()
-        return dict(telemetry=machine.snapshot(), events=list(machine.events)[-20:], task=tasks.snapshot(machine_id))
+        return observe(machine_id)
 
     @app.get(PREFIX+"/{machine_id}/model")
     async def model_asset(machine_id: str) -> Response:
@@ -372,7 +389,7 @@ def create_app(
         session_id = ws.query_params.get("session_id")
         try:
             while True:
-                data = dict(telemetry=machine.snapshot(), events=list(machine.events)[-20:], task=tasks.snapshot(machine_id))
+                data = observe(machine_id)
                 if machine.owner and session_id == machine.owner["session_id"]:
                     data["lease"] = machine.lease(session_id)
                 await ws.send_json(data)
