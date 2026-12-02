@@ -441,3 +441,10 @@ Open:
 - http://localhost:8000/api/docs (API docs)
 
 Tip: load an example directly with http://localhost:3000/?example=pocket_mp3_player (or any JSON under `apps/web/public/examples/`).
+
+
+## Installed machine-control host
+
+The optional `openforma-control` CLI and `forma_core.control.host.create_app` expose
+control-v2 machines without the example checkout. See [installation, configurable
+endpoints, spatial limits and access policy](control-host.md).

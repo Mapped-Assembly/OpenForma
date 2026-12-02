@@ -1,0 +1,57 @@
+name: Installed control host and OI adapter
+on:
+  pull_request:
+    paths:
+      - 'forma_core/control/**'
+      - 'forma_core/firmware/sil/**'
+      - 'examples/control_studio/server.py'
+      - 'tests/control/**'
+      - 'pyproject.toml'
+      - '.github/workflows/control-host-package.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  wheel-consumer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build wheel
+        run: |
+          python -m pip install build
+          python -m build --wheel
+      - name: Normal wheel install in a separate environment
+        run: |
+          python -m venv "$RUNNER_TEMP/control-env"
+          for wheel in dist/*.whl; do "$RUNNER_TEMP/control-env/bin/pip" install "${wheel}[control]"; done
+          "$RUNNER_TEMP/control-env/bin/pip" install httpx
+          "$RUNNER_TEMP/control-env/bin/python" -m unittest tests.control.test_host tests.control.test_service tests.control.test_package tests.control.test_tasks tests.control.test_runtime
+          cd "$RUNNER_TEMP"
+          "$RUNNER_TEMP/control-env/bin/python" -I -c 'import sys, forma_core.control.host as h; assert h.__file__.startswith(sys.prefix), h.__file__; print(h.__file__)'
+          "$RUNNER_TEMP/control-env/bin/openforma-control" --help
+      - uses: actions/checkout@v4
+        with:
+          repository: Mapped-Assembly/OpenIndustries
+          ref: 6c096e2179ce1975a442b3f54ff12148f4b3a2b6
+          path: .integration/oi
+      - name: Build the pinned OI npm artifact
+        working-directory: .integration/oi
+        run: |
+          mkdir -p "$RUNNER_TEMP/oi-consumer"
+          npm ci
+          npm pack --pack-destination "$RUNNER_TEMP/oi-consumer"
+      - name: Verify installed wheel with installed OI SDK outside both checkouts
+        run: |
+          cp tests/control/installed_host.mjs "$RUNNER_TEMP/oi-consumer/"
+          cp tests/control/fixtures/sdk-machines.json "$RUNNER_TEMP/oi-consumer/"
+          cd "$RUNNER_TEMP/oi-consumer"
+          npm init -y
+          npm install --no-audit --no-fund ./open-industries-*.tgz
+          OPENFORMA_CONTROL="$RUNNER_TEMP/control-env/bin/openforma-control" node installed_host.mjs
