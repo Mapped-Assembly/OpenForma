@@ -21,11 +21,41 @@ The setup command reuses compatible OpenCAD `0.2.4` installations only when nati
 
 ## Workspace
 
-At the start of every project run, create a fresh project directory with `scripts/create_project.py` and use the returned path as `PROJECT_DIR`. The helper creates a UUID-named directory under `~/forma-workspace/`; never derive the project ID from the request. Keep every source file and generated artifact inside `PROJECT_DIR`.
+Initialize each new asset project once. Allocate `/forma-workspace/<project-id>/v0`
+with the helper below. It generates a UUID unless an explicit project ID is supplied.
+Keep the same project ID for the entire asset lifecycle; never initialize a new
+project just because the user requests a revision.
 
 ```bash
 PROJECT_DIR=$(python <skill-directory>/scripts/create_project.py)
+PROJECT_ID=$(basename "$(dirname "$PROJECT_DIR")")
 ```
+
+Before editing an existing asset, reserve the next version:
+
+```bash
+PROJECT_DIR=$(python <skill-directory>/scripts/create_project.py --project-id "$PROJECT_ID" --next)
+```
+
+The allocator returns `v1`, `v2`, … using the highest existing numeric version plus
+one, including failed attempts. Each directory starts empty: copy the needed source
+inputs from the previous version, then author and regenerate outputs inside the new
+`PROJECT_DIR`. Do not overwrite previous versions, link mutable files back to them,
+or use names such as `final`, `fixed`, or `latest` as version directories. Keep JSON,
+CAD source, meshes, renders, traces and validation evidence together in that version.
+Use relative asset references within the version whenever supported.
+
+For pip installations, the equivalent commands are `forma-workspace` and
+`forma-workspace --project-id "$PROJECT_ID" --next` (also available via
+`python -m forma_core.asset_workspace`). The default is the absolute root
+`/forma-workspace`, not the current directory or `~/forma-workspace`. An explicit
+`--workspace` override supports isolated tests or hosts requiring another root;
+never silently fall back when permissions prevent writing the default root.
+
+The directory project ID is the stable local asset identity. A hosted compiler's
+project/revision ID is separate linkage and must not rename or reinitialize the
+local asset directory. Arbitrary agent shell writes are governed by these
+instructions; the allocator does not sandbox the agent's filesystem access.
 
 ## Connect
 

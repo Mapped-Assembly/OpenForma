@@ -1,5 +1,18 @@
 # Agent workflow for OpenForma
 
+## Asset storage and revisions
+
+All coding-agent asset projects belong under `/forma-workspace/<project-id>/v0`
+on initialization. Use `python -m forma_core.asset_workspace` (or the portable
+skill's `scripts/create_project.py`) to allocate the directory. Retain that project
+ID across iterations. Before editing, run `python -m forma_core.asset_workspace
+--project-id ID --next` and put the revised sources and generated outputs in the
+returned `vN` directory. Copy needed inputs explicitly; new versions start empty.
+Never overwrite earlier versions or create another identity for the same asset.
+Store declarations, CAD, meshes, images, traces and evidence in that version.
+The allocator uses atomic directory creation to avoid concurrent version collisions.
+An explicit workspace override is for configured hosts/tests; no implicit fallback.
+
 ## Author systems as declarations
 
 When a user asks to make or operate a system, first use existing schemas, tools and

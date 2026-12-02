@@ -95,8 +95,9 @@ class AgentSkillCompatibilityTests(unittest.TestCase):
         with TemporaryDirectory() as temporary_directory:
             workspace = Path(temporary_directory) / "forma-workspace"
             project_path = module.create_project_directory(workspace)
-            self.assertEqual(workspace, project_path.parent)
-            UUID(project_path.name)
+            self.assertEqual(workspace, project_path.parent.parent)
+            self.assertEqual("v0", project_path.name)
+            UUID(project_path.parent.name)
             self.assertTrue(project_path.is_dir())
 
     def test_cad_adapter_declares_managed_native_dependency(self) -> None:

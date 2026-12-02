@@ -171,3 +171,22 @@ If you use Forma-OSS in research, publications, or other academic work, please c
 ### Electronics engineering contracts
 
 See [the electronics engineering reference](docs/electronics-engineering.md) for typed ratings, harnesses, power budgets, runtime bindings and revision-bound evidence in ElectricalIR, including a generic example and explicit limitations.
+
+### Versioned agent assets
+
+Coding agents initialize assets in `/forma-workspace/<project-id>/v0` and retain
+that identity across iterations (`v1`, `v2`, …). With the pip package:
+
+```bash
+# New project: prints its v0 directory and generates the project ID.
+python -m forma_core.asset_workspace
+# Revision: use the project ID printed in the initial path.
+python -m forma_core.asset_workspace --project-id <project-id> --next
+```
+
+Each allocation is empty. Copy the required source inputs into the new version,
+then keep all declarations, CAD, renders and execution evidence there. Earlier
+versions remain untouched. `--workspace PATH` explicitly overrides the absolute
+`/forma-workspace` default; permission failures never redirect output silently.
+The OpenCode launcher workspace (`~/forma-workspace`) holds agent configuration;
+the asset storage default above is independent of that launcher directory.

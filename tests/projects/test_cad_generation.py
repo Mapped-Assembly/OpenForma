@@ -12,6 +12,7 @@ from forma_core.config import config
 from forma_core.workspaces.projects.cad_generation import (
     CadGenerationError,
     _cad_source,
+    _cad_workspace,
     _motion_intent_payload,
     cad_project_artifact,
     ensure_native_cad_model,
@@ -24,6 +25,22 @@ from forma_core.workspaces.projects.models import (
     MechanicalPlacement,
     MechanicalVector3,
 )
+
+
+class CadWorkspaceVersionTests(unittest.TestCase):
+    """CAD retries retain project identity and all earlier outputs."""
+
+    def test_cad_generations_allocate_successive_versions(self) -> None:
+        """The native CAD entry point uses the shared asset allocator."""
+        with tempfile.TemporaryDirectory() as root, config.override({"FORMA_CAD_WORKSPACE": root}):
+            first = _cad_workspace("robot-arm")
+            artifact = first / "outputs" / "model.step"
+            artifact.write_bytes(b"original")
+            second = _cad_workspace("robot-arm")
+            self.assertEqual(Path(root) / "robot-arm" / "v0" / "cad", first)
+            self.assertEqual(Path(root) / "robot-arm" / "v1" / "cad", second)
+            self.assertEqual(b"original", artifact.read_bytes())
+            self.assertTrue((second / "outputs").is_dir())
 
 
 def mechanical_project() -> HardwareIntermediateRepresentation:
