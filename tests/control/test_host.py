@@ -83,3 +83,28 @@ class HostTests(unittest.TestCase):
             path.write_text(json.dumps(raw))
             with self.assertRaises(ValueError):
                 create_app(package_paths=[path])
+
+    def test_snapshot_order_and_restart_epoch(self) -> None:
+        """HTTP and WS share increasing observation revisions; a new host has a new epoch."""
+        package = package_fixture()
+        def host() -> object:
+            """Create an independent runtime host with the same public machine identity."""
+            registry = MachineRegistry()
+            registry.add(MachineRuntime(package.definition, package=package))
+            return create_app(registry)
+        base = '/api/control/v2/machines/fixture'
+        with TestClient(host()) as client:
+            self.assertEqual(client.get(base+'/capabilities').json()['state_sync']['version'], 1)
+            first = client.get(base+'/state').json()
+            with client.websocket_connect(base+'/stream') as ws:
+                streamed = ws.receive_json()
+            last = client.get(base+'/state').json()
+            self.assertEqual(first['sync']['epoch'], last['sync']['epoch'])
+            self.assertEqual(first['sync']['epoch'], streamed['sync']['epoch'])
+            self.assertLess(first['sync']['revision'], streamed['sync']['revision'])
+            self.assertLess(streamed['sync']['revision'], last['sync']['revision'])
+            self.assertLessEqual(len(last['events']), 20)
+        with TestClient(host()) as client:
+            restarted = client.get(base+'/state').json()
+            self.assertNotEqual(first['sync']['epoch'], restarted['sync']['epoch'])
+            self.assertEqual(restarted['sync']['revision'], 1)
