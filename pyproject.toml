@@ -43,6 +43,7 @@ Repository = "https://github.com/Mapped-Assembly/OpenForma"
 Documentation = "https://github.com/Mapped-Assembly/OpenForma#readme"
 
 [project.scripts]
+openforma-control = "forma_core.control.serve:main"
 forma-core = "forma_core.cli.main:main"
 forma-oss = "forma_cli.app:app"
 fabricator = "forma_core.fabricator.main:main"

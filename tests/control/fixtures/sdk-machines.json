@@ -1,0 +1,199 @@
+[
+  {
+    "format": "forma.machine-package",
+    "version": 1,
+    "model_source": "external",
+    "definition": {
+      "machine_id": "slide",
+      "name": "slide",
+      "backend": "virtual",
+      "axes": [
+        {
+          "axis_id": "x",
+          "label": "x",
+          "unit": "mm",
+          "minimum": -90.0,
+          "maximum": 90.0,
+          "neutral": 0.0,
+          "max_rate": 90.0,
+          "joint": {
+            "joint_id": "x-joint",
+            "kind": "prismatic",
+            "axis": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "origin_mm": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "sign": 1,
+            "parent_axis": null,
+            "body_ids": [
+              "x-body"
+            ]
+          }
+        }
+      ]
+    },
+    "adapter": {
+      "adapter_id": "forma.ideal",
+      "mode": "virtual",
+      "evidence": "ideal-kinematics",
+      "actuators": {
+        "x": "x"
+      },
+      "handlers": [
+        "move"
+      ]
+    },
+    "actions": [
+      {
+        "action_id": "position",
+        "label": "Position declared axes",
+        "handler": "move",
+        "axes": [
+          "x"
+        ],
+        "rates": {
+          "x": 90.0
+        },
+        "parameters": {
+          "x": {
+            "unit": "mm",
+            "minimum": -90.0,
+            "maximum": 90.0
+          }
+        },
+        "parameter_axes": {
+          "x": "x"
+        },
+        "completion": {
+          "source": "simulated",
+          "tolerance": 0.01,
+          "dwell_s": 0.04,
+          "timeout_s": 3.0
+        }
+      }
+    ]
+  },
+  {
+    "format": "forma.machine-package",
+    "version": 1,
+    "model_source": "external",
+    "definition": {
+      "machine_id": "rotary-slide",
+      "name": "rotary-slide",
+      "backend": "virtual",
+      "axes": [
+        {
+          "axis_id": "turn",
+          "label": "turn",
+          "unit": "degree",
+          "minimum": -90.0,
+          "maximum": 90.0,
+          "neutral": 0.0,
+          "max_rate": 90.0,
+          "joint": {
+            "joint_id": "turn-joint",
+            "kind": "revolute",
+            "axis": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "origin_mm": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "sign": 1,
+            "parent_axis": null,
+            "body_ids": [
+              "turn-body"
+            ]
+          }
+        },
+        {
+          "axis_id": "feed",
+          "label": "feed",
+          "unit": "mm",
+          "minimum": -90.0,
+          "maximum": 90.0,
+          "neutral": 0.0,
+          "max_rate": 90.0,
+          "joint": {
+            "joint_id": "feed-joint",
+            "kind": "prismatic",
+            "axis": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "origin_mm": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "sign": 1,
+            "parent_axis": "turn",
+            "body_ids": [
+              "feed-body"
+            ]
+          }
+        }
+      ]
+    },
+    "adapter": {
+      "adapter_id": "forma.ideal",
+      "mode": "virtual",
+      "evidence": "ideal-kinematics",
+      "actuators": {
+        "turn": "turn",
+        "feed": "feed"
+      },
+      "handlers": [
+        "move"
+      ]
+    },
+    "actions": [
+      {
+        "action_id": "position",
+        "label": "Position declared axes",
+        "handler": "move",
+        "axes": [
+          "turn",
+          "feed"
+        ],
+        "rates": {
+          "turn": 90.0,
+          "feed": 90.0
+        },
+        "parameters": {
+          "turn": {
+            "unit": "degree",
+            "minimum": -90.0,
+            "maximum": 90.0
+          },
+          "feed": {
+            "unit": "mm",
+            "minimum": -90.0,
+            "maximum": 90.0
+          }
+        },
+        "parameter_axes": {
+          "turn": "turn",
+          "feed": "feed"
+        },
+        "completion": {
+          "source": "simulated",
+          "tolerance": 0.01,
+          "dwell_s": 0.04,
+          "timeout_s": 3.0
+        }
+      }
+    ]
+  }
+]
