@@ -10,7 +10,16 @@ from pydantic import BaseModel, ConfigDict, Field
 from .runtime import ControlError
 
 
-class SceneDetach(BaseModel):
+class ScenePin(BaseModel):
+    """One immutable CAD body and its runtime guard."""
+    model_config = ConfigDict(extra="forbid", strict=True)
+    dependency_id: str = Field(min_length=1, max_length=100)
+    instance_id: str = Field(min_length=1, max_length=100)
+    asset_id: str = Field(min_length=1, max_length=128)
+    asset_version: int = Field(ge=0)
+
+
+class SceneDetach(ScenePin):
     """Exact scene pin and both service identities reviewed by the owning agent."""
     model_config = ConfigDict(extra="forbid", strict=True)
     session_id: str = Field(min_length=1, max_length=128)
@@ -18,11 +27,8 @@ class SceneDetach(BaseModel):
     scene_session_id: str = Field(min_length=1, max_length=128)
     scene_id: str = Field(min_length=1, max_length=100)
     expected_scene_revision: int = Field(ge=0)
-    dependency_id: str = Field(min_length=1, max_length=100)
-    instance_id: str = Field(min_length=1, max_length=100)
-    asset_id: str = Field(min_length=1, max_length=128)
-    asset_version: int = Field(ge=0)
     runtime_epoch: str = Field(min_length=1, max_length=128)
+    additional_bindings: list[ScenePin] = Field(default_factory=list, max_length=31)
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -53,6 +59,7 @@ class SceneDetachBridge:
             raise ControlError("scene_detach_unconfigured")
         headers = {"X-Forma-Workspace": body.workspace_id, "X-Forma-Session": body.scene_session_id}
         payload = {key: getattr(body, key) for key in ("expected_scene_revision", "dependency_id", "instance_id", "asset_id", "asset_version")}
+        payload["additional_bindings"] = [pin.model_dump() for pin in body.additional_bindings]
         payload["runtime_owner"] = {"machine_id": machine_id, "epoch": body.runtime_epoch}
         route = "/v1/scenes/" + quote(body.scene_id, safe="")
         if commit:
@@ -69,13 +76,21 @@ class SceneDetachBridge:
             raise ControlError("scene_detach_unconfirmed") from error
         if not commit:
             scene = result.get("scene", {})
-            dep = next((d for d in scene.get("dependencies", []) if d["id"] == body.dependency_id), None)
-            instance = next((i for i in scene.get("instances", []) if i["id"] == body.instance_id), None)
-            if (scene.get("revision") != body.expected_scene_revision or not dep or not instance
-                    or dep.get("kind") != "runtime" or dep.get("instance_id") != body.instance_id
-                    or dep.get("entity_id") != body.instance_id or dep.get("runtime_owner") != payload["runtime_owner"]
-                    or instance.get("asset_id") != body.asset_id or instance.get("asset_version") != body.asset_version):
+            pins = [ScenePin(**{key:getattr(body,key) for key in ScenePin.model_fields}), *body.additional_bindings]
+            ids = {pin.dependency_id for pin in pins}
+            instances = {pin.instance_id for pin in pins}
+            if scene.get("revision") != body.expected_scene_revision or len(ids) != len(pins) or len(instances) != len(pins):
                 raise ControlError("scene_binding_changed")
+            owned = {d["id"] for d in scene.get("dependencies", []) if d.get("runtime_owner") == payload["runtime_owner"]}
+            if owned != ids:
+                raise ControlError("scene_binding_changed")
+            for pin in pins:
+                dep = next((d for d in scene.get("dependencies", []) if d["id"] == pin.dependency_id), None)
+                instance = next((i for i in scene.get("instances", []) if i["id"] == pin.instance_id), None)
+                if (not dep or not instance or dep.get("kind") != "runtime" or dep.get("instance_id") != pin.instance_id
+                        or dep.get("entity_id") != pin.instance_id or dep.get("runtime_owner") != payload["runtime_owner"]
+                        or instance.get("asset_id") != pin.asset_id or instance.get("asset_version") != pin.asset_version):
+                    raise ControlError("scene_binding_changed")
         elif result.get("detached") is not True:
             raise ControlError("scene_detach_unconfirmed")
         return result

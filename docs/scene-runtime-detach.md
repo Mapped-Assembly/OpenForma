@@ -21,3 +21,15 @@ authorize old-epoch detach. Ordinary release and stop-observing do not detach gu
 Virtual runtimes are supported. Physical hardware detach fails with
 `detach_physical_stop_unverified`: the adapter interface lacks an independently
 verified physical-stop contract. Faulted virtual runtimes also fail closed.
+
+## Articulated assemblies
+
+The existing request accepts optional `additional_bindings`, up to 31 additional
+`{dependency_id, instance_id, asset_id, asset_version}` records. The primary pin
+and these records must cover every guard in the scene for this machine/epoch.
+The bridge validates unique identities, exact versions and the complete set
+before retiring the runtime, then sends the same group to Rust for atomic removal.
+A missing or changed sibling rejects preflight without retiring the machine.
+A failed commit still fences the entire runtime; explicit original-owner retries
+must preserve the complete original group. This extends the virtual-only detach
+contract without weakening physical stop-confirmation requirements.
