@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import re
 import tempfile
+import time
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -39,6 +40,27 @@ def _local_content_matches(target: Path, content: bytes) -> bool:
     except OSError:
         # Missing or unreadable content cannot establish a successful put.
         return False
+
+
+def _publish_local_artifact(temporary: Path, target: Path, content: bytes) -> None:
+    """Publish atomically, tolerating bounded Windows rename/read contention.
+
+    Another writer may publish identical bytes while a Windows reader or rename
+    temporarily denies both replacement and verification. Never treat existence
+    alone as success, and never retry unrelated filesystem failures.
+    """
+    for attempt in range(8):
+        if _local_content_matches(target, content):
+            return
+        try:
+            temporary.replace(target)
+            return
+        except PermissionError:
+            if _local_content_matches(target, content):
+                return
+            if attempt == 7:
+                raise
+            time.sleep(0.01 * (2 ** attempt))
 
 
 def _storage_backend() -> str:
@@ -189,14 +211,7 @@ class ProjectArtifactStorage:
                     with tempfile.NamedTemporaryFile(dir=target.parent, delete=False) as handle:
                         temporary = Path(handle.name)
                         handle.write(content)
-                    try:
-                        temporary.replace(target)
-                    except PermissionError:
-                        # A concurrent identical put may have won while a reader
-                        # holds its target open (Windows denies replacement).
-                        # Accept only verified bytes, never mere file existence.
-                        if not _local_content_matches(target, content):
-                            raise
+                    _publish_local_artifact(temporary, target, content)
                 finally:
                     if temporary is not None:
                         temporary.unlink(missing_ok=True)
