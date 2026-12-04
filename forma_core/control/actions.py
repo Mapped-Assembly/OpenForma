@@ -72,6 +72,8 @@ class ActionExecution:
         self.current = run_id
         self.start_time = runtime.clock()
         self.initial_feedback = runtime.feedback_sequence
+        self.initial_world_sequence = self._world_sequence(runtime)
+        self.last_world_sequence = self.initial_world_sequence
         self.satisfied_since = None
         return run_id
 
@@ -84,6 +86,13 @@ class ActionExecution:
 
     def interrupt(self, reason, runtime):
         self.finish("interrupted", reason, runtime)
+
+    @staticmethod
+    def _world_sequence(runtime) -> int | None:
+        """Return native world sample identity when available."""
+        details = runtime.feedback.diagnostics.details if runtime.feedback.diagnostics else {}
+        value = details.get("world_sequence")
+        return value if isinstance(value, int) and not isinstance(value, bool) else None
 
     def observe(self, runtime):
         record = self.records.get(self.current)
@@ -101,6 +110,16 @@ class ActionExecution:
         # Completion requires a fresh successful adapter read after dispatch.
         if runtime.feedback_sequence <= self.initial_feedback:
             return
+        world_sequence = self._world_sequence(runtime)
+        if self.initial_world_sequence is not None:
+            if world_sequence is None or world_sequence <= self.initial_world_sequence or world_sequence == self.last_world_sequence:
+                if now-self.start_time >= rule.timeout_s:
+                    self.finish("timed_out", "fresh_physics_feedback_timeout", runtime)
+                    runtime.plans.clear()
+                    runtime.targets = dict(runtime.commanded)
+                    runtime.state = "HOLD"
+                return
+            self.last_world_sequence = world_sequence
         positions = {aid: getattr(runtime.feedback.axes.get(aid), rule.source, None) for aid in record["targets"]}
         matches = not runtime.plans
         if rule.positions:
@@ -132,7 +151,7 @@ class ActionExecution:
                 self.satisfied_since = now
             if now-self.satisfied_since+1e-9 >= rule.dwell_s:
                 self.finish("completed", "feedback_criteria_satisfied", runtime,
-                    dict(feedback_sequence=runtime.feedback_sequence, positions=positions, observations=observations,
+                    dict(feedback_sequence=runtime.feedback_sequence, world_sequence=world_sequence, positions=positions, observations=observations,
                          dwell_s=now-self.satisfied_since, command_motion_complete=True))
         else:
             self.satisfied_since = None

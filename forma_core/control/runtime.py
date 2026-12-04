@@ -31,10 +31,11 @@ class MotionPlan:
 
 
 class MachineRuntime:
-    def __init__(self, definition: MachineDefinition, adapter: MachineAdapter | None = None, *, clock=time.monotonic, package=None):
+    def __init__(self, definition: MachineDefinition, adapter: MachineAdapter | None = None, *, clock=time.monotonic, package=None, instance_id=None):
         if adapter is None and definition.backend != "virtual":
             raise ValueError("Physical machines require an explicit hardware adapter.")
         self.definition = definition
+        self.instance_id = instance_id or definition.machine_id
         self.adapter = adapter if adapter is not None else VirtualAdapter(definition)
         if self.adapter.mode != definition.backend:
             raise ValueError("Adapter mode differs from the machine definition.")
@@ -348,7 +349,7 @@ class MachineRuntime:
             feedback = self.feedback.axes.get(axis)
             axes[axis] = dict(unit=definition.unit, commanded=self.commanded[axis], target=self.targets[axis],
                               simulated=feedback.simulated if feedback else None, measured=feedback.measured if feedback else None)
-        return dict(protocol_version=2, machine_id=self.definition.machine_id, backend=self.definition.backend,
+        return dict(protocol_version=2, machine_id=self.instance_id, backend=self.definition.backend,
                     state=self.state, output_enabled=self.enabled, axes=axes, ack_seq=self.last_seq,
                     owner={key: self.owner[key] for key in ("owner_id", "name", "kind")} if self.owner else None,
                     uptime_ms=round((self.clock()-self.started)*1000),
@@ -367,7 +368,7 @@ class MachineRegistry:
         self._machines: dict[str, MachineRuntime] = {}
 
     def add(self, runtime: MachineRuntime):
-        key = runtime.definition.machine_id
+        key = runtime.instance_id
         if key in self._machines:
             raise ValueError(f"Machine '{key}' is already registered.")
         self._machines[key] = runtime
