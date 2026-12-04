@@ -95,13 +95,88 @@ class ProjectArtifactStorageTests(unittest.TestCase):
                         raise PermissionError(13, "Verification denied", str(path))
                     return read_bytes(path)
 
-                with patch.object(Path, "read_bytes", read), patch.object(Path, "replace", side_effect=failure):
+                with patch.object(Path, "read_bytes", read), patch.object(Path, "replace", side_effect=failure) as replace, patch("forma_core.persistence.project_artifacts.time.sleep") as sleep:
                     with self.assertRaises(PermissionError) as raised:
                         storage.put("project-a", sha256, content, "application/octet-stream")
+                self.assertEqual(replace.call_count, 8)
+                self.assertEqual(sleep.call_count, 7)
                 self.assertIs(failure, raised.exception)
                 self.assertEqual([] if existing is None else [target], list(target.parent.iterdir()))
                 if existing is not None:
                     self.assertEqual(existing, target.read_bytes())
+
+    def test_transient_replace_denial_retries_and_cleans_up(self) -> None:
+        """A temporarily locked destination can be published once the lock clears."""
+        content = b"eventually writable"
+        digest = hashlib.sha256(content).hexdigest()
+        replace = Path.replace
+        attempts = 0
+
+        def temporarily_denied(source: Path, target: Path) -> Path:
+            nonlocal attempts
+            attempts += 1
+            if attempts < 3:
+                raise PermissionError(13, "Destination temporarily locked", str(target))
+            return replace(source, target)
+
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / project_artifact_storage_key("project-a", digest)
+            with patch.object(Path, "replace", temporarily_denied), patch(
+                "forma_core.persistence.project_artifacts.time.sleep"
+            ) as sleep:
+                self.local_storage(directory).put("project-a", digest, content, "application/octet-stream")
+            self.assertEqual(attempts, 3)
+            self.assertEqual(sleep.call_count, 2)
+            self.assertEqual(target.read_bytes(), content)
+            self.assertEqual(list(target.parent.iterdir()), [target])
+
+    def test_winner_verification_can_be_temporarily_denied(self) -> None:
+        """Reproduce the CI race: rename and the immediate winner read both fail."""
+        content = b"concurrent winner"
+        digest = hashlib.sha256(content).hexdigest()
+        read_bytes = Path.read_bytes
+        attempts = 0
+        reads = 0
+
+        def winner_published(source: Path, target: Path) -> Path:
+            nonlocal attempts
+            attempts += 1
+            if attempts == 1:
+                target.write_bytes(content)
+            raise PermissionError(13, "Concurrent reader blocks replacement", str(target))
+
+        def transient_read(path: Path) -> bytes:
+            nonlocal reads
+            reads += 1
+            if reads <= 2:
+                raise PermissionError(13, "Concurrent rename blocks verification", str(path))
+            return read_bytes(path)
+
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / project_artifact_storage_key("project-a", digest)
+            with patch.object(Path, "replace", winner_published), patch.object(
+                Path, "read_bytes", transient_read
+            ), patch("forma_core.persistence.project_artifacts.time.sleep"):
+                self.local_storage(directory).put("project-a", digest, content, "application/octet-stream")
+            self.assertEqual(reads, 3)
+            self.assertEqual(target.read_bytes(), content)
+            self.assertEqual(list(target.parent.iterdir()), [target])
+
+    def test_unrelated_publication_error_is_not_retried(self) -> None:
+        """Retrying Windows contention must not mask disk or other filesystem faults."""
+        content = b"artifact"
+        digest = hashlib.sha256(content).hexdigest()
+        failure = OSError(28, "No space left on device")
+        with tempfile.TemporaryDirectory() as directory:
+            with patch.object(Path, "replace", side_effect=failure) as replace, patch(
+                "forma_core.persistence.project_artifacts.time.sleep"
+            ) as sleep:
+                with self.assertRaises(OSError) as caught:
+                    self.local_storage(directory).put("project-a", digest, content, "application/octet-stream")
+            self.assertIs(caught.exception, failure)
+            self.assertEqual(replace.call_count, 1)
+            sleep.assert_not_called()
+            self.assertFalse(any(p.is_file() for p in Path(directory).rglob("*")))
 
     def test_partial_local_write_closes_and_removes_temporary_file(self) -> None:
         content = b"artifact bytes"
