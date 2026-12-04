@@ -53,6 +53,7 @@ class MachineRuntime:
         self.targets: dict[str, float | None] = {a: None for a in self.axes}
         self.plans: list[MotionPlan] = []
         self.state = "DISARMED"
+        self.retired = False
         self.owner: dict | None = None
         self.last_seq: int | None = None
         self.leases: dict[str, float] = {}
@@ -144,6 +145,8 @@ class MachineRuntime:
         self._event("reset", "Execution reset; acquire control and explicitly Arm.")
 
     def claim(self, name: str, *, kind: str = "human", takeover: bool = False):
+        if self.retired:
+            raise ControlError("runtime_retired")
         if not isinstance(name, str) or not 1 <= len(name.strip()) <= 80 or kind not in ("human", "agent", "joystick"):
             raise ControlError("invalid_owner")
         self.tick()
@@ -188,6 +191,17 @@ class MachineRuntime:
         self.leases.clear()
         self.last_seq = None
         self._event("ownership", "Control released; output disabled.")
+
+    def retire(self, session_id: str) -> None:
+        """Owner-authorized irreversible fence for this runtime object before scene detach."""
+        self._require_owner(session_id)
+        if self.definition.backend != "virtual":
+            raise ControlError("detach_physical_stop_unverified")
+        self.release(session_id)
+        self.retired = True
+        self._event("retired", "Scene detach requested; restart and explicitly rebind before control.")
+        if self.state != "DISARMED" or self.execution_error is not None:
+            raise ControlError("detach_stop_unverified")
 
     def _axis_ids(self, ids):
         if not set(ids) <= self.axes.keys():

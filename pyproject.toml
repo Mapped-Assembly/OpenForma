@@ -59,12 +59,13 @@ observability = ["langfuse>=4.0.0"]
 supabase = ["supabase==2.31.0"]
 tavily = ["tavily-python>=0.5.0"]
 terminal = ["Pillow>=10.0.0"]
-control = ["fastapi>=0.124.1", "uvicorn", "websockets>=12.0"]
+control = ["fastapi==0.141.1", "starlette==1.6.0", "uvicorn", "websockets>=12.0"]
 robot-sim = ["mujoco==3.3.7"]
 motion-planning = ["mujoco==3.3.7", "ompl==2.0.1", "scipy>=1.11,<2"]
 process-render = ["Pillow>=10.0.0", "numpy>=1.24"]
 backend = [
-    "fastapi>=0.124.1",
+    "fastapi==0.141.1",
+    "starlette==1.6.0",
     "cryptography>=42.0.0",
     "Pillow>=10.0.0",
     "pypdf>=5.0.0",
@@ -78,7 +79,8 @@ all = [
     "google-genai>=1.0.0",
     "boto3==1.35.99",
     "cryptography>=42.0.0",
-    "fastapi>=0.124.1",
+    "fastapi==0.141.1",
+    "starlette==1.6.0",
     "huggingface-hub>=0.34.0",
     "langfuse>=4.0.0",
     "Pillow>=10.0.0",

@@ -17,6 +17,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, FiniteFloat
 
 from forma_core.control import COMMAND_ADAPTER, ControlError, MachineRegistry, MachineRuntime
+from forma_core.control.scene_detach import SceneDetach, SceneDetachBridge
 from forma_core.control.package import MachinePackage, load_machine_package
 from forma_core.control.capabilities import discover_capabilities, discover_declared_package
 from forma_core.control.tasks import MachineTaskRunner, TaskAgent
@@ -127,6 +128,8 @@ def create_app(
     temporary = TemporaryDirectory(prefix="openforma-control-") if task_directory is None else None
     tasks = MachineTaskRunner(registry, task_agent, task_directory if task_directory is not None else temporary.name)
 
+    detach_bridge = SceneDetachBridge()
+    retired: dict[str, tuple[str, dict[str, Any]]] = {}
     runtime_epoch = uuid4().hex
     observation_revisions: dict[str, int] = {}
 
@@ -328,6 +331,28 @@ def create_app(
         """Release ownership and disarm through the runtime."""
         registry.get(machine_id).release(body.session_id)
         return {"released": True}
+
+    @app.post(PREFIX+"/{machine_id}/scene-detach")
+    async def scene_detach(machine_id: str, body: SceneDetach) -> dict[str, Any]:
+        """Retire through the current owner, then durably detach the exact Rust guard."""
+        machine = registry.get(machine_id)
+        if body.runtime_epoch != runtime_epoch:
+            raise ControlError("runtime_epoch_changed")
+        scope = body.model_dump(exclude={"session_id", "expected_scene_revision", "scene_session_id"})
+        previous = retired.get(machine_id)
+        if previous is not None:
+            if previous != (body.session_id, scope):
+                raise ControlError("wrong_session")
+        else:
+            machine._require_owner(body.session_id)
+        await asyncio.to_thread(detach_bridge.request, body, machine_id, commit=False)
+        if previous is None:
+            # Recheck ownership after the network read; retirement is synchronous.
+            machine.retire(body.session_id)
+            retired[machine_id] = (body.session_id, scope)
+        if not machine.retired or machine.state != "DISARMED" or machine.execution_error is not None:
+            raise ControlError("detach_stop_unverified")
+        return await asyncio.to_thread(detach_bridge.request, body, machine_id, commit=True)
 
     @app.post(PREFIX+"/{machine_id}/command")
     async def command(machine_id: str, request: Request) -> dict[str, Any]:
