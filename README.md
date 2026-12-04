@@ -171,3 +171,10 @@ If you use Forma-OSS in research, publications, or other academic work, please c
 ### Electronics engineering contracts
 
 See [the electronics engineering reference](docs/electronics-engineering.md) for typed ratings, harnesses, power budgets, runtime bindings and revision-bound evidence in ElectricalIR, including a generic example and explicit limitations.
+
+### Immutable local solid authoring
+
+For installed consumers that need native geometry under `assets/<asset-id>/vN`, see
+[local asset authoring](docs/local-asset-authoring.md). The bounded API reuses
+OpenForma's declarative solid compiler and native formacad exports, verifies pinned
+base versions, and records geometry hashes, coordinates and provenance.
