@@ -17,9 +17,9 @@ def digest(path: Path) -> str:
         return hashlib.file_digest(stream, 'sha256').hexdigest()
 
 
-def manifest(archive: Path, version: str) -> dict[str, str | int]:
+def manifest(archive: Path, version: str, platform: str = 'linux-x86_64') -> dict[str, str | int]:
     """Bind one public package version to its exact tested archive."""
-    return {'schema': 1, 'protocol': '1', 'platform': 'linux-x86_64', 'python': '3.12',
+    return {'schema': 1, 'protocol': '1', 'platform': platform, 'python': '3.12',
             'openforma_version': version, 'sha256': digest(archive),
             'url': f'https://github.com/Mapped-Assembly/OpenForma/releases/download/openforma-v{version}/{archive.name}'}
 
@@ -37,9 +37,10 @@ def publish(paths: list[Path], tag: str) -> None:
         else:
             subprocess.run(['gh', 'release', 'upload', tag, str(path)], check=True)
     # Check the public manifest URL before unblocking PyPI publication.
-    with urlopen(f'https://github.com/Mapped-Assembly/OpenForma/releases/download/{tag}/workspace.json', timeout=60) as response:
+    manifest_path = next(path for path in paths if path.suffix == '.json')
+    with urlopen(f'https://github.com/Mapped-Assembly/OpenForma/releases/download/{tag}/{manifest_path.name}', timeout=60) as response:
         public = response.read()
-    if public != next(path for path in paths if path.name == 'workspace.json').read_bytes():
+    if public != manifest_path.read_bytes():
         raise ValueError('Public workspace manifest differs from the tested release')
 
 
@@ -49,14 +50,15 @@ def main() -> None:
     parser.add_argument('--archive', type=Path, required=True)
     parser.add_argument('--version', required=True)
     parser.add_argument('--publish', action='store_true')
+    parser.add_argument('--platform', choices=['linux-x86_64', 'windows-x86_64'], default='linux-x86_64')
     args = parser.parse_args()
-    target = args.archive.parent / 'workspace.json'
+    target = args.archive.parent / ('workspace.json' if args.platform == 'linux-x86_64' else 'workspace-windows-x86_64.json')
     if args.publish:
-        if json.loads(target.read_text()) != manifest(args.archive, args.version):
+        if json.loads(target.read_text()) != manifest(args.archive, args.version, args.platform):
             raise ValueError('Downloaded artifacts do not match the tested manifest')
         publish([args.archive, target], 'openforma-v' + args.version)
     else:
-        target.write_text(json.dumps(manifest(args.archive, args.version), indent=2) + '\n')
+        target.write_text(json.dumps(manifest(args.archive, args.version, args.platform), indent=2) + '\n')
 
 
 if __name__ == '__main__':

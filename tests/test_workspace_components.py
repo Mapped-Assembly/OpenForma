@@ -11,7 +11,7 @@ import tarfile
 import tempfile
 import unittest
 from unittest.mock import patch
-from forma_core.components import install, DEFAULT_MANIFEST
+from forma_core.components import install, DEFAULT_MANIFEST, PLATFORM, MANIFEST_NAME
 from forma_core._version import __version__
 
 
@@ -38,7 +38,7 @@ class ComponentTests(unittest.TestCase):
         archive = self.root/'bundle.tar.gz'
         version = f'{sys.version_info.major}.{sys.version_info.minor}'
         files = {'manifest.json': json.dumps({'protocol':'1','workspace_launcher':{'python':version}}),
-                 'run-forma.py':'', 'bin/forma-service':'', 'ui/index.html':''}
+                 'run-forma.py':'', ('bin/forma-service.exe' if os.name=='nt' else 'bin/forma-service'):'', 'ui/index.html':''}
         if unsafe:
             files['../../escaped'] = 'bad'
         with tarfile.open(archive,'w:gz') as package:
@@ -46,13 +46,13 @@ class ComponentTests(unittest.TestCase):
                 data=value.encode();info=tarfile.TarInfo('forma-demo/'+name);info.size=len(data)
                 package.addfile(info,io.BytesIO(data))
         manifest=self.root/'workspace.json'
-        manifest.write_text(json.dumps({'schema':1,'protocol':'1','platform':'linux-x86_64','python':version,
+        manifest.write_text(json.dumps({'schema':1,'protocol':'1','platform':PLATFORM,'python':version,
             'url':archive.as_uri(),'sha256':'0'*64 if bad_hash else hashlib.sha256(archive.read_bytes()).hexdigest()}))
         return manifest
 
     def test_default_manifest_matches_this_package_release(self) -> None:
         """Each package version resolves components from its own OpenForma release."""
-        self.assertEqual(DEFAULT_MANIFEST, f'https://github.com/Mapped-Assembly/OpenForma/releases/download/openforma-v{__version__}/workspace.json')
+        self.assertEqual(DEFAULT_MANIFEST, f'https://github.com/Mapped-Assembly/OpenForma/releases/download/openforma-v{__version__}/{MANIFEST_NAME}')
 
     def test_install_then_reuse_offline_and_reject_reselection(self) -> None:
         """Pinned successful installation survives unavailable distribution resources."""
