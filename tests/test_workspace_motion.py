@@ -28,7 +28,10 @@ class MotionGuidanceTests(unittest.TestCase):
         """A native runtime can exist while the selected bundle lacks the example."""
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            self.assertEqual(discover_motion(root, None)['example']['status'], 'missing_components')
+            with patch('forma_core.workspace_motion.platform.system', return_value='Linux'):
+                self.assertEqual(discover_motion(root, None)['example']['status'], 'missing_components')
+            with patch('forma_core.workspace_motion.platform.system', return_value='Windows'):
+                self.assertEqual(discover_motion(root, None)['example']['status'], 'unsupported_platform')
             for name in ('run-agent-demo.py', 'scripts/agent-demo.mjs', 'samples/articulated-agent/machine.json', 'samples/articulated-agent/workflow.json'):
                 path = root / name
                 path.parent.mkdir(parents=True, exist_ok=True)
