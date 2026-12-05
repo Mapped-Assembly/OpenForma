@@ -76,13 +76,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Mapped-Assembly/FormaRust
-          ref: da87065af9a11fca7a52f887a0c9a09a2e61eea4
+          ref: 8072f8506fe0b93d5ac045014253ff95eb4abb01
           persist-credentials: false
           path: runtime
       - uses: actions/checkout@v4
         with:
           repository: Mapped-Assembly/OpenIndustries
-          ref: 84519ea71950e4094cced634ad00624599e9972f
+          ref: 016e75e5df477075ae79d51da7fe9a927ab7f9e8
           path: consumer
       - uses: dtolnay/rust-toolchain@stable
       - uses: actions/setup-node@v4
@@ -97,7 +97,7 @@ jobs:
           import os,subprocess,sys
           from pathlib import Path
           root=Path.cwd()
-          subprocess.run([sys.executable,'runtime/scripts/package_demo.py','--oi',str(root/'consumer'),'--oi-revision','84519ea71950e4094cced634ad00624599e9972f','--workspace-openforma-revision',subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),'--openforma-wheel',str(next((root/'python-dist').glob('*.whl'))),'--openforma-version',os.environ['OPENFORMA_VERSION'],'--output',str(root/'bundle-dist'/('forma-workspace-'+os.environ['BUNDLE_PLATFORM']+'.tar.gz'))],check=True)
+          subprocess.run([sys.executable,'runtime/scripts/package_demo.py','--oi',str(root/'consumer'),'--oi-revision','016e75e5df477075ae79d51da7fe9a927ab7f9e8','--workspace-openforma-revision',subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),'--openforma-wheel',str(next((root/'python-dist').glob('*.whl'))),'--openforma-version',os.environ['OPENFORMA_VERSION'],'--output',str(root/'bundle-dist'/('forma-workspace-'+os.environ['BUNDLE_PLATFORM']+'.tar.gz'))],check=True)
           PY
           python scripts/workspace_release.py --archive "bundle-dist/forma-workspace-$BUNDLE_PLATFORM.tar.gz" --version "$OPENFORMA_VERSION" --platform "$BUNDLE_PLATFORM"
       - name: Test fresh installed CLI acquisition and MCP
