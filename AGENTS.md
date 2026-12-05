@@ -182,3 +182,7 @@ for an unavailable machine route. Failed, cancelled and ambiguous steps retain
 resources until explicit reconciliation; do not add timeout-based releases or
 implicit motion retries. Read `docs/process-runtime.md` and
 `examples/process_runtime/composition/README.md` for the bounded host-local scope.
+
+## Integrated workspace motion discovery
+
+For `forma start` workspaces, read the packaged [native motion guidance](forma_core/workspace-motion.md) or run `forma motion-guide --workspace PATH` before attempting articulated motion. Scene capability booleans describe that service, not the whole platform. Never substitute per-link scene-edit animation for the native control runtime.

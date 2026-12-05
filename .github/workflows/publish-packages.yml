@@ -10,6 +10,8 @@ on:
       - 'forma_core/components.py'
       - 'forma_core/workspace_platform.py'
       - 'forma_core/workspace_cli.py'
+      - 'forma_core/workspace_motion.py'
+      - 'forma_core/workspace-motion.md'
       - 'forma_core/_version.py'
 permissions:
   contents: read
@@ -72,17 +74,17 @@ jobs:
         with:
           name: python-distributions
           path: python-dist
-      - run: python -m unittest discover -s tests -p test_workspace_components.py -v
+      - run: python -m unittest discover -s tests -p 'test_workspace*.py' -v
       - uses: actions/checkout@v4
         with:
           repository: Mapped-Assembly/FormaRust
-          ref: 8072f8506fe0b93d5ac045014253ff95eb4abb01
+          ref: 61f69e4aeae24fe8f4bd48a248a08dae427a2c30
           persist-credentials: false
           path: runtime
       - uses: actions/checkout@v4
         with:
           repository: Mapped-Assembly/OpenIndustries
-          ref: 016e75e5df477075ae79d51da7fe9a927ab7f9e8
+          ref: 1eae4baf5d4fcc937ba923ce13c2a0a78f677d4a
           path: consumer
       - uses: dtolnay/rust-toolchain@stable
       - uses: actions/setup-node@v4
@@ -97,11 +99,12 @@ jobs:
           import os,subprocess,sys
           from pathlib import Path
           root=Path.cwd()
-          subprocess.run([sys.executable,'runtime/scripts/package_demo.py','--oi',str(root/'consumer'),'--oi-revision','016e75e5df477075ae79d51da7fe9a927ab7f9e8','--workspace-openforma-revision',subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),'--openforma-wheel',str(next((root/'python-dist').glob('*.whl'))),'--openforma-version',os.environ['OPENFORMA_VERSION'],'--output',str(root/'bundle-dist'/('forma-workspace-'+os.environ['BUNDLE_PLATFORM']+'.tar.gz'))],check=True)
+          subprocess.run([sys.executable,'runtime/scripts/package_demo.py','--oi',str(root/'consumer'),'--oi-revision','1eae4baf5d4fcc937ba923ce13c2a0a78f677d4a','--workspace-openforma-revision',subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),'--openforma-wheel',str(next((root/'python-dist').glob('*.whl'))),'--openforma-version',os.environ['OPENFORMA_VERSION'],'--output',str(root/'bundle-dist'/('forma-workspace-'+os.environ['BUNDLE_PLATFORM']+'.tar.gz'))]+(['--with-motion-example'] if os.environ['BUNDLE_PLATFORM']=='linux-x86_64' else []),check=True)
           PY
           python scripts/workspace_release.py --archive "bundle-dist/forma-workspace-$BUNDLE_PLATFORM.tar.gz" --version "$OPENFORMA_VERSION" --platform "$BUNDLE_PLATFORM"
       - name: Test fresh installed CLI acquisition and MCP
         env:
+          FORMA_EXPECT_MOTION: '1'
           BUNDLE_PLATFORM: ${{ matrix.platform }}
         run: python runtime/scripts/installed-distribution-test.py "bundle-dist/forma-workspace-$BUNDLE_PLATFORM.tar.gz"
       - name: Install browser acceptance dependencies
@@ -119,6 +122,19 @@ jobs:
           env={**os.environ,'FORMA_PYTHON':sys.executable,'FORMA_WORKSPACE_ARCHIVE':str(Path('bundle-dist', 'forma-workspace-'+os.environ['BUNDLE_PLATFORM']+'.tar.gz').resolve())}
           subprocess.run(['node','scripts/installed-workspace-test.mjs'],cwd='consumer',env=env,check=True)
           PY
+      - name: Verify installed native motion discovery and observed CAD motion
+        if: runner.os == 'Linux'
+        env:
+          FORMA_AGENT_DEMO_ARCHIVE: ${{ github.workspace }}/bundle-dist/forma-workspace-linux-x86_64.tar.gz
+          FORMA_GENERAL_MOTION: '1'
+        working-directory: consumer
+        run: node scripts/installed-agent-demo-test.mjs
+      - uses: actions/upload-artifact@v4
+        if: always() && runner.os == 'Linux'
+        with:
+          name: installed-native-motion-evidence
+          path: consumer/test-results/installed-agent-demo/
+          if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         with:
           name: workspace-distribution-${{ matrix.platform }}
