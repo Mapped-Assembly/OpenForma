@@ -26,6 +26,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Require read access to the private component repository
+        env:
+          COMPONENTS_TOKEN: ${{ secrets.FORMA_COMPONENTS_READ_TOKEN }}
+        run: |
+          if [ -z "$COMPONENTS_TOKEN" ]; then
+            echo "::error::Configure FORMA_COMPONENTS_READ_TOKEN with read-only Contents access to Mapped-Assembly/FormaRust. Do not make the repository public."
+            exit 1
+          fi
       - name: Validate release identity
         id: version
         env:
@@ -47,6 +55,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Mapped-Assembly/FormaRust
+          token: ${{ secrets.FORMA_COMPONENTS_READ_TOKEN }}
+          persist-credentials: false
           ref: f1cc02e2508b2754023304cab05ffcc7c059de12
           path: runtime
       - uses: actions/checkout@v4
