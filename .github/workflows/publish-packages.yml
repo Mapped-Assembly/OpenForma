@@ -1,72 +1,131 @@
-name: Publish packages
-
+name: OpenForma release
 on:
   release:
     types: [published]
-
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/publish-packages.yml'
+      - 'scripts/workspace_release.py'
+      - 'forma_core/components.py'
+      - 'forma_core/_version.py'
 permissions:
   contents: read
-  id-token: write
-
+concurrency:
+  group: openforma-release-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    if: github.event_name != 'release' || startsWith(github.event.release.tag_name, 'openforma-v')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: packages/forma-gui/package-lock.json
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
-      - name: Install Python build tools
-        run: python -m pip install build twine
-      - name: Build Python distribution
-        run: python -m build --outdir python-dist
-      - name: Check Python distribution metadata
-        run: python -m twine check python-dist/*
-      - name: Run npm package checks
-        working-directory: packages/forma-gui
-        run: npm ci && npm test
-      - name: Upload Python distributions
-        uses: actions/upload-artifact@v4
+          python-version: '3.12'
+      - name: Validate release identity
+        id: version
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          python - <<'PY'
+          import os
+          from forma_core._version import __version__
+          tag=os.environ.get('RELEASE_TAG')
+          if tag and tag != 'openforma-v'+__version__:
+              raise SystemExit('Release tag must match the Python package version')
+          with open(os.environ['GITHUB_OUTPUT'],'a') as output:
+              output.write('version='+__version__+'\n')
+          PY
+      - run: python -m pip install build twine
+      - run: python -m build --outdir python-dist
+      - run: python -m twine check python-dist/*
+      - run: python -m unittest discover -s tests -p test_workspace_components.py -v
+      - uses: actions/checkout@v4
+        with:
+          repository: Mapped-Assembly/FormaRust
+          persist-credentials: false
+          ref: f1cc02e2508b2754023304cab05ffcc7c059de12
+          path: runtime
+      - uses: actions/checkout@v4
+        with:
+          repository: Mapped-Assembly/OpenIndustries
+          ref: cb563c3e07babf833c24fd4ab4f7928ff32b44a7
+          path: consumer
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build bundle from the same wheel intended for PyPI
+        env:
+          OPENFORMA_VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          python runtime/scripts/package_demo.py --oi "$GITHUB_WORKSPACE/consumer" --oi-revision cb563c3e07babf833c24fd4ab4f7928ff32b44a7 --workspace-openforma-revision "$(git rev-parse HEAD)" --openforma-wheel "$GITHUB_WORKSPACE"/python-dist/*.whl --openforma-version "$OPENFORMA_VERSION" --output "$GITHUB_WORKSPACE/bundle-dist/forma-workspace-linux-x86_64.tar.gz"
+          python scripts/workspace_release.py --archive bundle-dist/forma-workspace-linux-x86_64.tar.gz --version "$OPENFORMA_VERSION"
+      - name: Test fresh installed CLI acquisition and MCP
+        run: python runtime/scripts/installed-distribution-test.py bundle-dist/forma-workspace-linux-x86_64.tar.gz
+      - name: Install browser acceptance dependencies
+        working-directory: consumer
+        run: |
+          npm run build:sdk
+          npx playwright install --with-deps chromium
+      - name: Test native generation, dashboard edit/save and restart
+        working-directory: consumer
+        env:
+          FORMA_WORKSPACE_ARCHIVE: ${{ github.workspace }}/bundle-dist/forma-workspace-linux-x86_64.tar.gz
+        run: node scripts/installed-workspace-test.mjs
+      - uses: actions/upload-artifact@v4
         with:
           name: python-distributions
           path: python-dist/
-
-  publish-npm:
+      - uses: actions/upload-artifact@v4
+        with:
+          name: workspace-distribution
+          path: bundle-dist/
+          compression-level: 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: workspace-release-evidence
+          path: consumer/test-results/installed-workspace/
+          if-no-files-found: warn
+  publish-bundle:
+    if: github.event_name == 'release'
     needs: validate
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: packages/forma-gui
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-python@v5
         with:
-          node-version: 22
-          registry-url: https://registry.npmjs.org
-          cache: npm
-          cache-dependency-path: packages/forma-gui/package-lock.json
-      - name: Install npm dependencies
-        run: npm ci
-      - name: Publish npm package
-        run: npm publish --access public --provenance
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: workspace-distribution
+          path: bundle-dist
+      - name: Publish verified bundle on this OpenForma release
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          OPENFORMA_VERSION: ${{ needs.validate.outputs.version }}
+        run: python scripts/workspace_release.py --archive bundle-dist/forma-workspace-linux-x86_64.tar.gz --version "$OPENFORMA_VERSION" --publish
   publish-pypi:
-    needs: validate
-    runs-on: ubuntu-latest
+    if: github.event_name == 'release'
+    needs: [validate, publish-bundle]
+    runs-on: ubuntu-24.04
     environment: pypi
+    permissions:
+      id-token: write
     steps:
       - uses: actions/download-artifact@v4
         with:
           name: python-distributions
           path: python-dist/
-      - name: Publish Python distribution
+      - name: Publish Python only after its components are available
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
           packages-dir: python-dist/
