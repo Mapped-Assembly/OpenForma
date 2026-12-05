@@ -136,5 +136,5 @@ def author_solid_asset(
     # Manifest is the final publication marker; incomplete versions are never returned.
     _write_json(folder / "manifest.json", manifest)
     inspect_version(workspace, asset_id, asset_version)
-    return {"asset": manifest["asset"], "manifest_path": str((folder / "manifest.json").relative_to(Path(workspace).expanduser().resolve())),
+    return {"asset": manifest["asset"], "manifest_path": (folder / "manifest.json").relative_to(Path(workspace).expanduser().resolve()).as_posix(),
             "source_digest": "sha256:" + _digest(folder / "manifest.json")}
