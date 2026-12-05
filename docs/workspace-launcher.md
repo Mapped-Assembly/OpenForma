@@ -35,3 +35,5 @@ libraries. The extracted archive, not a source checkout, is the acceptance targe
 See the [FormaRust lifecycle contract](https://github.com/Mapped-Assembly/FormaRust/blob/main/docs/workspace-launcher.md)
 for workspace layout and recovery limits. MCP/OpenCode auto-configuration is not
 part of this first milestone.
+
+See [automatic installation and MCP onboarding](workspace-installation.md) for the next milestone.
