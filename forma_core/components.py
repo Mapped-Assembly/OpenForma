@@ -1,7 +1,7 @@
 """Download immutable workspace components without changing the caller's Python environment."""
 from __future__ import annotations
 
-import fcntl
+from .workspace_platform import lock_file, executable
 import hashlib
 import json
 import os
@@ -18,7 +18,9 @@ from urllib.request import urlopen
 
 from ._version import __version__
 
-DEFAULT_MANIFEST = f'https://github.com/Mapped-Assembly/OpenForma/releases/download/openforma-v{__version__}/workspace.json'
+PLATFORM = 'windows-x86_64' if os.name == 'nt' else 'linux-x86_64'
+MANIFEST_NAME = 'workspace-windows-x86_64.json' if os.name == 'nt' else 'workspace.json'
+DEFAULT_MANIFEST = f'https://github.com/Mapped-Assembly/OpenForma/releases/download/openforma-v{__version__}/{MANIFEST_NAME}'
 
 
 def fetch(url: str) -> Any:
@@ -36,8 +38,8 @@ def validate(value: Any) -> dict[str, Any]:
     """Require an exact archive checksum and supported binary/environment contract."""
     if not isinstance(value, dict) or value.get('schema') != 1 or value.get('protocol') != '1':
         raise ValueError('Unsupported component manifest')
-    if value.get('platform') != 'linux-x86_64' or platform.system() != 'Linux' or platform.machine() != 'x86_64':
-        raise ValueError('Workspace components currently require Linux/WSL2 x86_64')
+    if value.get('platform') != PLATFORM or platform.system() not in {'Linux', 'Windows'} or platform.machine().lower() not in {'x86_64', 'amd64'}:
+        raise ValueError('Workspace components require Linux/WSL2 or Windows x86_64')
     if value.get('python') != f'{sys.version_info.major}.{sys.version_info.minor}':
         raise ValueError('Use Python ' + str(value.get('python')) + ' for this workspace distribution')
     if not re.fullmatch('[0-9a-f]{64}', str(value.get('sha256', ''))) or not isinstance(value.get('url'), str):
@@ -59,7 +61,7 @@ def install(workspace: Path, manifest_url: str | None = None) -> Path:
     cache = Path(os.environ.get('FORMA_COMPONENT_CACHE', Path.home() / '.cache/forma/components')).resolve()
     cache.mkdir(parents=True, exist_ok=True)
     with (metadata / 'components.lock').open('a+') as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
+        lock_file(lock)
         pin = metadata / 'components.json'
         if pin.exists():
             selected = validate(json.loads(pin.read_text()))
@@ -73,7 +75,7 @@ def install(workspace: Path, manifest_url: str | None = None) -> Path:
         destination = cache / selected['sha256']
         # Different workspaces share one content-addressed install safely.
         with (cache / (selected['sha256'] + '.lock')).open('a+') as cache_lock:
-            fcntl.flock(cache_lock, fcntl.LOCK_EX)
+            lock_file(cache_lock)
             receipt = destination / 'verified.json'
             if destination.exists():
                 if not receipt.is_file() or json.loads(receipt.read_text()) != selected['sha256']:
@@ -94,14 +96,14 @@ def install(workspace: Path, manifest_url: str | None = None) -> Path:
                     with tarfile.open(archive, 'r:gz') as package:
                         for member in package.getmembers():
                             parts = Path(member.name).parts
-                            if not parts or parts[0] != 'forma-demo' or '..' in parts or not (member.isfile() or member.isdir()):
+                            if not parts or parts[0] != 'forma-demo' or '..' in parts or any(':' in part or '\\' in part for part in parts) or not (member.isfile() or member.isdir()):
                                 raise ValueError('Unsafe component archive member: ' + member.name)
                         package.extractall(unpacked, filter='data')
                     bundle = unpacked / 'forma-demo'
                     bundled = json.loads((bundle / 'manifest.json').read_text())
                     if bundled.get('protocol') != '1' or bundled.get('workspace_launcher', {}).get('python') != selected['python']:
                         raise ValueError('Archive does not match component manifest')
-                    for name in ('run-forma.py', 'bin/forma-service', 'ui/index.html'):
+                    for name in ('run-forma.py', 'bin/' + executable('forma-service'), 'ui/index.html'):
                         if not (bundle / name).is_file():
                             raise ValueError('Incomplete component archive: ' + name)
                     (bundle / 'verified.json').write_text(json.dumps(selected['sha256']))
