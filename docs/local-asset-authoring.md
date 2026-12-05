@@ -2,7 +2,7 @@
 
 `forma_core.assets.local_authoring` exposes a bounded deterministic API for local authoring clients (including FormaRust). It reuses OpenForma's `CadOperation`/`solid_cad_source` compiler and formacad's native OCCT runtime. It does not accept caller Python, substitute analytic geometry, or invent a table-specific generator.
 
-This change is packaged as `openforma==0.4.3+assetjobs.1`, with the existing `formacad==0.2.5` dependency. Build a wheel with `python -m pip wheel --no-deps . -w dist`, then install that wheel normally. Runtime consumers need only the installed package, not a checkout or the repository's agent-skill scripts. This preview is not a PyPI release.
+This API is included in `openforma==0.4.4`, with the existing `formacad==0.2.5` dependency. Install with `python -m pip install openforma==0.4.4`, or build a wheel with `python -m pip wheel --no-deps . -w dist` and install that wheel normally. Runtime consumers need only the installed package, not a checkout or the repository's agent-skill scripts.
 
 ```python
 from forma_core.assets.local_authoring import author_solid_asset, inspect_version

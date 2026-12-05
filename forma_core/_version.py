@@ -1,3 +1,3 @@
 """Package version for forma-core."""
 
-__version__ = "0.4.3+assetjobs.1"
+__version__ = "0.4.4"
