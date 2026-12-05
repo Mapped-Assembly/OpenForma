@@ -1,11 +1,7 @@
 # One OpenForma release
 
-One-time setup: FormaRust is private. In OpenForma's repository Settings → Secrets
-and variables → Actions, add `FORMA_COMPONENTS_READ_TOKEN`. Use a fine-grained token
-restricted to Mapped-Assembly/FormaRust with Contents: Read-only (plus the automatic
-Metadata permission). The organization may require token approval. Do not paste the
-token into issues, source files or chat. The workflow fails clearly if it is absent.
-The checkout does not persist this credential. Keep FormaRust private.
+FormaRust and OpenIndustries are public; component checkout needs no additional
+Actions secret. The workflow uses GitHub’s standard repository token.
 
 After merging the unified pipeline, bump `forma_core/_version.py` to an unused
 version and publish the matching GitHub release, for example `openforma-v0.4.5`.
