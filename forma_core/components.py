@@ -16,7 +16,9 @@ from typing import Any
 from urllib.parse import urlsplit
 from urllib.request import urlopen
 
-DEFAULT_MANIFEST = 'https://github.com/Mapped-Assembly/FormaRust/releases/download/workspace-v1/workspace.json'
+from ._version import __version__
+
+DEFAULT_MANIFEST = f'https://github.com/Mapped-Assembly/OpenForma/releases/download/openforma-v{__version__}/workspace.json'
 
 
 def fetch(url: str) -> Any:

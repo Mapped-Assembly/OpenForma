@@ -11,7 +11,8 @@ import tarfile
 import tempfile
 import unittest
 from unittest.mock import patch
-from forma_core.components import install
+from forma_core.components import install, DEFAULT_MANIFEST
+from forma_core._version import __version__
 
 
 class ComponentTests(unittest.TestCase):
@@ -48,6 +49,10 @@ class ComponentTests(unittest.TestCase):
         manifest.write_text(json.dumps({'schema':1,'protocol':'1','platform':'linux-x86_64','python':version,
             'url':archive.as_uri(),'sha256':'0'*64 if bad_hash else hashlib.sha256(archive.read_bytes()).hexdigest()}))
         return manifest
+
+    def test_default_manifest_matches_this_package_release(self) -> None:
+        """Each package version resolves components from its own OpenForma release."""
+        self.assertEqual(DEFAULT_MANIFEST, f'https://github.com/Mapped-Assembly/OpenForma/releases/download/openforma-v{__version__}/workspace.json')
 
     def test_install_then_reuse_offline_and_reject_reselection(self) -> None:
         """Pinned successful installation survives unavailable distribution resources."""

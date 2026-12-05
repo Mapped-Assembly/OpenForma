@@ -1,0 +1,28 @@
+name: Publish optional GUI npm package
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  publish:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.event.release.tag_name, 'forma-gui-v')
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: packages/forma-gui
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          registry-url: https://registry.npmjs.org
+          cache: npm
+          cache-dependency-path: packages/forma-gui/package-lock.json
+      - run: npm ci && npm test
+      - name: Publish optional GUI package independently
+        run: npm publish --access public --provenance
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

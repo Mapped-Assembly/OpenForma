@@ -11,14 +11,17 @@ forma status --workspace ./my-project
 forma agent-config --workspace ./my-project --write
 ```
 
-The default distribution URL is the `workspace-v1` GitHub release's `workspace.json`
-in Mapped-Assembly/FormaRust. **That release must be published before the default
-command is available.** The companion release workflow builds/tests the archive
-before publication. Until publication, use an explicitly selected reviewed manifest:
+The default distribution URL belongs to the installed OpenForma version's own
+GitHub release: `openforma-v<VERSION>/workspace.json`. One OpenForma release builds,
+tests and publishes the bundle before publishing the Python package. See
+[the unified release guide](unified-release.md). No separate FormaRust release is
+required. This pipeline takes effect with the first new release containing it;
+OpenForma 0.4.4 retains its older URL.
+
+Explicit reviewed distribution manifests remain available for development:
 
 ```sh
 forma install --workspace ./my-project --manifest https://YOUR-DISTRIBUTION/workspace.json
-forma start --workspace ./my-project
 ```
 
 Selection is pinned in `.forma/components.json`; completed installations are reused
