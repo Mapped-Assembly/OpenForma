@@ -1,43 +1,84 @@
-"""Public workspace entry point; lifecycle implementation lives with the Rust client."""
+"""Public workspace commands with pinned component installation and agent onboarding."""
 from __future__ import annotations
 
 import argparse
+from collections.abc import Sequence
+import json
 import os
 from pathlib import Path
-from collections.abc import Sequence
-import sys
 import subprocess
+import sys
 
 
 def main(argv: Sequence[str] | None = None) -> None:
-    """Start or inspect an installed workspace without creating or operating a machine."""
+    """Install or open a workspace, inspect it, or connect its existing MCP adapter."""
     parser = argparse.ArgumentParser(prog='forma', description=__doc__)
     commands = parser.add_subparsers(dest='command', required=True)
-    start = commands.add_parser('start', help='Open an empty or saved persistent workspace')
-    status = commands.add_parser('status', help='Read the selected workspace service status')
-    for command in (start, status):
+    for name in ('start', 'status', 'install', 'mcp', 'agent-config'):
+        command = commands.add_parser(name)
         command.add_argument('--workspace', type=Path, required=True)
-        command.add_argument('--bundle', type=Path, help='Installed component bundle (or FORMA_BUNDLE)')
-    start.add_argument('--port', type=int, default=0)
-    start.add_argument('--ui-port', type=int, default=0)
-    start.add_argument('--no-browser', action='store_true')
+        command.add_argument('--bundle', type=Path)
+        if name in ('start', 'install'):
+            command.add_argument('--manifest', help='HTTPS component manifest; selection is pinned per workspace')
+        if name in ('mcp', 'agent-config'):
+            command.add_argument('--write', action='store_true', help='Enable scene/asset writes; default is read-only')
+        if name == 'start':
+            command.add_argument('--port', type=int, default=0)
+            command.add_argument('--ui-port', type=int, default=0)
+            command.add_argument('--no-browser', action='store_true')
     args = parser.parse_args(argv)
+    workspace = args.workspace.resolve()
     try:
-        from forma_client.workspace import start_workspace, workspace_status
-    except ImportError:
-        parser.error('Workspace support is not installed. Install the reviewed workspace bundle; automatic component installation is not yet available.')
-    try:
-        if args.command == 'status':
-            import json
-            print(json.dumps(workspace_status(args.workspace.resolve())), flush=True)
+        if args.command == 'agent-config':
+            command = [str(Path(sys.executable).absolute()), '-m', 'forma_core.workspace_cli', 'mcp', '--workspace', str(workspace)]
+            if args.bundle:
+                command += ['--bundle', str(args.bundle.resolve())]
+            if args.write:
+                command.append('--write')
+            print(json.dumps({'mcp': {'servers': {'forma': {'type': 'local', 'command': command, 'protocol': 'legacy'}}}}, indent=2))
             return
         bundle = args.bundle or (Path(os.environ['FORMA_BUNDLE']) if os.environ.get('FORMA_BUNDLE') else None)
         if bundle is None and (Path(sys.prefix).parent / 'manifest.json').is_file():
             bundle = Path(sys.prefix).parent
-        if bundle is None:
-            parser.error('Select an installed bundle with --bundle PATH or FORMA_BUNDLE; automatic component installation is the next milestone.')
-        start_workspace(args.workspace.resolve(), bundle.resolve(), port=args.port, ui_port=args.ui_port, open_browser=not args.no_browser)
-    except (ValueError, RuntimeError, OSError, subprocess.SubprocessError) as error:
+        if args.command == 'install' or bundle is None:
+            if args.command in ('start', 'install'):
+                from .components import install
+                bundle = install(workspace, args.manifest)
+            else:
+                # Status/MCP must not download or start services as a side effect.
+                pin = json.loads((workspace / '.forma/components.json').read_text())
+                cache = Path(os.environ.get('FORMA_COMPONENT_CACHE', Path.home() / '.cache/forma/components'))
+                bundle = cache / pin['sha256']
+        bundle = bundle.resolve()
+        installed_python = bundle / '.forma-venv/bin/python'
+        if args.command == 'install':
+            subprocess.run([sys.executable, str(bundle / 'run-forma.py'), 'status', '--workspace', str(workspace)], check=True)
+            print(json.dumps({'status': 'installed', 'bundle': str(bundle)}))
+            return
+        if Path(sys.prefix).resolve() != (bundle / '.forma-venv').resolve():
+            forwarded = [args.command, '--workspace', str(workspace)]
+            if args.command == 'start':
+                forwarded += ['--port', str(args.port), '--ui-port', str(args.ui_port)]
+                if args.no_browser:
+                    forwarded.append('--no-browser')
+            if args.command == 'mcp' and args.write:
+                forwarded.append('--write')
+            if args.command != 'start' and not installed_python.is_file():
+                raise ValueError('Components are not installed; run forma install or forma start first')
+            os.execv(sys.executable, [sys.executable, str(bundle / 'run-forma.py'), *forwarded])
+        from forma_client.workspace import start_workspace, workspace_status
+        if args.command == 'status':
+            print(json.dumps(workspace_status(workspace)), flush=True)
+        elif args.command == 'mcp':
+            state = workspace_status(workspace)
+            if state.get('status') != 'ready':
+                raise ValueError('Workspace is not ready; run forma start first')
+            env = {**os.environ, 'OI_RUST_ENDPOINT': state['endpoint'], 'OI_RUST_WORKSPACE_ID': state['identity']['workspace_id'],
+                   'OI_RUST_SCENE_ID': state['scene_id'], 'OI_RUST_WRITES_ENABLED': str(args.write).lower()}
+            os.execve(str(bundle / 'bin/node'), [str(bundle / 'bin/node'), str(bundle / 'mcp/workspace.cjs')], env)
+        else:
+            start_workspace(workspace, bundle, port=args.port, ui_port=args.ui_port, open_browser=not args.no_browser)
+    except (ValueError, RuntimeError, OSError, KeyError, ImportError, subprocess.SubprocessError) as error:
         parser.exit(1, f'forma: {error}\n')
 
 
