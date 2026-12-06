@@ -78,7 +78,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Mapped-Assembly/FormaRust
-          ref: 62343fd10e6d55e8aea6ac658bc27d726ed69548
+          ref: 41213ea7f18cde4751c4479b67825a82859d8eaa
           persist-credentials: false
           path: runtime
       - uses: actions/checkout@v4
