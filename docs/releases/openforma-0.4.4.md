@@ -23,9 +23,11 @@ Requires Python 3.11 or newer. FormaCAD 0.2.5 is included by default.
 ## Workspace requirements
 
 The automatic workspace bundle targets Linux/WSL2 x86_64 with Python 3.12 and
-Ubuntu 24.04-compatible system libraries. Its default download depends on the
-separate FormaRust `workspace-v1` release; an explicitly reviewed manifest can
-also be supplied. See [workspace installation](../workspace-installation.md).
+Ubuntu 24.04-compatible system libraries. This release originally referenced a
+separate FormaRust distribution. That path is superseded: current OpenForma
+versions resolve their own version-specific release manifest and immutable
+workspace archive. An explicitly reviewed manifest can also be supplied.
+See [workspace installation](../workspace-installation.md).
 
 Scene detach retains the documented virtual-only scope and physical-stop
 verification requirements. See [scene runtime detach](../scene-runtime-detach.md).
