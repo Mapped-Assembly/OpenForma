@@ -78,13 +78,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Mapped-Assembly/FormaRust
-          ref: 11ffeb92becd4c8e3ffa13ee46258b8a0f0e4e7f
+          ref: 0fe8d5810ed255ceb31b7d88b6f0cc933522b2e5
           persist-credentials: false
           path: runtime
       - uses: actions/checkout@v4
         with:
           repository: Mapped-Assembly/OpenIndustries
-          ref: a9922160d3cc319d51690c6d2fdf454073e18360
+          ref: f916761b81aa47ffa84459c92002b6dcec773b92
           path: consumer
       - uses: dtolnay/rust-toolchain@stable
         with:
@@ -136,14 +136,14 @@ jobs:
         run: |
           npm run build:sdk
           npx playwright install chromium
-      - name: Test native generation, dashboard edit/save and restart
+      - name: Test complete installed generate-edit-observe scenario
         env:
           BUNDLE_PLATFORM: ${{ matrix.platform }}
         run: |
           python - <<'PY'
           import os,subprocess,sys
           from pathlib import Path
-          env={**os.environ,'FORMA_PYTHON':sys.executable,'FORMA_WORKSPACE_ARCHIVE':str(Path('bundle-dist', 'forma-workspace-'+os.environ['BUNDLE_PLATFORM']+'.tar.gz').resolve()),'FORMA_EXECUTION_TEST':str(Path('runtime/scripts/test-execution.mjs').resolve())}
+          env={**os.environ,'FORMA_EPIC2_ACCEPTANCE':'1','FORMA_PYTHON':sys.executable,'FORMA_WORKSPACE_ARCHIVE':str(Path('bundle-dist', 'forma-workspace-'+os.environ['BUNDLE_PLATFORM']+'.tar.gz').resolve()),'FORMA_EXECUTION_TEST':str(Path('runtime/scripts/test-execution.mjs').resolve())}
           subprocess.run(['node','scripts/installed-workspace-test.mjs'],cwd='consumer',env=env,check=True)
           PY
       - uses: actions/upload-artifact@v4
