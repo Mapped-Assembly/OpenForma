@@ -1,0 +1,60 @@
+name: Public installed workspace smoke
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Published OpenForma version to verify
+        required: true
+        default: '0.4.6'
+  pull_request:
+    paths:
+      - '.github/workflows/public-install.yml'
+      - 'scripts/public-install-smoke.py'
+  workflow_run:
+    workflows: ['OpenForma release']
+    types: [completed]
+
+permissions:
+  contents: read
+
+jobs:
+  public-install:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'release' && startsWith(github.event.workflow_run.head_branch, 'openforma-v'))
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Select published version
+        shell: python
+        env:
+          MANUAL_VERSION: ${{ inputs.version }}
+          RELEASE_TAG: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          import os, re
+          version = os.environ.get("MANUAL_VERSION") or os.environ.get("RELEASE_TAG", "").removeprefix("openforma-v") or "0.4.6"
+          if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version):
+              raise SystemExit("Expected a published stable version")
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as output:
+              output.write("PUBLIC_VERSION=" + version + "\n")
+      - name: Install only from public PyPI and run the published workspace
+        shell: bash
+        run: python scripts/public-install-smoke.py --version "$PUBLIC_VERSION" --root "$RUNNER_TEMP/forma-public-smoke"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: public-install-evidence-${{ runner.os }}
+          path: |
+            ${{ runner.temp }}/forma-public-smoke/*.log
+            ${{ runner.temp }}/forma-public-smoke/project/.forma/services.json
+            ${{ runner.temp }}/forma-public-smoke/project/.forma/components.json
+            ${{ runner.temp }}/forma-public-smoke/project/.forma/logs/
+          if-no-files-found: warn
