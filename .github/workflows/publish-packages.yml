@@ -78,18 +78,43 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Mapped-Assembly/FormaRust
-          ref: 61f69e4aeae24fe8f4bd48a248a08dae427a2c30
+          ref: ebf68fa4a94a8bb87467c6449033f02c11ced29d
           persist-credentials: false
           path: runtime
       - uses: actions/checkout@v4
         with:
           repository: Mapped-Assembly/OpenIndustries
-          ref: 382faef1f69f9459a38f391b857bab75bd6cf7d7
+          ref: 3560d6b47b7e871a6f85ec5623bd0575cdba3db1
           path: consumer
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Install pinned runtime build dependencies
+        run: |
+          pip install mujoco==3.3.7
+          if [ "$RUNNER_OS" = Linux ]; then pip install patchelf; fi
+          cargo install wasm-bindgen-cli --version 0.2.108 --locked
+      - name: Prepare Windows MuJoCo import library
+        if: runner.os == 'Windows'
+        run: |
+          python - <<'PY'
+          import hashlib,io,os,zipfile
+          from pathlib import Path
+          from urllib.request import urlopen
+          url='https://github.com/google-deepmind/mujoco/releases/download/3.3.7/mujoco-3.3.7-windows-x86_64.zip'
+          data=urlopen(url).read()
+          expected=urlopen(url+'.sha256').read().decode().split()[0]
+          assert hashlib.sha256(data).hexdigest()==expected
+          destination=Path(os.environ['RUNNER_TEMP'])/'mujoco-3.3.7'
+          with zipfile.ZipFile(io.BytesIO(data)) as archive:
+              archive.extractall(destination)
+          library=next(destination.rglob('mujoco.lib')).parent
+          with open(os.environ['GITHUB_ENV'],'a') as output:
+              output.write('MUJOCO_DYNAMIC_LINK_DIR='+str(library)+'\n')
+          PY
       - name: Build native bundle from the shared release wheel
         env:
           OPENFORMA_VERSION: ${{ needs.build-python.outputs.version }}
@@ -99,12 +124,11 @@ jobs:
           import os,subprocess,sys
           from pathlib import Path
           root=Path.cwd()
-          subprocess.run([sys.executable,'runtime/scripts/package_demo.py','--oi',str(root/'consumer'),'--oi-revision','382faef1f69f9459a38f391b857bab75bd6cf7d7','--workspace-openforma-revision',subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),'--openforma-wheel',str(next((root/'python-dist').glob('*.whl'))),'--openforma-version',os.environ['OPENFORMA_VERSION'],'--output',str(root/'bundle-dist'/('forma-workspace-'+os.environ['BUNDLE_PLATFORM']+'.tar.gz'))]+(['--with-motion-example'] if os.environ['BUNDLE_PLATFORM']=='linux-x86_64' else []),check=True)
+          subprocess.run([sys.executable,'runtime/scripts/package_demo.py','--oi',str(root/'consumer'),'--oi-revision',subprocess.check_output(['git','-C','consumer','rev-parse','HEAD'],text=True).strip(),'--workspace-openforma-revision',subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),'--openforma-wheel',str(next((root/'python-dist').glob('*.whl'))),'--openforma-version',os.environ['OPENFORMA_VERSION'],'--output',str(root/'bundle-dist'/('forma-workspace-'+os.environ['BUNDLE_PLATFORM']+'.tar.gz'))],check=True)
           PY
           python scripts/workspace_release.py --archive "bundle-dist/forma-workspace-$BUNDLE_PLATFORM.tar.gz" --version "$OPENFORMA_VERSION" --platform "$BUNDLE_PLATFORM"
       - name: Test fresh installed CLI acquisition and MCP
         env:
-          FORMA_EXPECT_MOTION: '1'
           BUNDLE_PLATFORM: ${{ matrix.platform }}
         run: python runtime/scripts/installed-distribution-test.py "bundle-dist/forma-workspace-$BUNDLE_PLATFORM.tar.gz"
       - name: Install browser acceptance dependencies
@@ -119,22 +143,9 @@ jobs:
           python - <<'PY'
           import os,subprocess,sys
           from pathlib import Path
-          env={**os.environ,'FORMA_PYTHON':sys.executable,'FORMA_WORKSPACE_ARCHIVE':str(Path('bundle-dist', 'forma-workspace-'+os.environ['BUNDLE_PLATFORM']+'.tar.gz').resolve())}
+          env={**os.environ,'FORMA_PYTHON':sys.executable,'FORMA_WORKSPACE_ARCHIVE':str(Path('bundle-dist', 'forma-workspace-'+os.environ['BUNDLE_PLATFORM']+'.tar.gz').resolve()),'FORMA_EXECUTION_TEST':str(Path('runtime/scripts/test-execution.mjs').resolve())}
           subprocess.run(['node','scripts/installed-workspace-test.mjs'],cwd='consumer',env=env,check=True)
           PY
-      - name: Verify installed native motion discovery and observed CAD motion
-        if: runner.os == 'Linux'
-        env:
-          FORMA_AGENT_DEMO_ARCHIVE: ${{ github.workspace }}/bundle-dist/forma-workspace-linux-x86_64.tar.gz
-          FORMA_GENERAL_MOTION: '1'
-        working-directory: consumer
-        run: node scripts/installed-agent-demo-test.mjs
-      - uses: actions/upload-artifact@v4
-        if: always() && runner.os == 'Linux'
-        with:
-          name: installed-native-motion-evidence
-          path: consumer/test-results/installed-agent-demo/
-          if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         with:
           name: workspace-distribution-${{ matrix.platform }}
