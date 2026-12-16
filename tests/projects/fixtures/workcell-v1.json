@@ -1,0 +1,4949 @@
+{
+  "cases": [
+    {
+      "id": "shared-fixture",
+      "opening": {
+        "dispatches": {
+          "A": 0,
+          "B": 0
+        },
+        "keys": [
+          "resource:fixture",
+          "machine:loader"
+        ],
+        "machines": {
+          "A": "ARMED",
+          "B": "ARMED"
+        },
+        "owners": {},
+        "plan_sha256": "72adbab92cd0694c1d1953e7ceac8aa59f6eaeadef34641d184df495528f59ec",
+        "runs": {
+          "A": {
+            "event_count": 0,
+            "physical_verification": "not_evaluated",
+            "ready_steps": [
+              "load"
+            ],
+            "status": "running",
+            "steps": {
+              "finish": "pending",
+              "inspect": "pending",
+              "load": "pending"
+            }
+          },
+          "B": {
+            "event_count": 0,
+            "physical_verification": "not_evaluated",
+            "ready_steps": [
+              "load"
+            ],
+            "status": "running",
+            "steps": {
+              "finish": "pending",
+              "inspect": "pending",
+              "load": "pending"
+            }
+          }
+        }
+      },
+      "steps": [
+        {
+          "command": {
+            "op": "start",
+            "run_id": "A",
+            "step_id": "load"
+          },
+          "receipt": {
+            "status": "running"
+          },
+          "state": {
+            "dispatches": {
+              "A": 0,
+              "B": 0
+            },
+            "machines": {
+              "A": "ARMED",
+              "B": "ARMED"
+            },
+            "owners": {
+              "machine:loader": {
+                "run_id": "A",
+                "step_id": "load"
+              },
+              "resource:fixture": {
+                "run_id": "A",
+                "step_id": "load"
+              }
+            },
+            "runs": {
+              "A": {
+                "event_count": 1,
+                "physical_verification": "not_evaluated",
+                "ready_steps": [],
+                "status": "running",
+                "steps": {
+                  "finish": "pending",
+                  "inspect": "pending",
+                  "load": "running"
+                }
+              },
+              "B": {
+                "event_count": 0,
+                "physical_verification": "not_evaluated",
+                "ready_steps": [],
+                "status": "running",
+                "steps": {
+                  "finish": "pending",
+                  "inspect": "pending",
+                  "load": "pending"
+                }
+              }
+            }
+          }
+        },
+        {
+          "command": {
+            "op": "start",
+            "run_id": "B",
+            "step_id": "load"
+          },
+          "receipt": {
+            "code": "step_not_ready",
+            "status": "rejected"
+          },
+          "state": {
+            "dispatches": {
+              "A": 0,
+              "B": 0
+            },
+            "machines": {
+              "A": "ARMED",
+              "B": "ARMED"
+            },
+            "owners": {
+              "machine:loader": {
+                "run_id": "A",
+                "step_id": "load"
+              },
+              "resource:fixture": {
+                "run_id": "A",
+                "step_id": "load"
+              }
+            },
+            "runs": {
+              "A": {
+                "event_count": 1,
+                "physical_verification": "not_evaluated",
+                "ready_steps": [],
+                "status": "running",
+                "steps": {
+                  "finish": "pending",
+                  "inspect": "pending",
+                  "load": "running"
+                }
+              },
+              "B": {
+                "event_count": 0,
+                "physical_verification": "not_evaluated",
+                "ready_steps": [],
+                "status": "running",
+                "steps": {
+                  "finish": "pending",
+                  "inspect": "pending",
+                  "load": "pending"
+                }
+              }
+            }
+          }
+        },
+        {
+          "command": {
+            "keys": [
+              "resource:spare",
+              "resource:fixture"
+            ],
+            "op": "acquire",
+            "run_id": "B",
+            "step_id": "load"
+          },
+          "receipt": {
+            "code": "resource_busy",
+            "status": "rejected"
+          },
+          "state": {
+            "dispatches": {
+              "A": 0,
+              "B": 0
+            },
+            "machines": {
+              "A": "ARMED",
+              "B": "ARMED"
+            },
+            "owners": {
+              "machine:loader": {
+                "run_id": "A",
+                "step_id": "load"
+              },
+              "resource:fixture": {
+                "run_id": "A",
+                "step_id": "load"
+              }
+            },
+            "runs": {
+              "A": {
+                "event_count": 1,
+                "physical_verification": "not_evaluated",
+                "ready_steps": [],
+                "status": "running",
+                "steps": {
+                  "finish": "pending",
+                  "inspect": "pending",
+                  "load": "running"
+                }
+              },
+              "B": {
+                "event_count": 0,
+                "physical_verification": "not_evaluated",
+                "ready_steps": [],
+                "status": "running",
+                "steps": {
+                  "finish": "pending",
+                  "inspect": "pending",
+                  "load": "pending"
+                }
+              }
+            }
+          }
+        },
+        {
+          "command": {
+            "op": "submit",
+            "run_id": "A",
+            "step_id": "load",
+            "submission": {
+              "acknowledged": true,
+              "actor": "test fixture",
+              "batches": [],
+              "confirmed_preconditions": [
+                "ready"
+              ],
+              "evidence": [
+                {
+                  "applicability": null,
+                  "basis": "illustrative",
+                  "effective_at": null,
+                  "locator": "test-only",
+                  "published_at": null,
+                  "publisher": "test harness",
+                  "rationale": "Software fixture only.",
+                  "retrieved_at": "2026-01-01T00:00:00Z",
+                  "source_id": "dispatch",
+                  "title": "Unit test fixture",
+                  "uncertainty": null,
+                  "undated_reason": "Synthetic test data exercising provenance checks.",
+                  "url": null
+                }
+              ],
+              "observations": [],
+              "reading_evidence": {
+                "temperature": [
+                  "dispatch"
+                ]
+              },
+              "readings": {
+                "temperature": {
+                  "calibration": null,
+                  "instrument": "test-only",
+                  "resolution": 0.01,
+                  "uncertainty": 0.1,
+                  "unit": "K",
+                  "value": 293.15
+                }
+              },
+              "submission_id": "dispatch"
+            }
+          },
+          "receipt": {
+            "feedback_sequence": null,
+            "findings": [
+              "Machine action status; not proof of chemical transformation."
+            ],
+            "machine": {
+              "action_id": "position",
+              "command_seq": 1,
+              "feedback_source": "simulated",
+              "package_sha256": "4cce123edc2d841f243530628376a18202acfd604995ec5c3d6dcb8838ef8fbe",
+              "reason": null,
+              "status": "running"
+            },
+            "provenance": "simulated",
+            "status": "unknown"
+          },
+          "state": {
+            "dispatches": {
+              "A": 1,
+              "B": 0
+            },
+            "machines": {
+              "A": "ARMED",
+              "B": "ARMED"
+            },
+            "owners": {
+              "machine:loader": {
+                "run_id": "A",
+                "step_id": "load"
+              },
+              "resource:fixture": {
+                "run_id": "A",
+                "step_id": "load"
+              }
+            },
+            "runs": {
+              "A": {
+                "event_count": 2,
+                "physical_verification": "not_evaluated",
+                "ready_steps": [],
+                "status": "running",
+                "steps": {
+                  "finish": "pending",
+                  "inspect": "pending",
+                  "load": "running"
+                }
+              },
+              "B": {
+                "event_count": 0,
+                "physical_verification": "not_evaluated",
+                "ready_steps": [],
+                "status": "running",
+                "steps": {
+                  "finish": "pending",
+                  "inspect": "pending",
+                  "load": "pending"
+                }
+              }
+            }
+          }
+        },
+        {
+          "command": {
+            "elapsed_s": 10,
+            "op": "watchdog_tick",
+            "run_id": "A",
+            "step_id": "load"
+          },
+          "receipt": {
+            "status": "LINK_LOST"
+          },
+          "state": {
+            "dispatches": {
+              "A": 1,
+              "B": 0
+            },
+            "machines": {
+              "A": "LINK_LOST",
+              "B": "ARMED"
+            },
+            "owners": {
+              "machine:loader": {
+                "run_id": "A",
+                "step_id": "load"
+              },
+              "resource:fixture": {
+                "run_id": "A",
+                "step_id": "load"
+              }
+            },
+            "runs": {
+              "A": {
+                "event_count": 2,
+                "physical_verification": "not_evaluated",
+                "ready_steps": [],
+                "status": "running",
+                "steps": {
+                  "finish": "pending",
+                  "inspect": "pending",
+                  "load": "running"
+                }
+              },
+              "B": {
+                "event_count": 0,
+                "physical_verification": "not_evaluated",
+                "ready_steps": [],
+                "status": "running",
+                "steps": {
+                  "finish": "pending",
+                  "inspect": "pending",
+                  "load": "pending"
+                }
+              }
+            }
+          }
+        },
+        {
+          "command": {
+            "op": "submit",
+            "run_id": "A",
+            "step_id": "load",
+            "submission": {
+              "acknowledged": true,
+              "actor": "test fixture",
+              "batches": [],
+              "confirmed_preconditions": [
+                "ready"
+              ],
+              "evidence": [
+                {
+                  "applicability": null,
+                  "basis": "illustrative",
+                  "effective_at": null,
+                  "locator": "test-only",
+                  "published_at": null,
+                  "publisher": "test harness",
+                  "rationale": "Software fixture only.",
+                  "retrieved_at": "2026-01-01T00:00:00Z",
+                  "source_id": "poll",
+                  "title": "Unit test fixture",
+                  "uncertainty": null,
+                  "undated_reason": "Synthetic test data exercising provenance checks.",
+                  "url": null
+                }
+              ],
+              "observations": [],
+              "reading_evidence": {
+                "temperature": [
+                  "poll"
+                ]
+              },
+              "readings": {
+                "temperature": {
+                  "calibration": null,
+                  "instrument": "test-only",
+                  "resolution": 0.01,
+                  "uncertainty": 0.1,
+                  "unit": "K",
+                  "value": 293.15
+                }
+              },
+              "submission_id": "poll"
+            }
+          },
+          "receipt": {
+            "feedback_sequence": null,
+            "findings": [
+              "Machine action status; not proof of chemical transformation."
+            ],
+            "machine": {
+              "action_id": "position",
+              "command_seq": 1,
+              "feedback_source": "simulated",
+              "package_sha256": "4cce123edc2d841f243530628376a18202acfd604995ec5c3d6dcb8838ef8fbe",
+              "reason": "link_lost",
+              "status": "interrupted"
+            },
+            "provenance": "simulated",
+            "status": "failed"
+          },
+          "state": {
+            "dispatches": {
+              "A": 1,
+              "B": 0
+            },
+            "machines": {
+              "A": "LINK_LOST",
+              "B": "ARMED"
+            },
+            "owners": {
+              "machine:loader": {
+                "run_id": "A",
+                "step_id": "load"
+              },
+              "resource:fixture": {
+                "run_id": "A",
+                "step_id": "load"
+              }
+            },
+            "runs": {
+              "A": {
+                "event_count": 3,
+                "physical_verification": "not_evaluated",
+                "ready_steps": [],
+                "status": "failed",
+                "steps": {
+                  "finish": "pending",
+                  "inspect": "pending",
+                  "load": "failed"
+                }
+              },
+              "B": {
+                "event_count": 0,
+                "physical_verification": "not_evaluated",
+                "ready_steps": [],
+                "status": "running",
+                "steps": {
+                  "finish": "pending",
+                  "inspect": "pending",
+                  "load": "pending"
+                }
+              }
+            }
+          }
+        },
+        {
+          "command": {
+            "op": "start",
+            "run_id": "B",
+            "step_id": "load"
+          },
+          "receipt": {
+            "code": "step_not_ready",
+            "status": "rejected"
+          },
+          "state": {
+            "dispatches": {
+              "A": 1,
+              "B": 0
+            },
+            "machines": {
+              "A": "LINK_LOST",
+              "B": "ARMED"
+            },
+            "owners": {
+              "machine:loader": {
+                "run_id": "A",
+                "step_id": "load"
+              },
+              "resource:fixture": {
+                "run_id": "A",
+                "step_id": "load"
+              }
+            },
+            "runs": {
+              "A": {
+                "event_count": 3,
+                "physical_verification": "not_evaluated",
+                "ready_steps": [],
+                "status": "failed",
+                "steps": {
+                  "finish": "pending",
+                  "inspect": "pending",
+                  "load": "failed"
+                }
+              },
+              "B": {
+                "event_count": 0,
+                "physical_verification": "not_evaluated",
+                "ready_steps": [],
+                "status": "running",
+                "steps": {
+                  "finish": "pending",
+                  "inspect": "pending",
+                  "load": "pending"
+                }
+              }
+            }
+          }
+        },
+        {
+          "command": {
+            "op": "reconcile",
+            "run_id": "A",
+            "step_id": "load",
+            "submission": {
+              "acknowledged": false,
+              "actor": "test fixture",
+              "batches": [],
+              "confirmed_preconditions": [
+                "ready"
+              ],
+              "evidence": [
+                {
+                  "applicability": null,
+                  "basis": "measured",
+                  "effective_at": null,
+                  "locator": "test-only",
+                  "published_at": null,
+                  "publisher": "test harness",
+                  "rationale": "Software fixture only.",
+                  "retrieved_at": "2026-01-01T00:00:00Z",
+                  "source_id": "unconfirmed",
+                  "title": "Unit test fixture",
+                  "uncertainty": null,
+                  "undated_reason": "Synthetic test data exercising provenance checks.",
+                  "url": null
+                }
+              ],
+              "observations": [],
+              "reading_evidence": {},
+              "readings": {},
+              "submission_id": "unconfirmed"
+            }
+          },
+          "receipt": {
+            "code": "invalid_release",
+            "status": "rejected"
+          },
+          "state": {
+            "dispatches": {
+              "A": 1,
+              "B": 0
+            },
+            "machines": {
+              "A": "LINK_LOST",
+              "B": "ARMED"
+            },
+            "owners": {
+              "machine:loader": {
+                "run_id": "A",
+                "step_id": "load"
+              },
+              "resource:fixture": {
+                "run_id": "A",
+                "step_id": "load"
+              }
+            },
+            "runs": {
+              "A": {
+                "event_count": 3,
+                "physical_verification": "not_evaluated",
+                "ready_steps": [],
+                "status": "failed",
+                "steps": {
+                  "finish": "pending",
+                  "inspect": "pending",
+                  "load": "failed"
+                }
+              },
+              "B": {
+                "event_count": 0,
+                "physical_verification": "not_evaluated",
+                "ready_steps": [],
+                "status": "running",
+                "steps": {
+                  "finish": "pending",
+                  "inspect": "pending",
+                  "load": "pending"
+                }
+              }
+            }
+          }
+        },
+        {
+          "command": {
+            "op": "reconcile",
+            "run_id": "A",
+            "step_id": "load",
+            "submission": {
+              "acknowledged": true,
+              "actor": "test fixture",
+              "batches": [],
+              "confirmed_preconditions": [
+                "ready"
+              ],
+              "evidence": [
+                {
+                  "applicability": null,
+                  "basis": "measured",
+                  "effective_at": null,
+                  "locator": "test-only",
+                  "published_at": null,
+                  "publisher": "test harness",
+                  "rationale": "Software fixture only.",
+                  "retrieved_at": "2026-01-01T00:00:00Z",
+                  "source_id": "release-A",
+                  "title": "Unit test fixture",
+                  "uncertainty": null,
+                  "undated_reason": "Synthetic test data exercising provenance checks.",
+                  "url": null
+                }
+              ],
+              "observations": [],
+              "reading_evidence": {},
+              "readings": {},
+              "submission_id": "release-A"
+            }
+          },
+          "receipt": {
+            "event": "resources_released"
+          },
+          "state": {
+            "dispatches": {
+              "A": 1,
+              "B": 0
+            },
+            "machines": {
+              "A": "LINK_LOST",
+              "B": "ARMED"
+            },
+            "owners": {},
+            "runs": {
+              "A": {
+                "event_count": 4,
+                "physical_verification": "not_evaluated",
+                "ready_steps": [],
+                "status": "failed",
+                "steps": {
+                  "finish": "pending",
+                  "inspect": "pending",
+                  "load": "failed"
+                }
+              },
+              "B": {
+                "event_count": 0,
+                "physical_verification": "not_evaluated",
+                "ready_steps": [
+                  "load"
+                ],
+                "status": "running",
+                "steps": {
+                  "finish": "pending",
+                  "inspect": "pending",
+                  "load": "pending"
+                }
+              }
+            }
+          }
+        },
+        {
+          "command": {
+            "op": "start",
+            "run_id": "B",
+            "step_id": "load"
+          },
+          "receipt": {
+            "status": "running"
+          },
+          "state": {
+            "dispatches": {
+              "A": 1,
+              "B": 0
+            },
+            "machines": {
+              "A": "LINK_LOST",
+              "B": "ARMED"
+            },
+            "owners": {
+              "machine:loader": {
+                "run_id": "B",
+                "step_id": "load"
+              },
+              "resource:fixture": {
+                "run_id": "B",
+                "step_id": "load"
+              }
+            },
+            "runs": {
+              "A": {
+                "event_count": 4,
+                "physical_verification": "not_evaluated",
+                "ready_steps": [],
+                "status": "failed",
+                "steps": {
+                  "finish": "pending",
+                  "inspect": "pending",
+                  "load": "failed"
+                }
+              },
+              "B": {
+                "event_count": 1,
+                "physical_verification": "not_evaluated",
+                "ready_steps": [],
+                "status": "running",
+                "steps": {
+                  "finish": "pending",
+                  "inspect": "pending",
+                  "load": "running"
+                }
+              }
+            }
+          }
+        },
+        {
+          "command": {
+            "op": "submit",
+            "run_id": "B",
+            "step_id": "load",
+            "submission": {
+              "acknowledged": true,
+              "actor": "test fixture",
+              "batches": [],
+              "confirmed_preconditions": [
+                "ready"
+              ],
+              "evidence": [
+                {
+                  "applicability": null,
+                  "basis": "illustrative",
+                  "effective_at": null,
+                  "locator": "test-only",
+                  "published_at": null,
+                  "publisher": "test harness",
+                  "rationale": "Software fixture only.",
+                  "retrieved_at": "2026-01-01T00:00:00Z",
+                  "source_id": "dispatch",
+                  "title": "Unit test fixture",
+                  "uncertainty": null,
+                  "undated_reason": "Synthetic test data exercising provenance checks.",
+                  "url": null
+                }
+              ],
+              "observations": [],
+              "reading_evidence": {
+                "temperature": [
+                  "dispatch"
+                ]
+              },
+              "readings": {
+                "temperature": {
+                  "calibration": null,
+                  "instrument": "test-only",
+                  "resolution": 0.01,
+                  "uncertainty": 0.1,
+                  "unit": "K",
+                  "value": 293.15
+                }
+              },
+              "submission_id": "dispatch"
+            }
+          },
+          "receipt": {
+            "feedback_sequence": null,
+            "findings": [
+              "Machine action status; not proof of chemical transformation."
+            ],
+            "machine": {
+              "action_id": "position",
+              "command_seq": 1,
+              "feedback_source": "simulated",
+              "package_sha256": "4cce123edc2d841f243530628376a18202acfd604995ec5c3d6dcb8838ef8fbe",
+              "reason": null,
+              "status": "running"
+            },
+            "provenance": "simulated",
+            "status": "unknown"
+          },
+          "state": {
+            "dispatches": {
+              "A": 1,
+              "B": 1
+            },
+            "machines": {
+              "A": "LINK_LOST",
+              "B": "ARMED"
+            },
+            "owners": {
+              "machine:loader": {
+                "run_id": "B",
+                "step_id": "load"
+              },
+              "resource:fixture": {
+                "run_id": "B",
+                "step_id": "load"
+              }
+            },
+            "runs": {
+              "A": {
+                "event_count": 4,
+                "physical_verification": "not_evaluated",
+                "ready_steps": [],
+                "status": "failed",
+                "steps": {
+                  "finish": "pending",
+                  "inspect": "pending",
+                  "load": "failed"
+                }
+              },
+              "B": {
+                "event_count": 2,
+                "physical_verification": "not_evaluated",
+                "ready_steps": [],
+                "status": "running",
+                "steps": {
+                  "finish": "pending",
+                  "inspect": "pending",
+                  "load": "running"
+                }
+              }
+            }
+          }
+        },
+        {
+          "command": {
+            "op": "cancel",
+            "run_id": "B",
+            "step_id": "load"
+          },
+          "receipt": {
+            "status": "cancelled"
+          },
+          "state": {
+            "dispatches": {
+              "A": 1,
+              "B": 1
+            },
+            "machines": {
+              "A": "LINK_LOST",
+              "B": "HOLD"
+            },
+            "owners": {
+              "machine:loader": {
+                "run_id": "B",
+                "step_id": "load"
+              },
+              "resource:fixture": {
+                "run_id": "B",
+                "step_id": "load"
+              }
+            },
+            "runs": {
+              "A": {
+                "event_count": 4,
+                "physical_verification": "not_evaluated",
+                "ready_steps": [],
+                "status": "failed",
+                "steps": {
+                  "finish": "pending",
+                  "inspect": "pending",
+                  "load": "failed"
+                }
+              },
+              "B": {
+                "event_count": 3,
+                "physical_verification": "not_evaluated",
+                "ready_steps": [],
+                "status": "cancelled",
+                "steps": {
+                  "finish": "pending",
+                  "inspect": "pending",
+                  "load": "cancelled"
+                }
+              }
+            }
+          }
+        },
+        {
+          "command": {
+            "op": "reconcile",
+            "run_id": "B",
+            "step_id": "load",
+            "submission": {
+              "acknowledged": true,
+              "actor": "test fixture",
+              "batches": [],
+              "confirmed_preconditions": [
+                "ready"
+              ],
+              "evidence": [
+                {
+                  "applicability": null,
+                  "basis": "measured",
+                  "effective_at": null,
+                  "locator": "test-only",
+                  "published_at": null,
+                  "publisher": "test harness",
+                  "rationale": "Software fixture only.",
+                  "retrieved_at": "2026-01-01T00:00:00Z",
+                  "source_id": "release-B",
+                  "title": "Unit test fixture",
+                  "uncertainty": null,
+                  "undated_reason": "Synthetic test data exercising provenance checks.",
+                  "url": null
+                }
+              ],
+              "observations": [],
+              "reading_evidence": {},
+              "readings": {},
+              "submission_id": "release-B"
+            }
+          },
+          "receipt": {
+            "event": "resources_released"
+          },
+          "state": {
+            "dispatches": {
+              "A": 1,
+              "B": 1
+            },
+            "machines": {
+              "A": "LINK_LOST",
+              "B": "HOLD"
+            },
+            "owners": {},
+            "runs": {
+              "A": {
+                "event_count": 4,
+                "physical_verification": "not_evaluated",
+                "ready_steps": [],
+                "status": "failed",
+                "steps": {
+                  "finish": "pending",
+                  "inspect": "pending",
+                  "load": "failed"
+                }
+              },
+              "B": {
+                "event_count": 4,
+                "physical_verification": "not_evaluated",
+                "ready_steps": [],
+                "status": "cancelled",
+                "steps": {
+                  "finish": "pending",
+                  "inspect": "pending",
+                  "load": "cancelled"
+                }
+              }
+            }
+          }
+        },
+        {
+          "command": {
+            "op": "reconcile",
+            "run_id": "B",
+            "step_id": "load",
+            "submission": {
+              "acknowledged": true,
+              "actor": "test fixture",
+              "batches": [],
+              "confirmed_preconditions": [
+                "ready"
+              ],
+              "evidence": [
+                {
+                  "applicability": null,
+                  "basis": "measured",
+                  "effective_at": null,
+                  "locator": "test-only",
+                  "published_at": null,
+                  "publisher": "test harness",
+                  "rationale": "Software fixture only.",
+                  "retrieved_at": "2026-01-01T00:00:00Z",
+                  "source_id": "release-B",
+                  "title": "Unit test fixture",
+                  "uncertainty": null,
+                  "undated_reason": "Synthetic test data exercising provenance checks.",
+                  "url": null
+                }
+              ],
+              "observations": [],
+              "reading_evidence": {},
+              "readings": {},
+              "submission_id": "release-B"
+            }
+          },
+          "receipt": {
+            "event": "resources_released"
+          },
+          "state": {
+            "dispatches": {
+              "A": 1,
+              "B": 1
+            },
+            "machines": {
+              "A": "LINK_LOST",
+              "B": "HOLD"
+            },
+            "owners": {},
+            "runs": {
+              "A": {
+                "event_count": 4,
+                "physical_verification": "not_evaluated",
+                "ready_steps": [],
+                "status": "failed",
+                "steps": {
+                  "finish": "pending",
+                  "inspect": "pending",
+                  "load": "failed"
+                }
+              },
+              "B": {
+                "event_count": 4,
+                "physical_verification": "not_evaluated",
+                "ready_steps": [],
+                "status": "cancelled",
+                "steps": {
+                  "finish": "pending",
+                  "inspect": "pending",
+                  "load": "cancelled"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "exact-aliquot",
+      "opening": {
+        "agitated": [],
+        "applied": [],
+        "capacity_g": {
+          "sample": "3/2",
+          "supply": "60"
+        },
+        "contents_g": {
+          "sample": {},
+          "supply": {
+            "mica": "2",
+            "ochre": "1"
+          }
+        },
+        "totals_g": {
+          "mica": "2",
+          "ochre": "1"
+        }
+      },
+      "steps": [
+        {
+          "command": {
+            "mass_g": 4.0,
+            "op": "apply",
+            "phase_id": "overdraw",
+            "source": "supply",
+            "stream_id": "aliquot",
+            "target": "sample"
+          },
+          "receipt": {
+            "code": "insufficient_stock",
+            "status": "rejected"
+          },
+          "state": {
+            "agitated": [],
+            "applied": [],
+            "capacity_g": {
+              "sample": "3/2",
+              "supply": "60"
+            },
+            "contents_g": {
+              "sample": {},
+              "supply": {
+                "mica": "2",
+                "ochre": "1"
+              }
+            },
+            "totals_g": {
+              "mica": "2",
+              "ochre": "1"
+            }
+          }
+        },
+        {
+          "command": {
+            "mass_g": 1.0,
+            "op": "apply",
+            "phase_id": "split",
+            "source": "supply",
+            "stream_id": "aliquot",
+            "target": "sample"
+          },
+          "receipt": {
+            "phase_id": "split",
+            "status": "accepted"
+          },
+          "state": {
+            "agitated": [],
+            "applied": [
+              "split"
+            ],
+            "capacity_g": {
+              "sample": "3/2",
+              "supply": "60"
+            },
+            "contents_g": {
+              "sample": {
+                "mica": "2/3",
+                "ochre": "1/3"
+              },
+              "supply": {
+                "mica": "4/3",
+                "ochre": "2/3"
+              }
+            },
+            "totals_g": {
+              "mica": "2",
+              "ochre": "1"
+            }
+          }
+        },
+        {
+          "command": {
+            "mass_g": 1.0,
+            "op": "apply",
+            "phase_id": "split",
+            "source": "supply",
+            "stream_id": "aliquot",
+            "target": "sample"
+          },
+          "receipt": {
+            "phase_id": "split",
+            "status": "accepted"
+          },
+          "state": {
+            "agitated": [],
+            "applied": [
+              "split"
+            ],
+            "capacity_g": {
+              "sample": "3/2",
+              "supply": "60"
+            },
+            "contents_g": {
+              "sample": {
+                "mica": "2/3",
+                "ochre": "1/3"
+              },
+              "supply": {
+                "mica": "4/3",
+                "ochre": "2/3"
+              }
+            },
+            "totals_g": {
+              "mica": "2",
+              "ochre": "1"
+            }
+          }
+        },
+        {
+          "command": {
+            "mass_g": 1.0,
+            "op": "apply",
+            "phase_id": "overflow",
+            "source": "supply",
+            "stream_id": "aliquot",
+            "target": "sample"
+          },
+          "receipt": {
+            "code": "capacity_exceeded",
+            "status": "rejected"
+          },
+          "state": {
+            "agitated": [],
+            "applied": [
+              "split"
+            ],
+            "capacity_g": {
+              "sample": "3/2",
+              "supply": "60"
+            },
+            "contents_g": {
+              "sample": {
+                "mica": "2/3",
+                "ochre": "1/3"
+              },
+              "supply": {
+                "mica": "4/3",
+                "ochre": "2/3"
+              }
+            },
+            "totals_g": {
+              "mica": "2",
+              "ochre": "1"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "complete",
+      "opening": {
+        "batches": {},
+        "event_count": 0,
+        "inventory": {
+          "agitated": [],
+          "applied": [],
+          "capacity_g": {
+            "bicarbonate-dose": "3",
+            "reaction-bowl": "65",
+            "vinegar-dose": "60"
+          },
+          "contents_g": {
+            "bicarbonate-dose": {
+              "bicarbonate": "2"
+            },
+            "reaction-bowl": {},
+            "vinegar-dose": {
+              "vinegar": "50"
+            }
+          },
+          "totals_g": {
+            "bicarbonate": "2",
+            "vinegar": "50"
+          }
+        },
+        "owners": {},
+        "phases": [
+          {
+            "action_id": "phase-00",
+            "after": [],
+            "before": [],
+            "label": "Prepared charges: 50 g vinegar and 2 g bicarbonate",
+            "parameters": {},
+            "phase_id": "phase-00",
+            "step_id": "prepare"
+          },
+          {
+            "action_id": "phase-04",
+            "after": [],
+            "before": [],
+            "label": "Transfer 50 g vinegar into the bowl",
+            "parameters": {},
+            "phase_id": "phase-04",
+            "step_id": "inputs",
+            "transfer": {
+              "mass_g": 50.0,
+              "source": "vinegar-dose",
+              "stream_id": "vinegar",
+              "target": "reaction-bowl"
+            }
+          },
+          {
+            "action_id": "phase-08",
+            "after": [],
+            "before": [],
+            "label": "Record the declared pre-reaction mass (synthetic)",
+            "parameters": {},
+            "phase_id": "phase-08",
+            "step_id": "before"
+          },
+          {
+            "action_id": "phase-12",
+            "after": [],
+            "before": [],
+            "label": "Transfer 2 g bicarbonate into the bowl",
+            "parameters": {},
+            "phase_id": "phase-12",
+            "step_id": "mix",
+            "transfer": {
+              "mass_g": 2.0,
+              "source": "bicarbonate-dose",
+              "stream_id": "solid",
+              "target": "reaction-bowl"
+            }
+          },
+          {
+            "action_id": "phase-25",
+            "after": [],
+            "before": [],
+            "label": "Record synthetic final mass; reaction dynamics unsupported",
+            "parameters": {},
+            "phase_id": "phase-25",
+            "step_id": "after"
+          },
+          {
+            "action_id": "phase-26",
+            "after": [],
+            "before": [],
+            "label": "Compare original prediction with synthetic observation",
+            "parameters": {},
+            "phase_id": "phase-26",
+            "step_id": "record"
+          }
+        ],
+        "physical_verification": "not_evaluated",
+        "plan_sha256": "00c94ee8a1895ed56a8bb442c3c7a39896105e824e361188c0a7915b4cd74ae2",
+        "ready_steps": [
+          "prepare"
+        ],
+        "request_sha256": "946b9b70df3ec8dad0de334bc57b69caa4383e70dad23d6aa71abebb5c4f17c1",
+        "resources_per_step": [
+          "fixture"
+        ],
+        "status": "running",
+        "steps": {
+          "after": "pending",
+          "before": "pending",
+          "inputs": "pending",
+          "mix": "pending",
+          "prepare": "pending",
+          "record": "pending"
+        },
+        "verification_mode": "legacy-unverified"
+      },
+      "steps": [
+        {
+          "command": {
+            "op": "start",
+            "step_id": "prepare"
+          },
+          "receipt": {
+            "status": "running"
+          },
+          "state": {
+            "batches": {},
+            "event_count": 1,
+            "inventory": {
+              "agitated": [],
+              "applied": [],
+              "capacity_g": {
+                "bicarbonate-dose": "3",
+                "reaction-bowl": "65",
+                "vinegar-dose": "60"
+              },
+              "contents_g": {
+                "bicarbonate-dose": {
+                  "bicarbonate": "2"
+                },
+                "reaction-bowl": {},
+                "vinegar-dose": {
+                  "vinegar": "50"
+                }
+              },
+              "totals_g": {
+                "bicarbonate": "2",
+                "vinegar": "50"
+              }
+            },
+            "owners": {
+              "resource:fixture": {
+                "run_id": "complete",
+                "step_id": "prepare"
+              }
+            },
+            "physical_verification": "not_evaluated",
+            "ready_steps": [],
+            "status": "running",
+            "steps": {
+              "after": "pending",
+              "before": "pending",
+              "inputs": "pending",
+              "mix": "pending",
+              "prepare": "running",
+              "record": "pending"
+            }
+          }
+        },
+        {
+          "command": {
+            "op": "submit",
+            "step_id": "prepare",
+            "submission": {
+              "acknowledged": true,
+              "actor": "explicit synthetic software fixture",
+              "batches": [
+                {
+                  "batch_id": "solid-lot",
+                  "evidence_ids": [
+                    "synthetic-prepare"
+                  ],
+                  "parent_batch_ids": [],
+                  "quantity": {
+                    "calibration": null,
+                    "instrument": "synthetic lot fixture",
+                    "resolution": 0.01,
+                    "uncertainty": 0.0,
+                    "unit": "g",
+                    "value": 2.0
+                  },
+                  "stream_id": "solid"
+                }
+              ],
+              "confirmed_preconditions": [],
+              "evidence": [
+                {
+                  "applicability": null,
+                  "basis": "illustrative",
+                  "effective_at": null,
+                  "locator": null,
+                  "published_at": null,
+                  "publisher": null,
+                  "rationale": "Software demonstration only; no physical experiment was performed.",
+                  "retrieved_at": null,
+                  "source_id": "synthetic-prepare",
+                  "title": "Synthetic process runtime scenario",
+                  "uncertainty": null,
+                  "undated_reason": null,
+                  "url": null
+                }
+              ],
+              "observations": [],
+              "reading_evidence": {
+                "acid": [
+                  "synthetic-prepare"
+                ],
+                "ambient_temperature": [
+                  "synthetic-prepare"
+                ],
+                "bicarbonate": [
+                  "synthetic-prepare"
+                ]
+              },
+              "readings": {
+                "acid": {
+                  "calibration": null,
+                  "instrument": "synthetic input fixture",
+                  "resolution": 0.001,
+                  "uncertainty": 0.001,
+                  "unit": "g",
+                  "value": 2.5
+                },
+                "ambient_temperature": {
+                  "calibration": null,
+                  "instrument": "synthetic condition fixture",
+                  "resolution": 0.01,
+                  "uncertainty": 0.0,
+                  "unit": "degC",
+                  "value": 24.0
+                },
+                "bicarbonate": {
+                  "calibration": null,
+                  "instrument": "synthetic input fixture",
+                  "resolution": 0.001,
+                  "uncertainty": 0.001,
+                  "unit": "g",
+                  "value": 2.0
+                }
+              },
+              "submission_id": "prepare-dispatch"
+            }
+          },
+          "receipt": {
+            "feedback_sequence": null,
+            "findings": [
+              "Machine action status; not proof of chemical transformation."
+            ],
+            "machine": {
+              "action_id": "phase-00",
+              "command_seq": 1,
+              "feedback_source": "simulated",
+              "package_sha256": "0935b2b09e0733a906acb7e568b0ddc8e69bfef7370ce8960f1f794f960be410",
+              "reason": null,
+              "status": "running"
+            },
+            "provenance": "simulated",
+            "status": "unknown"
+          },
+          "state": {
+            "batches": {},
+            "event_count": 2,
+            "inventory": {
+              "agitated": [],
+              "applied": [],
+              "capacity_g": {
+                "bicarbonate-dose": "3",
+                "reaction-bowl": "65",
+                "vinegar-dose": "60"
+              },
+              "contents_g": {
+                "bicarbonate-dose": {
+                  "bicarbonate": "2"
+                },
+                "reaction-bowl": {},
+                "vinegar-dose": {
+                  "vinegar": "50"
+                }
+              },
+              "totals_g": {
+                "bicarbonate": "2",
+                "vinegar": "50"
+              }
+            },
+            "owners": {
+              "resource:fixture": {
+                "run_id": "complete",
+                "step_id": "prepare"
+              }
+            },
+            "physical_verification": "not_evaluated",
+            "ready_steps": [],
+            "status": "running",
+            "steps": {
+              "after": "pending",
+              "before": "pending",
+              "inputs": "pending",
+              "mix": "pending",
+              "prepare": "running",
+              "record": "pending"
+            }
+          }
+        },
+        {
+          "command": {
+            "advance_s": 0.2,
+            "op": "submit",
+            "step_id": "prepare",
+            "submission": {
+              "acknowledged": true,
+              "actor": "explicit synthetic software fixture",
+              "batches": [
+                {
+                  "batch_id": "solid-lot",
+                  "evidence_ids": [
+                    "synthetic-prepare"
+                  ],
+                  "parent_batch_ids": [],
+                  "quantity": {
+                    "calibration": null,
+                    "instrument": "synthetic lot fixture",
+                    "resolution": 0.01,
+                    "uncertainty": 0.0,
+                    "unit": "g",
+                    "value": 2.0
+                  },
+                  "stream_id": "solid"
+                }
+              ],
+              "confirmed_preconditions": [],
+              "evidence": [
+                {
+                  "applicability": null,
+                  "basis": "illustrative",
+                  "effective_at": null,
+                  "locator": null,
+                  "published_at": null,
+                  "publisher": null,
+                  "rationale": "Software demonstration only; no physical experiment was performed.",
+                  "retrieved_at": null,
+                  "source_id": "synthetic-prepare",
+                  "title": "Synthetic process runtime scenario",
+                  "uncertainty": null,
+                  "undated_reason": null,
+                  "url": null
+                }
+              ],
+              "observations": [],
+              "reading_evidence": {
+                "acid": [
+                  "synthetic-prepare"
+                ],
+                "ambient_temperature": [
+                  "synthetic-prepare"
+                ],
+                "bicarbonate": [
+                  "synthetic-prepare"
+                ]
+              },
+              "readings": {
+                "acid": {
+                  "calibration": null,
+                  "instrument": "synthetic input fixture",
+                  "resolution": 0.001,
+                  "uncertainty": 0.001,
+                  "unit": "g",
+                  "value": 2.5
+                },
+                "ambient_temperature": {
+                  "calibration": null,
+                  "instrument": "synthetic condition fixture",
+                  "resolution": 0.01,
+                  "uncertainty": 0.0,
+                  "unit": "degC",
+                  "value": 24.0
+                },
+                "bicarbonate": {
+                  "calibration": null,
+                  "instrument": "synthetic input fixture",
+                  "resolution": 0.001,
+                  "uncertainty": 0.001,
+                  "unit": "g",
+                  "value": 2.0
+                }
+              },
+              "submission_id": "prepare-poll"
+            }
+          },
+          "receipt": {
+            "feedback_sequence": 13,
+            "findings": [],
+            "machine": {
+              "action_id": "phase-00",
+              "command_seq": 1,
+              "feedback_source": "simulated",
+              "package_sha256": "0935b2b09e0733a906acb7e568b0ddc8e69bfef7370ce8960f1f794f960be410",
+              "reason": "feedback_criteria_satisfied",
+              "status": "completed"
+            },
+            "provenance": "simulated",
+            "status": "completed"
+          },
+          "state": {
+            "batches": {
+              "solid-lot": {
+                "batch_id": "solid-lot",
+                "evidence_ids": [
+                  "synthetic-prepare"
+                ],
+                "operation_id": "solid-feed",
+                "parent_batch_ids": [],
+                "provenance": "simulated",
+                "quantity": {
+                  "calibration": null,
+                  "instrument": "synthetic lot fixture",
+                  "resolution": 0.01,
+                  "uncertainty": 0.0,
+                  "unit": "g",
+                  "value": 2.0
+                },
+                "step_id": "prepare",
+                "stream_id": "solid"
+              }
+            },
+            "event_count": 4,
+            "inventory": {
+              "agitated": [],
+              "applied": [
+                "phase-00"
+              ],
+              "capacity_g": {
+                "bicarbonate-dose": "3",
+                "reaction-bowl": "65",
+                "vinegar-dose": "60"
+              },
+              "contents_g": {
+                "bicarbonate-dose": {
+                  "bicarbonate": "2"
+                },
+                "reaction-bowl": {},
+                "vinegar-dose": {
+                  "vinegar": "50"
+                }
+              },
+              "totals_g": {
+                "bicarbonate": "2",
+                "vinegar": "50"
+              }
+            },
+            "owners": {},
+            "physical_verification": "not_evaluated",
+            "ready_steps": [
+              "inputs"
+            ],
+            "status": "running",
+            "steps": {
+              "after": "pending",
+              "before": "pending",
+              "inputs": "pending",
+              "mix": "pending",
+              "prepare": "completed",
+              "record": "pending"
+            }
+          }
+        },
+        {
+          "command": {
+            "op": "start",
+            "step_id": "inputs"
+          },
+          "receipt": {
+            "status": "running"
+          },
+          "state": {
+            "batches": {
+              "solid-lot": {
+                "batch_id": "solid-lot",
+                "evidence_ids": [
+                  "synthetic-prepare"
+                ],
+                "operation_id": "solid-feed",
+                "parent_batch_ids": [],
+                "provenance": "simulated",
+                "quantity": {
+                  "calibration": null,
+                  "instrument": "synthetic lot fixture",
+                  "resolution": 0.01,
+                  "uncertainty": 0.0,
+                  "unit": "g",
+                  "value": 2.0
+                },
+                "step_id": "prepare",
+                "stream_id": "solid"
+              }
+            },
+            "event_count": 5,
+            "inventory": {
+              "agitated": [],
+              "applied": [
+                "phase-00"
+              ],
+              "capacity_g": {
+                "bicarbonate-dose": "3",
+                "reaction-bowl": "65",
+                "vinegar-dose": "60"
+              },
+              "contents_g": {
+                "bicarbonate-dose": {
+                  "bicarbonate": "2"
+                },
+                "reaction-bowl": {},
+                "vinegar-dose": {
+                  "vinegar": "50"
+                }
+              },
+              "totals_g": {
+                "bicarbonate": "2",
+                "vinegar": "50"
+              }
+            },
+            "owners": {
+              "resource:fixture": {
+                "run_id": "complete",
+                "step_id": "inputs"
+              }
+            },
+            "physical_verification": "not_evaluated",
+            "ready_steps": [],
+            "status": "running",
+            "steps": {
+              "after": "pending",
+              "before": "pending",
+              "inputs": "running",
+              "mix": "pending",
+              "prepare": "completed",
+              "record": "pending"
+            }
+          }
+        },
+        {
+          "command": {
+            "op": "submit",
+            "step_id": "inputs",
+            "submission": {
+              "acknowledged": true,
+              "actor": "explicit synthetic software fixture",
+              "batches": [
+                {
+                  "batch_id": "vinegar-lot",
+                  "evidence_ids": [
+                    "synthetic-inputs"
+                  ],
+                  "parent_batch_ids": [],
+                  "quantity": {
+                    "calibration": null,
+                    "instrument": "synthetic lot fixture",
+                    "resolution": 0.01,
+                    "uncertainty": 0.0,
+                    "unit": "mL",
+                    "value": 50.0
+                  },
+                  "stream_id": "vinegar"
+                }
+              ],
+              "confirmed_preconditions": [],
+              "evidence": [
+                {
+                  "applicability": null,
+                  "basis": "illustrative",
+                  "effective_at": null,
+                  "locator": null,
+                  "published_at": null,
+                  "publisher": null,
+                  "rationale": "Software demonstration only; no physical experiment was performed.",
+                  "retrieved_at": null,
+                  "source_id": "synthetic-inputs",
+                  "title": "Synthetic process runtime scenario",
+                  "uncertainty": null,
+                  "undated_reason": null,
+                  "url": null
+                }
+              ],
+              "observations": [],
+              "reading_evidence": {},
+              "readings": {},
+              "submission_id": "inputs-dispatch"
+            }
+          },
+          "receipt": {
+            "feedback_sequence": null,
+            "findings": [
+              "Machine action status; not proof of chemical transformation."
+            ],
+            "machine": {
+              "action_id": "phase-04",
+              "command_seq": 12,
+              "feedback_source": "simulated",
+              "package_sha256": "0935b2b09e0733a906acb7e568b0ddc8e69bfef7370ce8960f1f794f960be410",
+              "reason": null,
+              "status": "running"
+            },
+            "provenance": "simulated",
+            "status": "unknown"
+          },
+          "state": {
+            "batches": {
+              "solid-lot": {
+                "batch_id": "solid-lot",
+                "evidence_ids": [
+                  "synthetic-prepare"
+                ],
+                "operation_id": "solid-feed",
+                "parent_batch_ids": [],
+                "provenance": "simulated",
+                "quantity": {
+                  "calibration": null,
+                  "instrument": "synthetic lot fixture",
+                  "resolution": 0.01,
+                  "uncertainty": 0.0,
+                  "unit": "g",
+                  "value": 2.0
+                },
+                "step_id": "prepare",
+                "stream_id": "solid"
+              }
+            },
+            "event_count": 6,
+            "inventory": {
+              "agitated": [],
+              "applied": [
+                "phase-00"
+              ],
+              "capacity_g": {
+                "bicarbonate-dose": "3",
+                "reaction-bowl": "65",
+                "vinegar-dose": "60"
+              },
+              "contents_g": {
+                "bicarbonate-dose": {
+                  "bicarbonate": "2"
+                },
+                "reaction-bowl": {},
+                "vinegar-dose": {
+                  "vinegar": "50"
+                }
+              },
+              "totals_g": {
+                "bicarbonate": "2",
+                "vinegar": "50"
+              }
+            },
+            "owners": {
+              "resource:fixture": {
+                "run_id": "complete",
+                "step_id": "inputs"
+              }
+            },
+            "physical_verification": "not_evaluated",
+            "ready_steps": [],
+            "status": "running",
+            "steps": {
+              "after": "pending",
+              "before": "pending",
+              "inputs": "running",
+              "mix": "pending",
+              "prepare": "completed",
+              "record": "pending"
+            }
+          }
+        },
+        {
+          "command": {
+            "advance_s": 0.2,
+            "op": "submit",
+            "step_id": "inputs",
+            "submission": {
+              "acknowledged": true,
+              "actor": "explicit synthetic software fixture",
+              "batches": [
+                {
+                  "batch_id": "vinegar-lot",
+                  "evidence_ids": [
+                    "synthetic-inputs"
+                  ],
+                  "parent_batch_ids": [],
+                  "quantity": {
+                    "calibration": null,
+                    "instrument": "synthetic lot fixture",
+                    "resolution": 0.01,
+                    "uncertainty": 0.0,
+                    "unit": "mL",
+                    "value": 50.0
+                  },
+                  "stream_id": "vinegar"
+                }
+              ],
+              "confirmed_preconditions": [],
+              "evidence": [
+                {
+                  "applicability": null,
+                  "basis": "illustrative",
+                  "effective_at": null,
+                  "locator": null,
+                  "published_at": null,
+                  "publisher": null,
+                  "rationale": "Software demonstration only; no physical experiment was performed.",
+                  "retrieved_at": null,
+                  "source_id": "synthetic-inputs",
+                  "title": "Synthetic process runtime scenario",
+                  "uncertainty": null,
+                  "undated_reason": null,
+                  "url": null
+                }
+              ],
+              "observations": [],
+              "reading_evidence": {},
+              "readings": {},
+              "submission_id": "inputs-poll"
+            }
+          },
+          "receipt": {
+            "feedback_sequence": 45,
+            "findings": [],
+            "machine": {
+              "action_id": "phase-04",
+              "command_seq": 12,
+              "feedback_source": "simulated",
+              "package_sha256": "0935b2b09e0733a906acb7e568b0ddc8e69bfef7370ce8960f1f794f960be410",
+              "reason": "feedback_criteria_satisfied",
+              "status": "completed"
+            },
+            "provenance": "simulated",
+            "status": "completed"
+          },
+          "state": {
+            "batches": {
+              "solid-lot": {
+                "batch_id": "solid-lot",
+                "evidence_ids": [
+                  "synthetic-prepare"
+                ],
+                "operation_id": "solid-feed",
+                "parent_batch_ids": [],
+                "provenance": "simulated",
+                "quantity": {
+                  "calibration": null,
+                  "instrument": "synthetic lot fixture",
+                  "resolution": 0.01,
+                  "uncertainty": 0.0,
+                  "unit": "g",
+                  "value": 2.0
+                },
+                "step_id": "prepare",
+                "stream_id": "solid"
+              },
+              "vinegar-lot": {
+                "batch_id": "vinegar-lot",
+                "evidence_ids": [
+                  "synthetic-inputs"
+                ],
+                "operation_id": "vinegar-feed",
+                "parent_batch_ids": [],
+                "provenance": "simulated",
+                "quantity": {
+                  "calibration": null,
+                  "instrument": "synthetic lot fixture",
+                  "resolution": 0.01,
+                  "uncertainty": 0.0,
+                  "unit": "mL",
+                  "value": 50.0
+                },
+                "step_id": "inputs",
+                "stream_id": "vinegar"
+              }
+            },
+            "event_count": 8,
+            "inventory": {
+              "agitated": [],
+              "applied": [
+                "phase-00",
+                "phase-04"
+              ],
+              "capacity_g": {
+                "bicarbonate-dose": "3",
+                "reaction-bowl": "65",
+                "vinegar-dose": "60"
+              },
+              "contents_g": {
+                "bicarbonate-dose": {
+                  "bicarbonate": "2"
+                },
+                "reaction-bowl": {
+                  "vinegar": "50"
+                },
+                "vinegar-dose": {
+                  "vinegar": "0"
+                }
+              },
+              "totals_g": {
+                "bicarbonate": "2",
+                "vinegar": "50"
+              }
+            },
+            "owners": {},
+            "physical_verification": "not_evaluated",
+            "ready_steps": [
+              "before"
+            ],
+            "status": "running",
+            "steps": {
+              "after": "pending",
+              "before": "pending",
+              "inputs": "completed",
+              "mix": "pending",
+              "prepare": "completed",
+              "record": "pending"
+            }
+          }
+        },
+        {
+          "command": {
+            "op": "submit",
+            "step_id": "inputs",
+            "submission": {
+              "acknowledged": true,
+              "actor": "explicit synthetic software fixture",
+              "batches": [
+                {
+                  "batch_id": "vinegar-lot",
+                  "evidence_ids": [
+                    "synthetic-inputs"
+                  ],
+                  "parent_batch_ids": [],
+                  "quantity": {
+                    "calibration": null,
+                    "instrument": "synthetic lot fixture",
+                    "resolution": 0.01,
+                    "uncertainty": 0.0,
+                    "unit": "mL",
+                    "value": 50.0
+                  },
+                  "stream_id": "vinegar"
+                }
+              ],
+              "confirmed_preconditions": [],
+              "evidence": [
+                {
+                  "applicability": null,
+                  "basis": "illustrative",
+                  "effective_at": null,
+                  "locator": null,
+                  "published_at": null,
+                  "publisher": null,
+                  "rationale": "Software demonstration only; no physical experiment was performed.",
+                  "retrieved_at": null,
+                  "source_id": "synthetic-inputs",
+                  "title": "Synthetic process runtime scenario",
+                  "uncertainty": null,
+                  "undated_reason": null,
+                  "url": null
+                }
+              ],
+              "observations": [],
+              "reading_evidence": {},
+              "readings": {},
+              "submission_id": "inputs-poll"
+            }
+          },
+          "receipt": {
+            "feedback_sequence": 45,
+            "findings": [],
+            "machine": {
+              "action_id": "phase-04",
+              "command_seq": 12,
+              "feedback_source": "simulated",
+              "package_sha256": "0935b2b09e0733a906acb7e568b0ddc8e69bfef7370ce8960f1f794f960be410",
+              "reason": "feedback_criteria_satisfied",
+              "status": "completed"
+            },
+            "provenance": "simulated",
+            "status": "completed"
+          },
+          "state": {
+            "batches": {
+              "solid-lot": {
+                "batch_id": "solid-lot",
+                "evidence_ids": [
+                  "synthetic-prepare"
+                ],
+                "operation_id": "solid-feed",
+                "parent_batch_ids": [],
+                "provenance": "simulated",
+                "quantity": {
+                  "calibration": null,
+                  "instrument": "synthetic lot fixture",
+                  "resolution": 0.01,
+                  "uncertainty": 0.0,
+                  "unit": "g",
+                  "value": 2.0
+                },
+                "step_id": "prepare",
+                "stream_id": "solid"
+              },
+              "vinegar-lot": {
+                "batch_id": "vinegar-lot",
+                "evidence_ids": [
+                  "synthetic-inputs"
+                ],
+                "operation_id": "vinegar-feed",
+                "parent_batch_ids": [],
+                "provenance": "simulated",
+                "quantity": {
+                  "calibration": null,
+                  "instrument": "synthetic lot fixture",
+                  "resolution": 0.01,
+                  "uncertainty": 0.0,
+                  "unit": "mL",
+                  "value": 50.0
+                },
+                "step_id": "inputs",
+                "stream_id": "vinegar"
+              }
+            },
+            "event_count": 8,
+            "inventory": {
+              "agitated": [],
+              "applied": [
+                "phase-00",
+                "phase-04"
+              ],
+              "capacity_g": {
+                "bicarbonate-dose": "3",
+                "reaction-bowl": "65",
+                "vinegar-dose": "60"
+              },
+              "contents_g": {
+                "bicarbonate-dose": {
+                  "bicarbonate": "2"
+                },
+                "reaction-bowl": {
+                  "vinegar": "50"
+                },
+                "vinegar-dose": {
+                  "vinegar": "0"
+                }
+              },
+              "totals_g": {
+                "bicarbonate": "2",
+                "vinegar": "50"
+              }
+            },
+            "owners": {},
+            "physical_verification": "not_evaluated",
+            "ready_steps": [
+              "before"
+            ],
+            "status": "running",
+            "steps": {
+              "after": "pending",
+              "before": "pending",
+              "inputs": "completed",
+              "mix": "pending",
+              "prepare": "completed",
+              "record": "pending"
+            }
+          }
+        },
+        {
+          "command": {
+            "op": "submit",
+            "step_id": "inputs",
+            "submission": {
+              "acknowledged": true,
+              "actor": "changed fixture",
+              "batches": [
+                {
+                  "batch_id": "vinegar-lot",
+                  "evidence_ids": [
+                    "synthetic-inputs"
+                  ],
+                  "parent_batch_ids": [],
+                  "quantity": {
+                    "calibration": null,
+                    "instrument": "synthetic lot fixture",
+                    "resolution": 0.01,
+                    "uncertainty": 0.0,
+                    "unit": "mL",
+                    "value": 50.0
+                  },
+                  "stream_id": "vinegar"
+                }
+              ],
+              "confirmed_preconditions": [],
+              "evidence": [
+                {
+                  "applicability": null,
+                  "basis": "illustrative",
+                  "effective_at": null,
+                  "locator": null,
+                  "published_at": null,
+                  "publisher": null,
+                  "rationale": "Software demonstration only; no physical experiment was performed.",
+                  "retrieved_at": null,
+                  "source_id": "synthetic-inputs",
+                  "title": "Synthetic process runtime scenario",
+                  "uncertainty": null,
+                  "undated_reason": null,
+                  "url": null
+                }
+              ],
+              "observations": [],
+              "reading_evidence": {},
+              "readings": {},
+              "submission_id": "inputs-poll"
+            }
+          },
+          "receipt": {
+            "code": "submission_conflict",
+            "status": "rejected"
+          },
+          "state": {
+            "batches": {
+              "solid-lot": {
+                "batch_id": "solid-lot",
+                "evidence_ids": [
+                  "synthetic-prepare"
+                ],
+                "operation_id": "solid-feed",
+                "parent_batch_ids": [],
+                "provenance": "simulated",
+                "quantity": {
+                  "calibration": null,
+                  "instrument": "synthetic lot fixture",
+                  "resolution": 0.01,
+                  "uncertainty": 0.0,
+                  "unit": "g",
+                  "value": 2.0
+                },
+                "step_id": "prepare",
+                "stream_id": "solid"
+              },
+              "vinegar-lot": {
+                "batch_id": "vinegar-lot",
+                "evidence_ids": [
+                  "synthetic-inputs"
+                ],
+                "operation_id": "vinegar-feed",
+                "parent_batch_ids": [],
+                "provenance": "simulated",
+                "quantity": {
+                  "calibration": null,
+                  "instrument": "synthetic lot fixture",
+                  "resolution": 0.01,
+                  "uncertainty": 0.0,
+                  "unit": "mL",
+                  "value": 50.0
+                },
+                "step_id": "inputs",
+                "stream_id": "vinegar"
+              }
+            },
+            "event_count": 8,
+            "inventory": {
+              "agitated": [],
+              "applied": [
+                "phase-00",
+                "phase-04"
+              ],
+              "capacity_g": {
+                "bicarbonate-dose": "3",
+                "reaction-bowl": "65",
+                "vinegar-dose": "60"
+              },
+              "contents_g": {
+                "bicarbonate-dose": {
+                  "bicarbonate": "2"
+                },
+                "reaction-bowl": {
+                  "vinegar": "50"
+                },
+                "vinegar-dose": {
+                  "vinegar": "0"
+                }
+              },
+              "totals_g": {
+                "bicarbonate": "2",
+                "vinegar": "50"
+              }
+            },
+            "owners": {},
+            "physical_verification": "not_evaluated",
+            "ready_steps": [
+              "before"
+            ],
+            "status": "running",
+            "steps": {
+              "after": "pending",
+              "before": "pending",
+              "inputs": "completed",
+              "mix": "pending",
+              "prepare": "completed",
+              "record": "pending"
+            }
+          }
+        },
+        {
+          "command": {
+            "op": "start",
+            "step_id": "before"
+          },
+          "receipt": {
+            "status": "running"
+          },
+          "state": {
+            "batches": {
+              "solid-lot": {
+                "batch_id": "solid-lot",
+                "evidence_ids": [
+                  "synthetic-prepare"
+                ],
+                "operation_id": "solid-feed",
+                "parent_batch_ids": [],
+                "provenance": "simulated",
+                "quantity": {
+                  "calibration": null,
+                  "instrument": "synthetic lot fixture",
+                  "resolution": 0.01,
+                  "uncertainty": 0.0,
+                  "unit": "g",
+                  "value": 2.0
+                },
+                "step_id": "prepare",
+                "stream_id": "solid"
+              },
+              "vinegar-lot": {
+                "batch_id": "vinegar-lot",
+                "evidence_ids": [
+                  "synthetic-inputs"
+                ],
+                "operation_id": "vinegar-feed",
+                "parent_batch_ids": [],
+                "provenance": "simulated",
+                "quantity": {
+                  "calibration": null,
+                  "instrument": "synthetic lot fixture",
+                  "resolution": 0.01,
+                  "uncertainty": 0.0,
+                  "unit": "mL",
+                  "value": 50.0
+                },
+                "step_id": "inputs",
+                "stream_id": "vinegar"
+              }
+            },
+            "event_count": 9,
+            "inventory": {
+              "agitated": [],
+              "applied": [
+                "phase-00",
+                "phase-04"
+              ],
+              "capacity_g": {
+                "bicarbonate-dose": "3",
+                "reaction-bowl": "65",
+                "vinegar-dose": "60"
+              },
+              "contents_g": {
+                "bicarbonate-dose": {
+                  "bicarbonate": "2"
+                },
+                "reaction-bowl": {
+                  "vinegar": "50"
+                },
+                "vinegar-dose": {
+                  "vinegar": "0"
+                }
+              },
+              "totals_g": {
+                "bicarbonate": "2",
+                "vinegar": "50"
+              }
+            },
+            "owners": {
+              "resource:fixture": {
+                "run_id": "complete",
+                "step_id": "before"
+              }
+            },
+            "physical_verification": "not_evaluated",
+            "ready_steps": [],
+            "status": "running",
+            "steps": {
+              "after": "pending",
+              "before": "running",
+              "inputs": "completed",
+              "mix": "pending",
+              "prepare": "completed",
+              "record": "pending"
+            }
+          }
+        },
+        {
+          "command": {
+            "op": "submit",
+            "step_id": "before",
+            "submission": {
+              "acknowledged": true,
+              "actor": "explicit synthetic software fixture",
+              "batches": [],
+              "confirmed_preconditions": [],
+              "evidence": [
+                {
+                  "applicability": null,
+                  "basis": "illustrative",
+                  "effective_at": null,
+                  "locator": null,
+                  "published_at": null,
+                  "publisher": null,
+                  "rationale": "Software demonstration only; no physical experiment was performed.",
+                  "retrieved_at": null,
+                  "source_id": "synthetic-before",
+                  "title": "Synthetic process runtime scenario",
+                  "uncertainty": null,
+                  "undated_reason": null,
+                  "url": null
+                }
+              ],
+              "observations": [],
+              "reading_evidence": {},
+              "readings": {},
+              "submission_id": "before-dispatch"
+            }
+          },
+          "receipt": {
+            "feedback_sequence": null,
+            "findings": [
+              "Machine action status; not proof of chemical transformation."
+            ],
+            "machine": {
+              "action_id": "phase-08",
+              "command_seq": 23,
+              "feedback_source": "simulated",
+              "package_sha256": "0935b2b09e0733a906acb7e568b0ddc8e69bfef7370ce8960f1f794f960be410",
+              "reason": null,
+              "status": "running"
+            },
+            "provenance": "simulated",
+            "status": "unknown"
+          },
+          "state": {
+            "batches": {
+              "solid-lot": {
+                "batch_id": "solid-lot",
+                "evidence_ids": [
+                  "synthetic-prepare"
+                ],
+                "operation_id": "solid-feed",
+                "parent_batch_ids": [],
+                "provenance": "simulated",
+                "quantity": {
+                  "calibration": null,
+                  "instrument": "synthetic lot fixture",
+                  "resolution": 0.01,
+                  "uncertainty": 0.0,
+                  "unit": "g",
+                  "value": 2.0
+                },
+                "step_id": "prepare",
+                "stream_id": "solid"
+              },
+              "vinegar-lot": {
+                "batch_id": "vinegar-lot",
+                "evidence_ids": [
+                  "synthetic-inputs"
+                ],
+                "operation_id": "vinegar-feed",
+                "parent_batch_ids": [],
+                "provenance": "simulated",
+                "quantity": {
+                  "calibration": null,
+                  "instrument": "synthetic lot fixture",
+                  "resolution": 0.01,
+                  "uncertainty": 0.0,
+                  "unit": "mL",
+                  "value": 50.0
+                },
+                "step_id": "inputs",
+                "stream_id": "vinegar"
+              }
+            },
+            "event_count": 10,
+            "inventory": {
+              "agitated": [],
+              "applied": [
+                "phase-00",
+                "phase-04"
+              ],
+              "capacity_g": {
+                "bicarbonate-dose": "3",
+                "reaction-bowl": "65",
+                "vinegar-dose": "60"
+              },
+              "contents_g": {
+                "bicarbonate-dose": {
+                  "bicarbonate": "2"
+                },
+                "reaction-bowl": {
+                  "vinegar": "50"
+                },
+                "vinegar-dose": {
+                  "vinegar": "0"
+                }
+              },
+              "totals_g": {
+                "bicarbonate": "2",
+                "vinegar": "50"
+              }
+            },
+            "owners": {
+              "resource:fixture": {
+                "run_id": "complete",
+                "step_id": "before"
+              }
+            },
+            "physical_verification": "not_evaluated",
+            "ready_steps": [],
+            "status": "running",
+            "steps": {
+              "after": "pending",
+              "before": "running",
+              "inputs": "completed",
+              "mix": "pending",
+              "prepare": "completed",
+              "record": "pending"
+            }
+          }
+        },
+        {
+          "command": {
+            "advance_s": 0.2,
+            "op": "submit",
+            "step_id": "before",
+            "submission": {
+              "acknowledged": true,
+              "actor": "explicit synthetic software fixture",
+              "batches": [],
+              "confirmed_preconditions": [],
+              "evidence": [
+                {
+                  "applicability": null,
+                  "basis": "illustrative",
+                  "effective_at": null,
+                  "locator": null,
+                  "published_at": null,
+                  "publisher": null,
+                  "rationale": "Software demonstration only; no physical experiment was performed.",
+                  "retrieved_at": null,
+                  "source_id": "synthetic-before",
+                  "title": "Synthetic process runtime scenario",
+                  "uncertainty": null,
+                  "undated_reason": null,
+                  "url": null
+                }
+              ],
+              "observations": [],
+              "reading_evidence": {},
+              "readings": {},
+              "submission_id": "before-poll"
+            }
+          },
+          "receipt": {
+            "feedback_sequence": 77,
+            "findings": [],
+            "machine": {
+              "action_id": "phase-08",
+              "command_seq": 23,
+              "feedback_source": "simulated",
+              "package_sha256": "0935b2b09e0733a906acb7e568b0ddc8e69bfef7370ce8960f1f794f960be410",
+              "reason": "feedback_criteria_satisfied",
+              "status": "completed"
+            },
+            "provenance": "simulated",
+            "status": "completed"
+          },
+          "state": {
+            "batches": {
+              "solid-lot": {
+                "batch_id": "solid-lot",
+                "evidence_ids": [
+                  "synthetic-prepare"
+                ],
+                "operation_id": "solid-feed",
+                "parent_batch_ids": [],
+                "provenance": "simulated",
+                "quantity": {
+                  "calibration": null,
+                  "instrument": "synthetic lot fixture",
+                  "resolution": 0.01,
+                  "uncertainty": 0.0,
+                  "unit": "g",
+                  "value": 2.0
+                },
+                "step_id": "prepare",
+                "stream_id": "solid"
+              },
+              "vinegar-lot": {
+                "batch_id": "vinegar-lot",
+                "evidence_ids": [
+                  "synthetic-inputs"
+                ],
+                "operation_id": "vinegar-feed",
+                "parent_batch_ids": [],
+                "provenance": "simulated",
+                "quantity": {
+                  "calibration": null,
+                  "instrument": "synthetic lot fixture",
+                  "resolution": 0.01,
+                  "uncertainty": 0.0,
+                  "unit": "mL",
+                  "value": 50.0
+                },
+                "step_id": "inputs",
+                "stream_id": "vinegar"
+              }
+            },
+            "event_count": 12,
+            "inventory": {
+              "agitated": [],
+              "applied": [
+                "phase-00",
+                "phase-04",
+                "phase-08"
+              ],
+              "capacity_g": {
+                "bicarbonate-dose": "3",
+                "reaction-bowl": "65",
+                "vinegar-dose": "60"
+              },
+              "contents_g": {
+                "bicarbonate-dose": {
+                  "bicarbonate": "2"
+                },
+                "reaction-bowl": {
+                  "vinegar": "50"
+                },
+                "vinegar-dose": {
+                  "vinegar": "0"
+                }
+              },
+              "totals_g": {
+                "bicarbonate": "2",
+                "vinegar": "50"
+              }
+            },
+            "owners": {},
+            "physical_verification": "not_evaluated",
+            "ready_steps": [
+              "mix"
+            ],
+            "status": "running",
+            "steps": {
+              "after": "pending",
+              "before": "completed",
+              "inputs": "completed",
+              "mix": "pending",
+              "prepare": "completed",
+              "record": "pending"
+            }
+          }
+        },
+        {
+          "command": {
+            "op": "start",
+            "step_id": "mix"
+          },
+          "receipt": {
+            "status": "running"
+          },
+          "state": {
+            "batches": {
+              "solid-lot": {
+                "batch_id": "solid-lot",
+                "evidence_ids": [
+                  "synthetic-prepare"
+                ],
+                "operation_id": "solid-feed",
+                "parent_batch_ids": [],
+                "provenance": "simulated",
+                "quantity": {
+                  "calibration": null,
+                  "instrument": "synthetic lot fixture",
+                  "resolution": 0.01,
+                  "uncertainty": 0.0,
+                  "unit": "g",
+                  "value": 2.0
+                },
+                "step_id": "prepare",
+                "stream_id": "solid"
+              },
+              "vinegar-lot": {
+                "batch_id": "vinegar-lot",
+                "evidence_ids": [
+                  "synthetic-inputs"
+                ],
+                "operation_id": "vinegar-feed",
+                "parent_batch_ids": [],
+                "provenance": "simulated",
+                "quantity": {
+                  "calibration": null,
+                  "instrument": "synthetic lot fixture",
+                  "resolution": 0.01,
+                  "uncertainty": 0.0,
+                  "unit": "mL",
+                  "value": 50.0
+                },
+                "step_id": "inputs",
+                "stream_id": "vinegar"
+              }
+            },
+            "event_count": 13,
+            "inventory": {
+              "agitated": [],
+              "applied": [
+                "phase-00",
+                "phase-04",
+                "phase-08"
+              ],
+              "capacity_g": {
+                "bicarbonate-dose": "3",
+                "reaction-bowl": "65",
+                "vinegar-dose": "60"
+              },
+              "contents_g": {
+                "bicarbonate-dose": {
+                  "bicarbonate": "2"
+                },
+                "reaction-bowl": {
+                  "vinegar": "50"
+                },
+                "vinegar-dose": {
+                  "vinegar": "0"
+                }
+              },
+              "totals_g": {
+                "bicarbonate": "2",
+                "vinegar": "50"
+              }
+            },
+            "owners": {
+              "resource:fixture": {
+                "run_id": "complete",
+                "step_id": "mix"
+              }
+            },
+            "physical_verification": "not_evaluated",
+            "ready_steps": [],
+            "status": "running",
+            "steps": {
+              "after": "pending",
+              "before": "completed",
+              "inputs": "completed",
+              "mix": "running",
+              "prepare": "completed",
+              "record": "pending"
+            }
+          }
+        },
+        {
+          "command": {
+            "op": "submit",
+            "step_id": "mix",
+            "submission": {
+              "acknowledged": true,
+              "actor": "explicit synthetic software fixture",
+              "batches": [
+                {
+                  "batch_id": "received-solid",
+                  "evidence_ids": [
+                    "synthetic-mix"
+                  ],
+                  "parent_batch_ids": [
+                    "solid-lot"
+                  ],
+                  "quantity": {
+                    "calibration": null,
+                    "instrument": "synthetic lot fixture",
+                    "resolution": 0.01,
+                    "uncertainty": 0.0,
+                    "unit": "g",
+                    "value": 2.0
+                  },
+                  "stream_id": "solid"
+                }
+              ],
+              "confirmed_preconditions": [],
+              "evidence": [
+                {
+                  "applicability": null,
+                  "basis": "illustrative",
+                  "effective_at": null,
+                  "locator": null,
+                  "published_at": null,
+                  "publisher": null,
+                  "rationale": "Software demonstration only; no physical experiment was performed.",
+                  "retrieved_at": null,
+                  "source_id": "synthetic-mix",
+                  "title": "Synthetic process runtime scenario",
+                  "uncertainty": null,
+                  "undated_reason": null,
+                  "url": null
+                }
+              ],
+              "observations": [],
+              "reading_evidence": {},
+              "readings": {},
+              "submission_id": "mix-dispatch"
+            }
+          },
+          "receipt": {
+            "feedback_sequence": null,
+            "findings": [
+              "Machine action status; not proof of chemical transformation."
+            ],
+            "machine": {
+              "action_id": "phase-12",
+              "command_seq": 34,
+              "feedback_source": "simulated",
+              "package_sha256": "0935b2b09e0733a906acb7e568b0ddc8e69bfef7370ce8960f1f794f960be410",
+              "reason": null,
+              "status": "running"
+            },
+            "provenance": "simulated",
+            "status": "unknown"
+          },
+          "state": {
+            "batches": {
+              "solid-lot": {
+                "batch_id": "solid-lot",
+                "evidence_ids": [
+                  "synthetic-prepare"
+                ],
+                "operation_id": "solid-feed",
+                "parent_batch_ids": [],
+                "provenance": "simulated",
+                "quantity": {
+                  "calibration": null,
+                  "instrument": "synthetic lot fixture",
+                  "resolution": 0.01,
+                  "uncertainty": 0.0,
+                  "unit": "g",
+                  "value": 2.0
+                },
+                "step_id": "prepare",
+                "stream_id": "solid"
+              },
+              "vinegar-lot": {
+                "batch_id": "vinegar-lot",
+                "evidence_ids": [
+                  "synthetic-inputs"
+                ],
+                "operation_id": "vinegar-feed",
+                "parent_batch_ids": [],
+                "provenance": "simulated",
+                "quantity": {
+                  "calibration": null,
+                  "instrument": "synthetic lot fixture",
+                  "resolution": 0.01,
+                  "uncertainty": 0.0,
+                  "unit": "mL",
+                  "value": 50.0
+                },
+                "step_id": "inputs",
+                "stream_id": "vinegar"
+              }
+            },
+            "event_count": 14,
+            "inventory": {
+              "agitated": [],
+              "applied": [
+                "phase-00",
+                "phase-04",
+                "phase-08"
+              ],
+              "capacity_g": {
+                "bicarbonate-dose": "3",
+                "reaction-bowl": "65",
+                "vinegar-dose": "60"
+              },
+              "contents_g": {
+                "bicarbonate-dose": {
+                  "bicarbonate": "2"
+                },
+                "reaction-bowl": {
+                  "vinegar": "50"
+                },
+                "vinegar-dose": {
+                  "vinegar": "0"
+                }
+              },
+              "totals_g": {
+                "bicarbonate": "2",
+                "vinegar": "50"
+              }
+            },
+            "owners": {
+              "resource:fixture": {
+                "run_id": "complete",
+                "step_id": "mix"
+              }
+            },
+            "physical_verification": "not_evaluated",
+            "ready_steps": [],
+            "status": "running",
+            "steps": {
+              "after": "pending",
+              "before": "completed",
+              "inputs": "completed",
+              "mix": "running",
+              "prepare": "completed",
+              "record": "pending"
+            }
+          }
+        },
+        {
+          "command": {
+            "advance_s": 0.2,
+            "op": "submit",
+            "step_id": "mix",
+            "submission": {
+              "acknowledged": true,
+              "actor": "explicit synthetic software fixture",
+              "batches": [
+                {
+                  "batch_id": "received-solid",
+                  "evidence_ids": [
+                    "synthetic-mix"
+                  ],
+                  "parent_batch_ids": [
+                    "solid-lot"
+                  ],
+                  "quantity": {
+                    "calibration": null,
+                    "instrument": "synthetic lot fixture",
+                    "resolution": 0.01,
+                    "uncertainty": 0.0,
+                    "unit": "g",
+                    "value": 2.0
+                  },
+                  "stream_id": "solid"
+                }
+              ],
+              "confirmed_preconditions": [],
+              "evidence": [
+                {
+                  "applicability": null,
+                  "basis": "illustrative",
+                  "effective_at": null,
+                  "locator": null,
+                  "published_at": null,
+                  "publisher": null,
+                  "rationale": "Software demonstration only; no physical experiment was performed.",
+                  "retrieved_at": null,
+                  "source_id": "synthetic-mix",
+                  "title": "Synthetic process runtime scenario",
+                  "uncertainty": null,
+                  "undated_reason": null,
+                  "url": null
+                }
+              ],
+              "observations": [],
+              "reading_evidence": {},
+              "readings": {},
+              "submission_id": "mix-poll"
+            }
+          },
+          "receipt": {
+            "feedback_sequence": 109,
+            "findings": [],
+            "machine": {
+              "action_id": "phase-12",
+              "command_seq": 34,
+              "feedback_source": "simulated",
+              "package_sha256": "0935b2b09e0733a906acb7e568b0ddc8e69bfef7370ce8960f1f794f960be410",
+              "reason": "feedback_criteria_satisfied",
+              "status": "completed"
+            },
+            "provenance": "simulated",
+            "status": "completed"
+          },
+          "state": {
+            "batches": {
+              "received-solid": {
+                "batch_id": "received-solid",
+                "evidence_ids": [
+                  "synthetic-mix"
+                ],
+                "operation_id": "react",
+                "parent_batch_ids": [
+                  "solid-lot"
+                ],
+                "provenance": "simulated",
+                "quantity": {
+                  "calibration": null,
+                  "instrument": "synthetic lot fixture",
+                  "resolution": 0.01,
+                  "uncertainty": 0.0,
+                  "unit": "g",
+                  "value": 2.0
+                },
+                "step_id": "mix",
+                "stream_id": "solid"
+              },
+              "solid-lot": {
+                "batch_id": "solid-lot",
+                "evidence_ids": [
+                  "synthetic-prepare"
+                ],
+                "operation_id": "solid-feed",
+                "parent_batch_ids": [],
+                "provenance": "simulated",
+                "quantity": {
+                  "calibration": null,
+                  "instrument": "synthetic lot fixture",
+                  "resolution": 0.01,
+                  "uncertainty": 0.0,
+                  "unit": "g",
+                  "value": 2.0
+                },
+                "step_id": "prepare",
+                "stream_id": "solid"
+              },
+              "vinegar-lot": {
+                "batch_id": "vinegar-lot",
+                "evidence_ids": [
+                  "synthetic-inputs"
+                ],
+                "operation_id": "vinegar-feed",
+                "parent_batch_ids": [],
+                "provenance": "simulated",
+                "quantity": {
+                  "calibration": null,
+                  "instrument": "synthetic lot fixture",
+                  "resolution": 0.01,
+                  "uncertainty": 0.0,
+                  "unit": "mL",
+                  "value": 50.0
+                },
+                "step_id": "inputs",
+                "stream_id": "vinegar"
+              }
+            },
+            "event_count": 16,
+            "inventory": {
+              "agitated": [],
+              "applied": [
+                "phase-00",
+                "phase-04",
+                "phase-08",
+                "phase-12"
+              ],
+              "capacity_g": {
+                "bicarbonate-dose": "3",
+                "reaction-bowl": "65",
+                "vinegar-dose": "60"
+              },
+              "contents_g": {
+                "bicarbonate-dose": {
+                  "bicarbonate": "0"
+                },
+                "reaction-bowl": {
+                  "bicarbonate": "2",
+                  "vinegar": "50"
+                },
+                "vinegar-dose": {
+                  "vinegar": "0"
+                }
+              },
+              "totals_g": {
+                "bicarbonate": "2",
+                "vinegar": "50"
+              }
+            },
+            "owners": {},
+            "physical_verification": "not_evaluated",
+            "ready_steps": [
+              "after"
+            ],
+            "status": "running",
+            "steps": {
+              "after": "pending",
+              "before": "completed",
+              "inputs": "completed",
+              "mix": "completed",
+              "prepare": "completed",
+              "record": "pending"
+            }
+          }
+        },
+        {
+          "command": {
+            "op": "start",
+            "step_id": "after"
+          },
+          "receipt": {
+            "status": "running"
+          },
+          "state": {
+            "batches": {
+              "received-solid": {
+                "batch_id": "received-solid",
+                "evidence_ids": [
+                  "synthetic-mix"
+                ],
+                "operation_id": "react",
+                "parent_batch_ids": [
+                  "solid-lot"
+                ],
+                "provenance": "simulated",
+                "quantity": {
+                  "calibration": null,
+                  "instrument": "synthetic lot fixture",
+                  "resolution": 0.01,
+                  "uncertainty": 0.0,
+                  "unit": "g",
+                  "value": 2.0
+                },
+                "step_id": "mix",
+                "stream_id": "solid"
+              },
+              "solid-lot": {
+                "batch_id": "solid-lot",
+                "evidence_ids": [
+                  "synthetic-prepare"
+                ],
+                "operation_id": "solid-feed",
+                "parent_batch_ids": [],
+                "provenance": "simulated",
+                "quantity": {
+                  "calibration": null,
+                  "instrument": "synthetic lot fixture",
+                  "resolution": 0.01,
+                  "uncertainty": 0.0,
+                  "unit": "g",
+                  "value": 2.0
+                },
+                "step_id": "prepare",
+                "stream_id": "solid"
+              },
+              "vinegar-lot": {
+                "batch_id": "vinegar-lot",
+                "evidence_ids": [
+                  "synthetic-inputs"
+                ],
+                "operation_id": "vinegar-feed",
+                "parent_batch_ids": [],
+                "provenance": "simulated",
+                "quantity": {
+                  "calibration": null,
+                  "instrument": "synthetic lot fixture",
+                  "resolution": 0.01,
+                  "uncertainty": 0.0,
+                  "unit": "mL",
+                  "value": 50.0
+                },
+                "step_id": "inputs",
+                "stream_id": "vinegar"
+              }
+            },
+            "event_count": 17,
+            "inventory": {
+              "agitated": [],
+              "applied": [
+                "phase-00",
+                "phase-04",
+                "phase-08",
+                "phase-12"
+              ],
+              "capacity_g": {
+                "bicarbonate-dose": "3",
+                "reaction-bowl": "65",
+                "vinegar-dose": "60"
+              },
+              "contents_g": {
+                "bicarbonate-dose": {
+                  "bicarbonate": "0"
+                },
+                "reaction-bowl": {
+                  "bicarbonate": "2",
+                  "vinegar": "50"
+                },
+                "vinegar-dose": {
+                  "vinegar": "0"
+                }
+              },
+              "totals_g": {
+                "bicarbonate": "2",
+                "vinegar": "50"
+              }
+            },
+            "owners": {
+              "resource:fixture": {
+                "run_id": "complete",
+                "step_id": "after"
+              }
+            },
+            "physical_verification": "not_evaluated",
+            "ready_steps": [],
+            "status": "running",
+            "steps": {
+              "after": "running",
+              "before": "completed",
+              "inputs": "completed",
+              "mix": "completed",
+              "prepare": "completed",
+              "record": "pending"
+            }
+          }
+        },
+        {
+          "command": {
+            "op": "submit",
+            "step_id": "after",
+            "submission": {
+              "acknowledged": true,
+              "actor": "explicit synthetic software fixture",
+              "batches": [],
+              "confirmed_preconditions": [],
+              "evidence": [
+                {
+                  "applicability": null,
+                  "basis": "illustrative",
+                  "effective_at": null,
+                  "locator": null,
+                  "published_at": null,
+                  "publisher": null,
+                  "rationale": "Software demonstration only; no physical experiment was performed.",
+                  "retrieved_at": null,
+                  "source_id": "synthetic-after",
+                  "title": "Synthetic process runtime scenario",
+                  "uncertainty": null,
+                  "undated_reason": null,
+                  "url": null
+                }
+              ],
+              "observations": [],
+              "reading_evidence": {},
+              "readings": {},
+              "submission_id": "after-dispatch"
+            }
+          },
+          "receipt": {
+            "feedback_sequence": null,
+            "findings": [
+              "Machine action status; not proof of chemical transformation."
+            ],
+            "machine": {
+              "action_id": "phase-25",
+              "command_seq": 45,
+              "feedback_source": "simulated",
+              "package_sha256": "0935b2b09e0733a906acb7e568b0ddc8e69bfef7370ce8960f1f794f960be410",
+              "reason": null,
+              "status": "running"
+            },
+            "provenance": "simulated",
+            "status": "unknown"
+          },
+          "state": {
+            "batches": {
+              "received-solid": {
+                "batch_id": "received-solid",
+                "evidence_ids": [
+                  "synthetic-mix"
+                ],
+                "operation_id": "react",
+                "parent_batch_ids": [
+                  "solid-lot"
+                ],
+                "provenance": "simulated",
+                "quantity": {
+                  "calibration": null,
+                  "instrument": "synthetic lot fixture",
+                  "resolution": 0.01,
+                  "uncertainty": 0.0,
+                  "unit": "g",
+                  "value": 2.0
+                },
+                "step_id": "mix",
+                "stream_id": "solid"
+              },
+              "solid-lot": {
+                "batch_id": "solid-lot",
+                "evidence_ids": [
+                  "synthetic-prepare"
+                ],
+                "operation_id": "solid-feed",
+                "parent_batch_ids": [],
+                "provenance": "simulated",
+                "quantity": {
+                  "calibration": null,
+                  "instrument": "synthetic lot fixture",
+                  "resolution": 0.01,
+                  "uncertainty": 0.0,
+                  "unit": "g",
+                  "value": 2.0
+                },
+                "step_id": "prepare",
+                "stream_id": "solid"
+              },
+              "vinegar-lot": {
+                "batch_id": "vinegar-lot",
+                "evidence_ids": [
+                  "synthetic-inputs"
+                ],
+                "operation_id": "vinegar-feed",
+                "parent_batch_ids": [],
+                "provenance": "simulated",
+                "quantity": {
+                  "calibration": null,
+                  "instrument": "synthetic lot fixture",
+                  "resolution": 0.01,
+                  "uncertainty": 0.0,
+                  "unit": "mL",
+                  "value": 50.0
+                },
+                "step_id": "inputs",
+                "stream_id": "vinegar"
+              }
+            },
+            "event_count": 18,
+            "inventory": {
+              "agitated": [],
+              "applied": [
+                "phase-00",
+                "phase-04",
+                "phase-08",
+                "phase-12"
+              ],
+              "capacity_g": {
+                "bicarbonate-dose": "3",
+                "reaction-bowl": "65",
+                "vinegar-dose": "60"
+              },
+              "contents_g": {
+                "bicarbonate-dose": {
+                  "bicarbonate": "0"
+                },
+                "reaction-bowl": {
+                  "bicarbonate": "2",
+                  "vinegar": "50"
+                },
+                "vinegar-dose": {
+                  "vinegar": "0"
+                }
+              },
+              "totals_g": {
+                "bicarbonate": "2",
+                "vinegar": "50"
+              }
+            },
+            "owners": {
+              "resource:fixture": {
+                "run_id": "complete",
+                "step_id": "after"
+              }
+            },
+            "physical_verification": "not_evaluated",
+            "ready_steps": [],
+            "status": "running",
+            "steps": {
+              "after": "running",
+              "before": "completed",
+              "inputs": "completed",
+              "mix": "completed",
+              "prepare": "completed",
+              "record": "pending"
+            }
+          }
+        },
+        {
+          "command": {
+            "advance_s": 0.2,
+            "op": "submit",
+            "step_id": "after",
+            "submission": {
+              "acknowledged": true,
+              "actor": "explicit synthetic software fixture",
+              "batches": [],
+              "confirmed_preconditions": [],
+              "evidence": [
+                {
+                  "applicability": null,
+                  "basis": "illustrative",
+                  "effective_at": null,
+                  "locator": null,
+                  "published_at": null,
+                  "publisher": null,
+                  "rationale": "Software demonstration only; no physical experiment was performed.",
+                  "retrieved_at": null,
+                  "source_id": "synthetic-after",
+                  "title": "Synthetic process runtime scenario",
+                  "uncertainty": null,
+                  "undated_reason": null,
+                  "url": null
+                }
+              ],
+              "observations": [],
+              "reading_evidence": {},
+              "readings": {},
+              "submission_id": "after-poll"
+            }
+          },
+          "receipt": {
+            "feedback_sequence": 141,
+            "findings": [],
+            "machine": {
+              "action_id": "phase-25",
+              "command_seq": 45,
+              "feedback_source": "simulated",
+              "package_sha256": "0935b2b09e0733a906acb7e568b0ddc8e69bfef7370ce8960f1f794f960be410",
+              "reason": "feedback_criteria_satisfied",
+              "status": "completed"
+            },
+            "provenance": "simulated",
+            "status": "completed"
+          },
+          "state": {
+            "batches": {
+              "received-solid": {
+                "batch_id": "received-solid",
+                "evidence_ids": [
+                  "synthetic-mix"
+                ],
+                "operation_id": "react",
+                "parent_batch_ids": [
+                  "solid-lot"
+                ],
+                "provenance": "simulated",
+                "quantity": {
+                  "calibration": null,
+                  "instrument": "synthetic lot fixture",
+                  "resolution": 0.01,
+                  "uncertainty": 0.0,
+                  "unit": "g",
+                  "value": 2.0
+                },
+                "step_id": "mix",
+                "stream_id": "solid"
+              },
+              "solid-lot": {
+                "batch_id": "solid-lot",
+                "evidence_ids": [
+                  "synthetic-prepare"
+                ],
+                "operation_id": "solid-feed",
+                "parent_batch_ids": [],
+                "provenance": "simulated",
+                "quantity": {
+                  "calibration": null,
+                  "instrument": "synthetic lot fixture",
+                  "resolution": 0.01,
+                  "uncertainty": 0.0,
+                  "unit": "g",
+                  "value": 2.0
+                },
+                "step_id": "prepare",
+                "stream_id": "solid"
+              },
+              "vinegar-lot": {
+                "batch_id": "vinegar-lot",
+                "evidence_ids": [
+                  "synthetic-inputs"
+                ],
+                "operation_id": "vinegar-feed",
+                "parent_batch_ids": [],
+                "provenance": "simulated",
+                "quantity": {
+                  "calibration": null,
+                  "instrument": "synthetic lot fixture",
+                  "resolution": 0.01,
+                  "uncertainty": 0.0,
+                  "unit": "mL",
+                  "value": 50.0
+                },
+                "step_id": "inputs",
+                "stream_id": "vinegar"
+              }
+            },
+            "event_count": 20,
+            "inventory": {
+              "agitated": [],
+              "applied": [
+                "phase-00",
+                "phase-04",
+                "phase-08",
+                "phase-12",
+                "phase-25"
+              ],
+              "capacity_g": {
+                "bicarbonate-dose": "3",
+                "reaction-bowl": "65",
+                "vinegar-dose": "60"
+              },
+              "contents_g": {
+                "bicarbonate-dose": {
+                  "bicarbonate": "0"
+                },
+                "reaction-bowl": {
+                  "bicarbonate": "2",
+                  "vinegar": "50"
+                },
+                "vinegar-dose": {
+                  "vinegar": "0"
+                }
+              },
+              "totals_g": {
+                "bicarbonate": "2",
+                "vinegar": "50"
+              }
+            },
+            "owners": {},
+            "physical_verification": "not_evaluated",
+            "ready_steps": [
+              "record"
+            ],
+            "status": "running",
+            "steps": {
+              "after": "completed",
+              "before": "completed",
+              "inputs": "completed",
+              "mix": "completed",
+              "prepare": "completed",
+              "record": "pending"
+            }
+          }
+        },
+        {
+          "command": {
+            "op": "start",
+            "step_id": "record"
+          },
+          "receipt": {
+            "status": "running"
+          },
+          "state": {
+            "batches": {
+              "received-solid": {
+                "batch_id": "received-solid",
+                "evidence_ids": [
+                  "synthetic-mix"
+                ],
+                "operation_id": "react",
+                "parent_batch_ids": [
+                  "solid-lot"
+                ],
+                "provenance": "simulated",
+                "quantity": {
+                  "calibration": null,
+                  "instrument": "synthetic lot fixture",
+                  "resolution": 0.01,
+                  "uncertainty": 0.0,
+                  "unit": "g",
+                  "value": 2.0
+                },
+                "step_id": "mix",
+                "stream_id": "solid"
+              },
+              "solid-lot": {
+                "batch_id": "solid-lot",
+                "evidence_ids": [
+                  "synthetic-prepare"
+                ],
+                "operation_id": "solid-feed",
+                "parent_batch_ids": [],
+                "provenance": "simulated",
+                "quantity": {
+                  "calibration": null,
+                  "instrument": "synthetic lot fixture",
+                  "resolution": 0.01,
+                  "uncertainty": 0.0,
+                  "unit": "g",
+                  "value": 2.0
+                },
+                "step_id": "prepare",
+                "stream_id": "solid"
+              },
+              "vinegar-lot": {
+                "batch_id": "vinegar-lot",
+                "evidence_ids": [
+                  "synthetic-inputs"
+                ],
+                "operation_id": "vinegar-feed",
+                "parent_batch_ids": [],
+                "provenance": "simulated",
+                "quantity": {
+                  "calibration": null,
+                  "instrument": "synthetic lot fixture",
+                  "resolution": 0.01,
+                  "uncertainty": 0.0,
+                  "unit": "mL",
+                  "value": 50.0
+                },
+                "step_id": "inputs",
+                "stream_id": "vinegar"
+              }
+            },
+            "event_count": 21,
+            "inventory": {
+              "agitated": [],
+              "applied": [
+                "phase-00",
+                "phase-04",
+                "phase-08",
+                "phase-12",
+                "phase-25"
+              ],
+              "capacity_g": {
+                "bicarbonate-dose": "3",
+                "reaction-bowl": "65",
+                "vinegar-dose": "60"
+              },
+              "contents_g": {
+                "bicarbonate-dose": {
+                  "bicarbonate": "0"
+                },
+                "reaction-bowl": {
+                  "bicarbonate": "2",
+                  "vinegar": "50"
+                },
+                "vinegar-dose": {
+                  "vinegar": "0"
+                }
+              },
+              "totals_g": {
+                "bicarbonate": "2",
+                "vinegar": "50"
+              }
+            },
+            "owners": {
+              "resource:fixture": {
+                "run_id": "complete",
+                "step_id": "record"
+              }
+            },
+            "physical_verification": "not_evaluated",
+            "ready_steps": [],
+            "status": "running",
+            "steps": {
+              "after": "completed",
+              "before": "completed",
+              "inputs": "completed",
+              "mix": "completed",
+              "prepare": "completed",
+              "record": "running"
+            }
+          }
+        },
+        {
+          "command": {
+            "op": "submit",
+            "step_id": "record",
+            "submission": {
+              "acknowledged": true,
+              "actor": "explicit synthetic software fixture",
+              "batches": [],
+              "confirmed_preconditions": [],
+              "evidence": [
+                {
+                  "applicability": null,
+                  "basis": "illustrative",
+                  "effective_at": null,
+                  "locator": null,
+                  "published_at": null,
+                  "publisher": null,
+                  "rationale": "Software demonstration only; no physical experiment was performed.",
+                  "retrieved_at": null,
+                  "source_id": "synthetic-record",
+                  "title": "Synthetic process runtime scenario",
+                  "uncertainty": null,
+                  "undated_reason": null,
+                  "url": null
+                }
+              ],
+              "observations": [
+                {
+                  "assumptions_confirmed": true,
+                  "basis": "net_formation",
+                  "criterion_id": "co2-mass-proxy",
+                  "evidence_ids": [
+                    "synthetic-record"
+                  ],
+                  "observation_id": "co2-mass-proxy",
+                  "readings": [
+                    {
+                      "calibration": null,
+                      "instrument": "synthetic observation fixture",
+                      "resolution": 0.01,
+                      "uncertainty": 0.01,
+                      "unit": "g",
+                      "value": 100.0
+                    },
+                    {
+                      "calibration": null,
+                      "instrument": "synthetic observation fixture",
+                      "resolution": 0.01,
+                      "uncertainty": 0.01,
+                      "unit": "g",
+                      "value": 98.9522370861337
+                    }
+                  ],
+                  "target": {
+                    "evaluation_id": "batch-bound",
+                    "output_id": "co2.formed_mass"
+                  }
+                }
+              ],
+              "reading_evidence": {},
+              "readings": {},
+              "submission_id": "record-dispatch"
+            }
+          },
+          "receipt": {
+            "feedback_sequence": null,
+            "findings": [
+              "Machine action status; not proof of chemical transformation."
+            ],
+            "machine": {
+              "action_id": "phase-26",
+              "command_seq": 56,
+              "feedback_source": "simulated",
+              "package_sha256": "0935b2b09e0733a906acb7e568b0ddc8e69bfef7370ce8960f1f794f960be410",
+              "reason": null,
+              "status": "running"
+            },
+            "provenance": "simulated",
+            "status": "unknown"
+          },
+          "state": {
+            "batches": {
+              "received-solid": {
+                "batch_id": "received-solid",
+                "evidence_ids": [
+                  "synthetic-mix"
+                ],
+                "operation_id": "react",
+                "parent_batch_ids": [
+                  "solid-lot"
+                ],
+                "provenance": "simulated",
+                "quantity": {
+                  "calibration": null,
+                  "instrument": "synthetic lot fixture",
+                  "resolution": 0.01,
+                  "uncertainty": 0.0,
+                  "unit": "g",
+                  "value": 2.0
+                },
+                "step_id": "mix",
+                "stream_id": "solid"
+              },
+              "solid-lot": {
+                "batch_id": "solid-lot",
+                "evidence_ids": [
+                  "synthetic-prepare"
+                ],
+                "operation_id": "solid-feed",
+                "parent_batch_ids": [],
+                "provenance": "simulated",
+                "quantity": {
+                  "calibration": null,
+                  "instrument": "synthetic lot fixture",
+                  "resolution": 0.01,
+                  "uncertainty": 0.0,
+                  "unit": "g",
+                  "value": 2.0
+                },
+                "step_id": "prepare",
+                "stream_id": "solid"
+              },
+              "vinegar-lot": {
+                "batch_id": "vinegar-lot",
+                "evidence_ids": [
+                  "synthetic-inputs"
+                ],
+                "operation_id": "vinegar-feed",
+                "parent_batch_ids": [],
+                "provenance": "simulated",
+                "quantity": {
+                  "calibration": null,
+                  "instrument": "synthetic lot fixture",
+                  "resolution": 0.01,
+                  "uncertainty": 0.0,
+                  "unit": "mL",
+                  "value": 50.0
+                },
+                "step_id": "inputs",
+                "stream_id": "vinegar"
+              }
+            },
+            "event_count": 22,
+            "inventory": {
+              "agitated": [],
+              "applied": [
+                "phase-00",
+                "phase-04",
+                "phase-08",
+                "phase-12",
+                "phase-25"
+              ],
+              "capacity_g": {
+                "bicarbonate-dose": "3",
+                "reaction-bowl": "65",
+                "vinegar-dose": "60"
+              },
+              "contents_g": {
+                "bicarbonate-dose": {
+                  "bicarbonate": "0"
+                },
+                "reaction-bowl": {
+                  "bicarbonate": "2",
+                  "vinegar": "50"
+                },
+                "vinegar-dose": {
+                  "vinegar": "0"
+                }
+              },
+              "totals_g": {
+                "bicarbonate": "2",
+                "vinegar": "50"
+              }
+            },
+            "owners": {
+              "resource:fixture": {
+                "run_id": "complete",
+                "step_id": "record"
+              }
+            },
+            "physical_verification": "not_evaluated",
+            "ready_steps": [],
+            "status": "running",
+            "steps": {
+              "after": "completed",
+              "before": "completed",
+              "inputs": "completed",
+              "mix": "completed",
+              "prepare": "completed",
+              "record": "running"
+            }
+          }
+        },
+        {
+          "command": {
+            "advance_s": 0.2,
+            "op": "submit",
+            "step_id": "record",
+            "submission": {
+              "acknowledged": true,
+              "actor": "explicit synthetic software fixture",
+              "batches": [],
+              "confirmed_preconditions": [],
+              "evidence": [
+                {
+                  "applicability": null,
+                  "basis": "illustrative",
+                  "effective_at": null,
+                  "locator": null,
+                  "published_at": null,
+                  "publisher": null,
+                  "rationale": "Software demonstration only; no physical experiment was performed.",
+                  "retrieved_at": null,
+                  "source_id": "synthetic-record",
+                  "title": "Synthetic process runtime scenario",
+                  "uncertainty": null,
+                  "undated_reason": null,
+                  "url": null
+                }
+              ],
+              "observations": [
+                {
+                  "assumptions_confirmed": true,
+                  "basis": "net_formation",
+                  "criterion_id": "co2-mass-proxy",
+                  "evidence_ids": [
+                    "synthetic-record"
+                  ],
+                  "observation_id": "co2-mass-proxy",
+                  "readings": [
+                    {
+                      "calibration": null,
+                      "instrument": "synthetic observation fixture",
+                      "resolution": 0.01,
+                      "uncertainty": 0.01,
+                      "unit": "g",
+                      "value": 100.0
+                    },
+                    {
+                      "calibration": null,
+                      "instrument": "synthetic observation fixture",
+                      "resolution": 0.01,
+                      "uncertainty": 0.01,
+                      "unit": "g",
+                      "value": 98.9522370861337
+                    }
+                  ],
+                  "target": {
+                    "evaluation_id": "batch-bound",
+                    "output_id": "co2.formed_mass"
+                  }
+                }
+              ],
+              "reading_evidence": {},
+              "readings": {},
+              "submission_id": "record-poll"
+            }
+          },
+          "receipt": {
+            "feedback_sequence": 173,
+            "findings": [],
+            "machine": {
+              "action_id": "phase-26",
+              "command_seq": 56,
+              "feedback_source": "simulated",
+              "package_sha256": "0935b2b09e0733a906acb7e568b0ddc8e69bfef7370ce8960f1f794f960be410",
+              "reason": "feedback_criteria_satisfied",
+              "status": "completed"
+            },
+            "provenance": "simulated",
+            "status": "completed"
+          },
+          "state": {
+            "batches": {
+              "received-solid": {
+                "batch_id": "received-solid",
+                "evidence_ids": [
+                  "synthetic-mix"
+                ],
+                "operation_id": "react",
+                "parent_batch_ids": [
+                  "solid-lot"
+                ],
+                "provenance": "simulated",
+                "quantity": {
+                  "calibration": null,
+                  "instrument": "synthetic lot fixture",
+                  "resolution": 0.01,
+                  "uncertainty": 0.0,
+                  "unit": "g",
+                  "value": 2.0
+                },
+                "step_id": "mix",
+                "stream_id": "solid"
+              },
+              "solid-lot": {
+                "batch_id": "solid-lot",
+                "evidence_ids": [
+                  "synthetic-prepare"
+                ],
+                "operation_id": "solid-feed",
+                "parent_batch_ids": [],
+                "provenance": "simulated",
+                "quantity": {
+                  "calibration": null,
+                  "instrument": "synthetic lot fixture",
+                  "resolution": 0.01,
+                  "uncertainty": 0.0,
+                  "unit": "g",
+                  "value": 2.0
+                },
+                "step_id": "prepare",
+                "stream_id": "solid"
+              },
+              "vinegar-lot": {
+                "batch_id": "vinegar-lot",
+                "evidence_ids": [
+                  "synthetic-inputs"
+                ],
+                "operation_id": "vinegar-feed",
+                "parent_batch_ids": [],
+                "provenance": "simulated",
+                "quantity": {
+                  "calibration": null,
+                  "instrument": "synthetic lot fixture",
+                  "resolution": 0.01,
+                  "uncertainty": 0.0,
+                  "unit": "mL",
+                  "value": 50.0
+                },
+                "step_id": "inputs",
+                "stream_id": "vinegar"
+              }
+            },
+            "event_count": 24,
+            "inventory": {
+              "agitated": [],
+              "applied": [
+                "phase-00",
+                "phase-04",
+                "phase-08",
+                "phase-12",
+                "phase-25",
+                "phase-26"
+              ],
+              "capacity_g": {
+                "bicarbonate-dose": "3",
+                "reaction-bowl": "65",
+                "vinegar-dose": "60"
+              },
+              "contents_g": {
+                "bicarbonate-dose": {
+                  "bicarbonate": "0"
+                },
+                "reaction-bowl": {
+                  "bicarbonate": "2",
+                  "vinegar": "50"
+                },
+                "vinegar-dose": {
+                  "vinegar": "0"
+                }
+              },
+              "totals_g": {
+                "bicarbonate": "2",
+                "vinegar": "50"
+              }
+            },
+            "observations": [
+              {
+                "assumptions_confirmed": true,
+                "basis": "net_formation",
+                "criterion_id": "co2-mass-proxy",
+                "evidence_ids": [
+                  "synthetic-record"
+                ],
+                "observation_id": "co2-mass-proxy",
+                "readings": [
+                  {
+                    "calibration": null,
+                    "instrument": "synthetic observation fixture",
+                    "resolution": 0.01,
+                    "uncertainty": 0.01,
+                    "unit": "g",
+                    "value": 100.0
+                  },
+                  {
+                    "calibration": null,
+                    "instrument": "synthetic observation fixture",
+                    "resolution": 0.01,
+                    "uncertainty": 0.01,
+                    "unit": "g",
+                    "value": 98.9522370861337
+                  }
+                ],
+                "target": {
+                  "evaluation_id": "batch-bound",
+                  "output_id": "co2.formed_mass"
+                }
+              }
+            ],
+            "owners": {},
+            "physical_verification": "not_evaluated",
+            "ready_steps": [],
+            "status": "completed",
+            "steps": {
+              "after": "completed",
+              "before": "completed",
+              "inputs": "completed",
+              "mix": "completed",
+              "prepare": "completed",
+              "record": "completed"
+            },
+            "trial_kind": "synthetic"
+          }
+        }
+      ]
+    },
+    {
+      "id": "missing-feedback",
+      "opening": {
+        "batches": {},
+        "event_count": 0,
+        "inventory": {
+          "agitated": [],
+          "applied": [],
+          "capacity_g": {
+            "bicarbonate-dose": "3",
+            "reaction-bowl": "65",
+            "vinegar-dose": "60"
+          },
+          "contents_g": {
+            "bicarbonate-dose": {
+              "bicarbonate": "2"
+            },
+            "reaction-bowl": {},
+            "vinegar-dose": {
+              "vinegar": "50"
+            }
+          },
+          "totals_g": {
+            "bicarbonate": "2",
+            "vinegar": "50"
+          }
+        },
+        "owners": {},
+        "phases": [
+          {
+            "action_id": "phase-00",
+            "after": [],
+            "before": [],
+            "label": "Prepared charges: 50 g vinegar and 2 g bicarbonate",
+            "parameters": {},
+            "phase_id": "phase-00",
+            "step_id": "prepare"
+          },
+          {
+            "action_id": "phase-04",
+            "after": [],
+            "before": [],
+            "label": "Transfer 50 g vinegar into the bowl",
+            "parameters": {},
+            "phase_id": "phase-04",
+            "step_id": "inputs",
+            "transfer": {
+              "mass_g": 50.0,
+              "source": "vinegar-dose",
+              "stream_id": "vinegar",
+              "target": "reaction-bowl"
+            }
+          },
+          {
+            "action_id": "phase-08",
+            "after": [],
+            "before": [],
+            "label": "Record the declared pre-reaction mass (synthetic)",
+            "parameters": {},
+            "phase_id": "phase-08",
+            "step_id": "before"
+          },
+          {
+            "action_id": "phase-12",
+            "after": [],
+            "before": [],
+            "label": "Transfer 2 g bicarbonate into the bowl",
+            "parameters": {},
+            "phase_id": "phase-12",
+            "step_id": "mix",
+            "transfer": {
+              "mass_g": 2.0,
+              "source": "bicarbonate-dose",
+              "stream_id": "solid",
+              "target": "reaction-bowl"
+            }
+          },
+          {
+            "action_id": "phase-25",
+            "after": [],
+            "before": [],
+            "label": "Record synthetic final mass; reaction dynamics unsupported",
+            "parameters": {},
+            "phase_id": "phase-25",
+            "step_id": "after"
+          },
+          {
+            "action_id": "phase-26",
+            "after": [],
+            "before": [],
+            "label": "Compare original prediction with synthetic observation",
+            "parameters": {},
+            "phase_id": "phase-26",
+            "step_id": "record"
+          }
+        ],
+        "physical_verification": "not_evaluated",
+        "plan_sha256": "00c94ee8a1895ed56a8bb442c3c7a39896105e824e361188c0a7915b4cd74ae2",
+        "ready_steps": [
+          "prepare"
+        ],
+        "request_sha256": "946b9b70df3ec8dad0de334bc57b69caa4383e70dad23d6aa71abebb5c4f17c1",
+        "resources_per_step": [
+          "fixture"
+        ],
+        "status": "running",
+        "steps": {
+          "after": "pending",
+          "before": "pending",
+          "inputs": "pending",
+          "mix": "pending",
+          "prepare": "pending",
+          "record": "pending"
+        },
+        "verification_mode": "legacy-unverified"
+      },
+      "steps": [
+        {
+          "command": {
+            "op": "start",
+            "step_id": "prepare"
+          },
+          "receipt": {
+            "status": "running"
+          },
+          "state": {
+            "batches": {},
+            "event_count": 1,
+            "inventory": {
+              "agitated": [],
+              "applied": [],
+              "capacity_g": {
+                "bicarbonate-dose": "3",
+                "reaction-bowl": "65",
+                "vinegar-dose": "60"
+              },
+              "contents_g": {
+                "bicarbonate-dose": {
+                  "bicarbonate": "2"
+                },
+                "reaction-bowl": {},
+                "vinegar-dose": {
+                  "vinegar": "50"
+                }
+              },
+              "totals_g": {
+                "bicarbonate": "2",
+                "vinegar": "50"
+              }
+            },
+            "owners": {
+              "resource:fixture": {
+                "run_id": "missing-feedback",
+                "step_id": "prepare"
+              }
+            },
+            "physical_verification": "not_evaluated",
+            "ready_steps": [],
+            "status": "running",
+            "steps": {
+              "after": "pending",
+              "before": "pending",
+              "inputs": "pending",
+              "mix": "pending",
+              "prepare": "running",
+              "record": "pending"
+            }
+          }
+        },
+        {
+          "command": {
+            "op": "submit",
+            "step_id": "prepare",
+            "submission": {
+              "acknowledged": true,
+              "actor": "explicit synthetic software fixture",
+              "batches": [
+                {
+                  "batch_id": "solid-lot",
+                  "evidence_ids": [
+                    "synthetic-prepare"
+                  ],
+                  "parent_batch_ids": [],
+                  "quantity": {
+                    "calibration": null,
+                    "instrument": "synthetic lot fixture",
+                    "resolution": 0.01,
+                    "uncertainty": 0.0,
+                    "unit": "g",
+                    "value": 2.0
+                  },
+                  "stream_id": "solid"
+                }
+              ],
+              "confirmed_preconditions": [],
+              "evidence": [
+                {
+                  "applicability": null,
+                  "basis": "illustrative",
+                  "effective_at": null,
+                  "locator": null,
+                  "published_at": null,
+                  "publisher": null,
+                  "rationale": "Software demonstration only; no physical experiment was performed.",
+                  "retrieved_at": null,
+                  "source_id": "synthetic-prepare",
+                  "title": "Synthetic process runtime scenario",
+                  "uncertainty": null,
+                  "undated_reason": null,
+                  "url": null
+                }
+              ],
+              "observations": [],
+              "reading_evidence": {
+                "acid": [
+                  "synthetic-prepare"
+                ],
+                "ambient_temperature": [
+                  "synthetic-prepare"
+                ],
+                "bicarbonate": [
+                  "synthetic-prepare"
+                ]
+              },
+              "readings": {
+                "acid": {
+                  "calibration": null,
+                  "instrument": "synthetic input fixture",
+                  "resolution": 0.001,
+                  "uncertainty": 0.001,
+                  "unit": "g",
+                  "value": 2.5
+                },
+                "ambient_temperature": {
+                  "calibration": null,
+                  "instrument": "synthetic condition fixture",
+                  "resolution": 0.01,
+                  "uncertainty": 0.0,
+                  "unit": "degC",
+                  "value": 24.0
+                },
+                "bicarbonate": {
+                  "calibration": null,
+                  "instrument": "synthetic input fixture",
+                  "resolution": 0.001,
+                  "uncertainty": 0.001,
+                  "unit": "g",
+                  "value": 2.0
+                }
+              },
+              "submission_id": "prepare-dispatch"
+            }
+          },
+          "receipt": {
+            "feedback_sequence": null,
+            "findings": [
+              "Machine action status; not proof of chemical transformation."
+            ],
+            "machine": {
+              "action_id": "phase-00",
+              "command_seq": 1,
+              "feedback_source": "simulated",
+              "package_sha256": "0935b2b09e0733a906acb7e568b0ddc8e69bfef7370ce8960f1f794f960be410",
+              "reason": null,
+              "status": "running"
+            },
+            "provenance": "simulated",
+            "status": "unknown"
+          },
+          "state": {
+            "batches": {},
+            "event_count": 2,
+            "inventory": {
+              "agitated": [],
+              "applied": [],
+              "capacity_g": {
+                "bicarbonate-dose": "3",
+                "reaction-bowl": "65",
+                "vinegar-dose": "60"
+              },
+              "contents_g": {
+                "bicarbonate-dose": {
+                  "bicarbonate": "2"
+                },
+                "reaction-bowl": {},
+                "vinegar-dose": {
+                  "vinegar": "50"
+                }
+              },
+              "totals_g": {
+                "bicarbonate": "2",
+                "vinegar": "50"
+              }
+            },
+            "owners": {
+              "resource:fixture": {
+                "run_id": "missing-feedback",
+                "step_id": "prepare"
+              }
+            },
+            "physical_verification": "not_evaluated",
+            "ready_steps": [],
+            "status": "running",
+            "steps": {
+              "after": "pending",
+              "before": "pending",
+              "inputs": "pending",
+              "mix": "pending",
+              "prepare": "running",
+              "record": "pending"
+            }
+          }
+        },
+        {
+          "command": {
+            "advance_s": 0.2,
+            "op": "submit",
+            "step_id": "prepare",
+            "submission": {
+              "acknowledged": true,
+              "actor": "explicit synthetic software fixture",
+              "batches": [
+                {
+                  "batch_id": "solid-lot",
+                  "evidence_ids": [
+                    "synthetic-prepare"
+                  ],
+                  "parent_batch_ids": [],
+                  "quantity": {
+                    "calibration": null,
+                    "instrument": "synthetic lot fixture",
+                    "resolution": 0.01,
+                    "uncertainty": 0.0,
+                    "unit": "g",
+                    "value": 2.0
+                  },
+                  "stream_id": "solid"
+                }
+              ],
+              "confirmed_preconditions": [],
+              "evidence": [
+                {
+                  "applicability": null,
+                  "basis": "illustrative",
+                  "effective_at": null,
+                  "locator": null,
+                  "published_at": null,
+                  "publisher": null,
+                  "rationale": "Software demonstration only; no physical experiment was performed.",
+                  "retrieved_at": null,
+                  "source_id": "synthetic-prepare",
+                  "title": "Synthetic process runtime scenario",
+                  "uncertainty": null,
+                  "undated_reason": null,
+                  "url": null
+                }
+              ],
+              "observations": [],
+              "reading_evidence": {
+                "acid": [
+                  "synthetic-prepare"
+                ],
+                "ambient_temperature": [
+                  "synthetic-prepare"
+                ],
+                "bicarbonate": [
+                  "synthetic-prepare"
+                ]
+              },
+              "readings": {
+                "acid": {
+                  "calibration": null,
+                  "instrument": "synthetic input fixture",
+                  "resolution": 0.001,
+                  "uncertainty": 0.001,
+                  "unit": "g",
+                  "value": 2.5
+                },
+                "ambient_temperature": {
+                  "calibration": null,
+                  "instrument": "synthetic condition fixture",
+                  "resolution": 0.01,
+                  "uncertainty": 0.0,
+                  "unit": "degC",
+                  "value": 24.0
+                },
+                "bicarbonate": {
+                  "calibration": null,
+                  "instrument": "synthetic input fixture",
+                  "resolution": 0.001,
+                  "uncertainty": 0.001,
+                  "unit": "g",
+                  "value": 2.0
+                }
+              },
+              "submission_id": "prepare-poll"
+            }
+          },
+          "receipt": {
+            "feedback_sequence": 13,
+            "findings": [],
+            "machine": {
+              "action_id": "phase-00",
+              "command_seq": 1,
+              "feedback_source": "simulated",
+              "package_sha256": "0935b2b09e0733a906acb7e568b0ddc8e69bfef7370ce8960f1f794f960be410",
+              "reason": "feedback_criteria_satisfied",
+              "status": "completed"
+            },
+            "provenance": "simulated",
+            "status": "completed"
+          },
+          "state": {
+            "batches": {
+              "solid-lot": {
+                "batch_id": "solid-lot",
+                "evidence_ids": [
+                  "synthetic-prepare"
+                ],
+                "operation_id": "solid-feed",
+                "parent_batch_ids": [],
+                "provenance": "simulated",
+                "quantity": {
+                  "calibration": null,
+                  "instrument": "synthetic lot fixture",
+                  "resolution": 0.01,
+                  "uncertainty": 0.0,
+                  "unit": "g",
+                  "value": 2.0
+                },
+                "step_id": "prepare",
+                "stream_id": "solid"
+              }
+            },
+            "event_count": 4,
+            "inventory": {
+              "agitated": [],
+              "applied": [
+                "phase-00"
+              ],
+              "capacity_g": {
+                "bicarbonate-dose": "3",
+                "reaction-bowl": "65",
+                "vinegar-dose": "60"
+              },
+              "contents_g": {
+                "bicarbonate-dose": {
+                  "bicarbonate": "2"
+                },
+                "reaction-bowl": {},
+                "vinegar-dose": {
+                  "vinegar": "50"
+                }
+              },
+              "totals_g": {
+                "bicarbonate": "2",
+                "vinegar": "50"
+              }
+            },
+            "owners": {},
+            "physical_verification": "not_evaluated",
+            "ready_steps": [
+              "inputs"
+            ],
+            "status": "running",
+            "steps": {
+              "after": "pending",
+              "before": "pending",
+              "inputs": "pending",
+              "mix": "pending",
+              "prepare": "completed",
+              "record": "pending"
+            }
+          }
+        },
+        {
+          "command": {
+            "op": "start",
+            "step_id": "inputs"
+          },
+          "receipt": {
+            "status": "running"
+          },
+          "state": {
+            "batches": {
+              "solid-lot": {
+                "batch_id": "solid-lot",
+                "evidence_ids": [
+                  "synthetic-prepare"
+                ],
+                "operation_id": "solid-feed",
+                "parent_batch_ids": [],
+                "provenance": "simulated",
+                "quantity": {
+                  "calibration": null,
+                  "instrument": "synthetic lot fixture",
+                  "resolution": 0.01,
+                  "uncertainty": 0.0,
+                  "unit": "g",
+                  "value": 2.0
+                },
+                "step_id": "prepare",
+                "stream_id": "solid"
+              }
+            },
+            "event_count": 5,
+            "inventory": {
+              "agitated": [],
+              "applied": [
+                "phase-00"
+              ],
+              "capacity_g": {
+                "bicarbonate-dose": "3",
+                "reaction-bowl": "65",
+                "vinegar-dose": "60"
+              },
+              "contents_g": {
+                "bicarbonate-dose": {
+                  "bicarbonate": "2"
+                },
+                "reaction-bowl": {},
+                "vinegar-dose": {
+                  "vinegar": "50"
+                }
+              },
+              "totals_g": {
+                "bicarbonate": "2",
+                "vinegar": "50"
+              }
+            },
+            "owners": {
+              "resource:fixture": {
+                "run_id": "missing-feedback",
+                "step_id": "inputs"
+              }
+            },
+            "physical_verification": "not_evaluated",
+            "ready_steps": [],
+            "status": "running",
+            "steps": {
+              "after": "pending",
+              "before": "pending",
+              "inputs": "running",
+              "mix": "pending",
+              "prepare": "completed",
+              "record": "pending"
+            }
+          }
+        },
+        {
+          "command": {
+            "op": "submit",
+            "step_id": "inputs",
+            "submission": {
+              "acknowledged": true,
+              "actor": "explicit synthetic software fixture",
+              "batches": [
+                {
+                  "batch_id": "vinegar-lot",
+                  "evidence_ids": [
+                    "synthetic-inputs"
+                  ],
+                  "parent_batch_ids": [],
+                  "quantity": {
+                    "calibration": null,
+                    "instrument": "synthetic lot fixture",
+                    "resolution": 0.01,
+                    "uncertainty": 0.0,
+                    "unit": "mL",
+                    "value": 50.0
+                  },
+                  "stream_id": "vinegar"
+                }
+              ],
+              "confirmed_preconditions": [],
+              "evidence": [
+                {
+                  "applicability": null,
+                  "basis": "illustrative",
+                  "effective_at": null,
+                  "locator": null,
+                  "published_at": null,
+                  "publisher": null,
+                  "rationale": "Software demonstration only; no physical experiment was performed.",
+                  "retrieved_at": null,
+                  "source_id": "synthetic-inputs",
+                  "title": "Synthetic process runtime scenario",
+                  "uncertainty": null,
+                  "undated_reason": null,
+                  "url": null
+                }
+              ],
+              "observations": [],
+              "reading_evidence": {},
+              "readings": {},
+              "submission_id": "inputs-dispatch"
+            }
+          },
+          "receipt": {
+            "feedback_sequence": null,
+            "findings": [
+              "Machine action status; not proof of chemical transformation."
+            ],
+            "machine": {
+              "action_id": "phase-04",
+              "command_seq": 12,
+              "feedback_source": "simulated",
+              "package_sha256": "0935b2b09e0733a906acb7e568b0ddc8e69bfef7370ce8960f1f794f960be410",
+              "reason": null,
+              "status": "running"
+            },
+            "provenance": "simulated",
+            "status": "unknown"
+          },
+          "state": {
+            "batches": {
+              "solid-lot": {
+                "batch_id": "solid-lot",
+                "evidence_ids": [
+                  "synthetic-prepare"
+                ],
+                "operation_id": "solid-feed",
+                "parent_batch_ids": [],
+                "provenance": "simulated",
+                "quantity": {
+                  "calibration": null,
+                  "instrument": "synthetic lot fixture",
+                  "resolution": 0.01,
+                  "uncertainty": 0.0,
+                  "unit": "g",
+                  "value": 2.0
+                },
+                "step_id": "prepare",
+                "stream_id": "solid"
+              }
+            },
+            "event_count": 6,
+            "inventory": {
+              "agitated": [],
+              "applied": [
+                "phase-00"
+              ],
+              "capacity_g": {
+                "bicarbonate-dose": "3",
+                "reaction-bowl": "65",
+                "vinegar-dose": "60"
+              },
+              "contents_g": {
+                "bicarbonate-dose": {
+                  "bicarbonate": "2"
+                },
+                "reaction-bowl": {},
+                "vinegar-dose": {
+                  "vinegar": "50"
+                }
+              },
+              "totals_g": {
+                "bicarbonate": "2",
+                "vinegar": "50"
+              }
+            },
+            "owners": {
+              "resource:fixture": {
+                "run_id": "missing-feedback",
+                "step_id": "inputs"
+              }
+            },
+            "physical_verification": "not_evaluated",
+            "ready_steps": [],
+            "status": "running",
+            "steps": {
+              "after": "pending",
+              "before": "pending",
+              "inputs": "running",
+              "mix": "pending",
+              "prepare": "completed",
+              "record": "pending"
+            }
+          }
+        },
+        {
+          "command": {
+            "advance_s": 0.2,
+            "omit_evidence": true,
+            "op": "submit",
+            "step_id": "inputs",
+            "submission": {
+              "acknowledged": true,
+              "actor": "explicit synthetic software fixture",
+              "batches": [
+                {
+                  "batch_id": "vinegar-lot",
+                  "evidence_ids": [
+                    "synthetic-inputs"
+                  ],
+                  "parent_batch_ids": [],
+                  "quantity": {
+                    "calibration": null,
+                    "instrument": "synthetic lot fixture",
+                    "resolution": 0.01,
+                    "uncertainty": 0.0,
+                    "unit": "mL",
+                    "value": 50.0
+                  },
+                  "stream_id": "vinegar"
+                }
+              ],
+              "confirmed_preconditions": [],
+              "evidence": [
+                {
+                  "applicability": null,
+                  "basis": "illustrative",
+                  "effective_at": null,
+                  "locator": null,
+                  "published_at": null,
+                  "publisher": null,
+                  "rationale": "Software demonstration only; no physical experiment was performed.",
+                  "retrieved_at": null,
+                  "source_id": "synthetic-inputs",
+                  "title": "Synthetic process runtime scenario",
+                  "uncertainty": null,
+                  "undated_reason": null,
+                  "url": null
+                }
+              ],
+              "observations": [],
+              "reading_evidence": {},
+              "readings": {},
+              "submission_id": "inputs-poll"
+            }
+          },
+          "receipt": {
+            "feedback_sequence": null,
+            "findings": [
+              "Missing machine feedback evidence."
+            ],
+            "machine": {
+              "action_id": "phase-04",
+              "command_seq": 12,
+              "feedback_source": "simulated",
+              "package_sha256": "0935b2b09e0733a906acb7e568b0ddc8e69bfef7370ce8960f1f794f960be410",
+              "reason": "feedback_criteria_satisfied",
+              "status": "completed"
+            },
+            "provenance": "simulated",
+            "status": "unknown"
+          },
+          "state": {
+            "batches": {
+              "solid-lot": {
+                "batch_id": "solid-lot",
+                "evidence_ids": [
+                  "synthetic-prepare"
+                ],
+                "operation_id": "solid-feed",
+                "parent_batch_ids": [],
+                "provenance": "simulated",
+                "quantity": {
+                  "calibration": null,
+                  "instrument": "synthetic lot fixture",
+                  "resolution": 0.01,
+                  "uncertainty": 0.0,
+                  "unit": "g",
+                  "value": 2.0
+                },
+                "step_id": "prepare",
+                "stream_id": "solid"
+              }
+            },
+            "event_count": 7,
+            "inventory": {
+              "agitated": [],
+              "applied": [
+                "phase-00"
+              ],
+              "capacity_g": {
+                "bicarbonate-dose": "3",
+                "reaction-bowl": "65",
+                "vinegar-dose": "60"
+              },
+              "contents_g": {
+                "bicarbonate-dose": {
+                  "bicarbonate": "2"
+                },
+                "reaction-bowl": {},
+                "vinegar-dose": {
+                  "vinegar": "50"
+                }
+              },
+              "totals_g": {
+                "bicarbonate": "2",
+                "vinegar": "50"
+              }
+            },
+            "owners": {
+              "resource:fixture": {
+                "run_id": "missing-feedback",
+                "step_id": "inputs"
+              }
+            },
+            "physical_verification": "not_evaluated",
+            "ready_steps": [],
+            "status": "running",
+            "steps": {
+              "after": "pending",
+              "before": "pending",
+              "inputs": "running",
+              "mix": "pending",
+              "prepare": "completed",
+              "record": "pending"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "command": "python -m tests.projects.workcell_trace",
+    "repository": "Mapped-Assembly/OpenForma",
+    "revision": "426b553e53ee6063b29bf1a3ee193e846a5c8429"
+  }
+}
