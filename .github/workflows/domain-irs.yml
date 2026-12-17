@@ -14,6 +14,8 @@ on:
       - "tests/projects/test_process_runtime.py"
       - "tests/projects/test_runtime_composition.py"
       - "tests/projects/test_workcell_execution.py"
+      - "tests/projects/workcell_trace.py"
+      - "tests/projects/fixtures/workcell-v1.json"
       - "tests/projects/test_interactions.py"
       - "tests/projects/test_rigid_block_transfer.py"
       - "tests/projects/test_human_workcell_benchmarks.py"

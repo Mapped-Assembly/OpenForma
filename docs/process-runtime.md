@@ -176,3 +176,71 @@ fixture and a manual record fixture. It validates orchestration, not physical
 fixture occupancy, grasp, material transfer or real human work. Live composition
 is an injected-host API; the portable CLI/MCP transcript command does not acquire
 resource authorities or discover physical clients.
+
+## Portable workcell evidence (P0)
+
+[workcell-v1.json](../tests/projects/fixtures/workcell-v1.json) freezes OpenForma
+execution behavior for [FormaRust #110](https://github.com/Mapped-Assembly/FormaRust/issues/110).
+A consumer can pin this JSON by commit and digest without running OpenForma. The
+`source.revision` identifies the baseline execution code on which the exporter
+was built. Run the generator from the checkout containing the fixture. Each case
+starts independently at `opening`. Apply `steps[].command` in order and compare
+the corresponding `receipt` and post-command `state` at every boundary.
+
+| Case | Evidence |
+| --- | --- |
+| `shared-fixture` | Two runs of the composition plan compete for the loader and fixture. A separate multi-key acquisition includes a free key. Watchdog interruption and cancellation retain ownership until an attributed release. Repeating a release adds no event. |
+| `exact-aliquot` | Direct ledger calls test overdraw, proportional transfer of 1 g of unseen constituents, duplicate application and overflow. This case makes no motion claim. |
+| `complete` | The reduced virtual example reserves the fixture per step, commits after simulated feedback, retries a receipt, rejects a changed submission and records a child lot at the receiving operation. |
+| `missing-feedback` | The test drops the evidence field on a completed transfer receipt. The step stays active, the fixture remains reserved and the transfer stays unapplied. |
+
+The two workcell cases use `small_case()` from the existing workcell test. Their
+request hashes include the added resource bindings. The commands contain each
+submitted record, including the additional receiving lot. `advance_s` advances the
+ideal machine before a poll. `omit_evidence` models transport loss on that poll.
+OpenForma retains ProcessIR interpretation, adapter dispatch and evidence checks.
+All records are software fixtures, including the measured-form release
+acknowledgements. The older workcell uses `legacy-unverified` choreography.
+These traces establish no physical readiness, measurement or MuJoCo result.
+
+Compare JSON values exactly, including sequence order, units, provenance and
+rejections. Object-key order is immaterial. Ledger grams are reduced rational
+strings (`"2/3"` or `"2"`). Keep batch and scientific readings in their own
+declared units. No rounding, density conversion or numerical tolerance applies.
+The exporter maps specific validation errors to fixture codes and propagates
+unknown errors. Machine identity uses the package hash, action and per-run
+command sequence. Session UUIDs, wall times, event hashes and continuous pose
+samples are outside this logical projection. The duplicate submission is also
+checked against its full original receipt within the live test.
+
+With the domain CI dependencies installed, reproduce and compare from the repo root.
+
+```bash
+python -m tests.projects.workcell_trace > /tmp/workcell-v1.json
+cmp tests/projects/fixtures/workcell-v1.json /tmp/workcell-v1.json
+python -m pytest -q tests/projects/test_process_runtime.py tests/projects/test_workcell_execution.py
+```
+
+Review any divergence before changing the baseline. Keep v1 available if the
+contract changes. The source suite includes
+`test_mcp_dispatch_uses_process_runtime`, which imports `apps.api.opencode_mcp`.
+To check the installed wheel separately, use a clean directory with the
+following test inputs, outside the source tree. Start in the checkout with a
+Python environment containing the installed OpenForma wheel, pytest and Pillow.
+Unset any source-tree imports.
+
+```bash
+scratch=$(mktemp -d)
+mkdir -p "$scratch/tests/projects" "$scratch/examples"
+cp tests/__init__.py "$scratch/tests/"
+cp -r tests/control "$scratch/tests/"
+cp -r tests/projects/{__init__.py,fixtures,workcell_trace.py,test_process_runtime.py,test_runtime_composition.py,test_workcell_execution.py} "$scratch/tests/projects/"
+cp -r examples/process_runtime "$scratch/examples/"
+(
+  cd "$scratch" || exit 1
+  unset PYTHONPATH
+  python -c 'import forma_core; print(forma_core.__file__)'
+  python -m pytest -q tests/projects/test_process_runtime.py tests/projects/test_workcell_execution.py \
+    --deselect tests/projects/test_process_runtime.py::test_mcp_dispatch_uses_process_runtime
+)
+```
