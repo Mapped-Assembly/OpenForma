@@ -46,7 +46,7 @@ class OpenCodeTaskAgent:
             await process.stdin.drain()
 
         try:
-            await send(dict(type="init", directory=str(self.workspace), goal=task["goal"], model=task.get("model") or env.get("FORMA_TASK_MODEL")))
+            await send(dict(type="init", directory=str(self.workspace), goal=task["goal"], tool_profile=task.get("tool_profile"), model=task.get("model") or env.get("FORMA_TASK_MODEL")))
             while line := await process.stdout.readline():
                 if not line.startswith(b"FORMA_TASK "):
                     continue

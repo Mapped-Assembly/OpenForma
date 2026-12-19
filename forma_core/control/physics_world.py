@@ -128,7 +128,7 @@ def load_physics_world(path: str | Path) -> PhysicsWorld:
     return PhysicsWorld.model_validate_json(Path(path).read_bytes())
 
 
-def validate_physics_world(path: str | Path) -> dict:
+def _compile_physics_world(path: str | Path, *, retain: bool = False):
     """Compile neutral scratch state using existing native binding validation.
 
     This checks initial conditions, not grasping, reachability or execution.
@@ -294,12 +294,24 @@ def validate_physics_world(path: str | Path) -> dict:
                             (c.geom2 in own and c.geom1 in support)) and c.dist <= 0
                            for c in data.contact):
                     raise ValueError(f"{eid}: declared initial support has no native contact.")
-        return {
+        report = {
             "valid": True, "scope": "world-native-initialization",
             "execution_verified": False, "world_sha256": world.sha256,
             "world_id": world.world_id, "machines": machine_records,
             "entities": list(world.entities), "actuators": int(model.nu),
             "initial_time_s": float(data.time),
         }
-    finally:
+        if retain:
+            return world, adapter, report
+        return report
+    except BaseException:
         adapter.close()
+        raise
+    finally:
+        if not retain:
+            adapter.close()
+
+
+def validate_physics_world(path: str | Path) -> dict:
+    """Validate in scratch native state without stepping or retaining the model."""
+    return _compile_physics_world(path)
