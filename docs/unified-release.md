@@ -32,11 +32,38 @@ failed jobs to retain the original tested artifacts; rebuilding may produce a
 different archive, in which case use a new version. Never move a published tag.
 The existing `pypi` environment and trusted publisher workflow filename are retained.
 
-## Coordinated 0.4.8 release
+## Coordinated candidate after 0.4.8
+
+The workflow pins FormaRust `21d7ed434ad6e07d31646656559b6afc5e95d0e3` and
+OpenIndustries `6dd4e5b30694f5c8ca89d59c6e7e2ccce4113764`. Use MuJoCo 4.1.0
+for the Python build dependency, Windows import library and browser bindings.
+The release wheel must be identical in both archives. Allocate a new release
+version before publishing; the existing 0.4.8 artifacts are immutable.
+
+This service does not advertise `set_items`. Individual scene edits are
+supported, but logical membership writes are not.
+The bundled WASM runtime also rejects grouped 0.4.0 snapshots containing `items`.
+Preserve the original grouped backup and use a compatible runtime to reopen it.
+The separate OpenIndustries logical-item CI pin is not evidence of group
+editing in this distribution.
+
+To upgrade deliberately, install the desired published OpenForma version, then
+run `forma start --workspace NEW_PATH` with a new workspace directory. Verify
+the selected distribution before importing your project. Updating the CLI
+alone does not change an existing workspace's checksum pin.
+
+On Windows hosts with long paths disabled, `WinError 206` during wheel
+installation can indicate that a dependency exceeded the path limit inside
+the checksum-keyed cache. Set `FORMA_COMPONENT_CACHE` to a short, private
+directory before installation and keep it set for offline starts. The
+installed-distribution test creates its own cache under the temporary
+directory, so use short private `TEMP` and `TMP` paths for that test.
+
+## Historical coordinated 0.4.8 release
 
 The 0.4.8 workspace retains FormaRust
 `712536433b0045e5f837f501deaa314634ec2d73` and pins the final OpenIndustries
-0.3.0 source revision in `.github/workflows/publish-packages.yml`.
+0.3.0 source revision in the workflow at that tag.
 The immutable pin includes OpenIndustries #178's installed editor acceptance.
 The bundle includes the embodied-agent runner and assets, but startup remains
 passive and does not invoke a model. Native MuJoCo remains the execution runtime;

@@ -217,3 +217,17 @@ def test_depth_buffer_resolves_crossing_triangles() -> None:
     pixels = rasterize([(0., a, (255, 0, 0)), (0., b, (0, 255, 0))], 30, 180)
     assert pixels[151, 1].tolist() == [255, 0, 0]
     assert pixels[151, 15].tolist() == [0, 255, 0]
+
+
+def test_portable_workcell_trace() -> None:
+    """Compare every deterministic submission, receipt and resulting state with the v1 baseline."""
+    from tests.projects.workcell_trace import FIXTURE, capture
+
+    expected = json.loads(FIXTURE.read_text(encoding='utf-8'))
+    actual = capture(small_case())
+    for case, reference in zip(actual['cases'], expected['cases'], strict=True):
+        assert case['id'] == reference['id']
+        assert case['opening'] == reference['opening'], case['id']
+        for index, (step, frozen) in enumerate(zip(case['steps'], reference['steps'], strict=True)):
+            assert step == frozen, (case['id'], index, step['command']['op'])
+    assert fingerprint(actual) == fingerprint(expected)

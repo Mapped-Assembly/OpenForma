@@ -1,0 +1,75 @@
+name: Sync dev after release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: sync-dev-after-release
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.event_name == 'release' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fast-forward dev or request a merge from main
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo="repos/$GITHUB_REPOSITORY"
+          # Always sync main, even when the published tag points elsewhere.
+          main=$(gh api "$repo/git/ref/heads/main" --jq '.object.sha')
+
+          compare_dev() {
+            gh api "$repo/compare/dev...$main" --jq '.status'
+          }
+
+          find_sync_pr() {
+            gh api --method GET "$repo/pulls" -f state=open -f base=dev \
+              -f head="$GITHUB_REPOSITORY_OWNER:main" --jq '.[0].html_url // empty'
+          }
+
+          case "$(compare_dev)" in
+            identical|behind)
+              echo "dev already includes main at $main."
+              exit 0 ;;
+            ahead)
+              # The server checks ancestry again if dev moved since the comparison.
+              if gh api --method PATCH "$repo/git/refs/heads/dev" -f sha="$main" -F force=false --silent; then
+                echo "Fast-forwarded dev to $main."
+                exit 0
+              fi
+              echo "::warning::Could not fast-forward dev. Checking for a concurrent update or branch protection."
+              case "$(compare_dev)" in
+                identical|behind) exit 0 ;;
+                ahead|diverged) ;;
+                *) exit 1 ;;
+              esac ;;
+            diverged) ;;
+            *) echo "::error::Cannot determine branch ancestry." ; exit 1 ;;
+          esac
+
+          url=$(find_sync_pr)
+          if [[ -z "$url" ]]; then
+            if ! url=$(gh api --method POST "$repo/pulls" -f base=dev -f head=main \
+              -f title="Sync main into dev after release" \
+              -f body="Bring main ($main) into dev. Use a merge commit to preserve branch ancestry. Review conflicts and run required checks before merging." \
+              --jq '.html_url'); then
+              # Another actor may have created the same PR in the meantime.
+              url=$(find_sync_pr)
+              if [[ -z "$url" ]]; then
+                echo "::error::Check Actions permissions for PR creation or open $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/dev...main"
+                exit 1
+              fi
+            fi
+          fi
+          echo "Sync PR for review: $url"
