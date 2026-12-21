@@ -1,180 +1,144 @@
 # OpenForma
 
-**Describe a physical system; generate its engineering domains.**
+**OpenForma is an open-source engineering workspace for designing machines and simulating how they work.** You and your AI agent can edit the same 3D scene, generate CAD, and run processes defined in JSON. Each run records the steps, observations, and material transfers you can inspect afterward.
 
-OpenForma selects independently owned MechanicalIR, ElectricalIR, BiologicalIR,
-FluidicIR, ChemicalIR, ProcessIR and ThermalIR artifacts according to requested
-scope. The standard generation entry point returns portable artifacts, typed
-relationships, supported checks, assumptions and unresolved information. Existing
-HardwareIR projects keep their compatibility workflows.
-
-See [unified generation and the architecture audit](docs/unified-generation.md)
-for usage, the chemistry-first benchmark and explicit validation limits.
-
-[![License: MPL 2.0](https://img.shields.io/badge/license-MPL--2.0-blue.svg)](LICENSE)
 [![PyPI](https://img.shields.io/pypi/v/openforma.svg)](https://pypi.org/project/openforma/)
-[![GitHub stars](https://img.shields.io/github/stars/caid-technologies/Forma-OSS?style=social)](https://github.com/caid-technologies/Forma-OSS)
+[![License](https://img.shields.io/badge/license-MPL--2.0-blue.svg)][license]
 
-**[Try Form](https://caid-technologies.us/)** · [Browse projects](https://caid-technologies.us/projects) · [Run locally](#quick-start) · [Documentation](docs/README.md)
+[Quick start](#quick-start) · [Run an example](#run-a-block-transfer) · [Documentation][docs] · [Releases][releases]
 
-## See it in action
+[![A four-servo arm sorting a red block, with the simulated wrist camera view alongside the CAD assembly][arm-gif]][arm]
 
-Mechanical design and motion previews:
-
-| Hexapod walking | Screw-driven arm | Robotic 3D printer |
-| --- | --- | --- |
-| ![Top view of a six-legged hexapod walking](docs/assets/hexapod-walk-top.gif) | ![Screw-driven robotic arm approaching a part](docs/assets/screw-arm-drive.gif) | ![Robotic printer arm moving over a print bed](docs/assets/print-arm-print.gif) |
-
-[Watch the full walkthrough: designing a security camera →](https://www.youtube.com/watch?v=XaIIJT7OX4M)
-
-<details>
-<summary>Preview the security camera workflow</summary>
-
-[![Form workflow creating a security camera](docs/assets/forma-security-camera-demo.gif)](https://www.youtube.com/watch?v=XaIIJT7OX4M)
-
-</details>
-
-## What you can build
-
-- **CAD you can take with you.** Preview mechanical designs in 3D and export STEP, STL, 3MF, and OBJ from supported native CAD builds.
-- **Electronics with the details attached.** Generate a bill of materials, interactive wiring diagrams, and assembly instructions. Rule-based checks flag shorts, voltage mismatches, pin conflicts, and other electrical issues.
-- **Designs you can keep refining.** Use follow-up instructions to change geometry, dimensions, placement, and requirements within an existing project.
-- **Mechanisms you can inspect.** Play, pause, and scrub supported joint-driven motion previews, including the [two meshing gears example](docs/gear-motion-preview.md).
-- **Machines you can control.** Use the [installable control-v2 HTTP host](docs/control-host.md), or try the [local Control Studio](examples/control_studio/README.md): keyboard/joystick inputs, an agent API, and a reusable multi-axis runtime demonstrated by a servo gate and two-axis XY stage.
-- **Hardware workflows for your agents.** Use Forma through the web app, Python package, CLI, or MCP. The shared skill works with OpenCode, Claude Code, Codex, OpenClaw, and NemoClaw.
-
-Forma is an **alpha research prototype** for makers and developers. Electrical validation focuses on 3.3–5 V educational projects; CAD and motion previews still need engineering review before fabrication. See [scope and validation](docs/validation.md).
+*In the [SG90 sorting example][arm], a simulated wrist camera locates the red block and the arm follows a scripted path to the tray.*
 
 ## Quick start
 
-Use [Form in your browser](https://caid-technologies.us/), or run it locally with OpenCode. Local authoring, validation, rendering, and project status do not require a Forma account.
-
-### Run locally with OpenCode
-
-You need **Python 3.11+**, **Node.js and npm** (Node.js 22+ recommended), **Git**, and **OpenCode** with a working model connection. Your model provider's usage charges still apply.
-
-**macOS / Linux**
-
-```bash
-curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/caid-technologies/Forma-OSS/main/scripts/development/install-opencode.sh | bash
-```
-
-**Windows PowerShell**
-
-```powershell
-irm https://raw.githubusercontent.com/caid-technologies/Forma-OSS/main/scripts/development/install-opencode.ps1 | iex
-```
-
-The installer creates `~/forma-workspace`, adds the Forma skill and MCP connection, installs missing app dependencies, and starts the backend and frontend. Keep that terminal open, then open a second terminal:
+Use **Python 3.12** in a virtual environment on x86-64 Windows, Linux, or WSL2. Linux and WSL2 need Ubuntu 24.04-compatible libraries. The package handles runtime and dashboard setup without a repository checkout, Rust compiler, or separate Node.js installation.
 
 ```sh
-cd ~/forma-workspace
-opencode mcp list
-opencode
+python -m pip install --upgrade openforma
+forma start --workspace ./my-project
 ```
 
-Try a first prompt:
+The first launch downloads and verifies the components for your release, then opens an empty 3D scene in your browser. Use **Save scene** to checkpoint your edits. Run the same start command to reopen the project with its saved scene and pinned components.
 
-> Design a 3.3 V temperature monitor with an OLED display. Include a bill of materials, wiring, and an enclosure.
+Keep the launcher running. In a second terminal with the same environment and working directory, check the workspace or connect an agent.
 
-Open the local UI at [localhost:3000](http://localhost:3000). CAD generation and exports also require the [native OpenCAD setup](docs/agent-clients.md#cad-skill-dependency). For installation details and troubleshooting, see the [setup guide](docs/setup.md).
+```sh
+forma status --workspace ./my-project
+forma agent-config --workspace ./my-project
+```
+
+Copy the printed MCP server entry into your [OpenCode configuration][install]. Access is read-only by default. To allow scene and asset edits, generate the entry with `forma agent-config --workspace ./my-project --write`. Machine control requires a separate connection.
+
+Try this prompt with write access enabled.
+
+> Create a 1,200 × 600 mm worktable with four legs. Place two copies side by side, then widen only the second one to 1,600 mm. Save the scene and tell me which asset version each table uses.
+
+When you're done, run `forma stop --workspace ./my-project`.
+
+[Windows setup][windows] · [Installation and offline reuse][install] · [Web app and Docker setup][setup]
+
+## Run a block transfer
+
+A virtual operator moves a 300 g block from tray A to tray B and back. What happens if the hand opens too early? OpenForma checks for support before crediting the block to the destination. The [failed release test][negative] shows the full 300 g still in the hand.
+
+| [Block transfer][block] | [Paper mould to felt][felt] |
+| --- | --- |
+| [![A virtual operator moving a block between two trays and back][block-gif]][block] | [![A virtual operator inverting a mould, releasing a sheet onto felt, and lifting the mould away][felt-gif]][felt] |
+| The block returns to its original support. | The sheet stays on the felt as the mould lifts. |
+
+Both replays come from the same process runtime. To run the first example yourself, save [request.json][request] in your current directory and use the installed CLI. You can run this without opening the dashboard or connecting a model.
+
+```sh
+forma-core domains process-runtime request.json --output trace.json
+```
+
+The trace includes every sampled frame. To check the outcome without opening the full file, run this in a Python shell.
+
+```python
+import json
+from pathlib import Path
+
+trace = json.loads(Path("trace.json").read_text(encoding="utf-8"))
+print(trace["runtime"]["status"], len(trace["phase_receipts"]))  # completed 14
+print(trace["frames"][-1]["interactions"]["relationships"]["block"])
+# {'parent': 'tray-a', 'kind': 'support'}
+```
+
+Compare the result with the [verification summary][verification]. The simulation checks motion and inventory. The field `physical_verification` remains `not_run`.
+
+## How the workspace fits together
+
+- **OpenForma** generates [engineering designs][domains] and CAD. Its [process runtime][process] tracks dependencies, materials, and observations. Its [machine runtime][machines] executes registered actions and checks feedback, including [MuJoCo joint simulations][mujoco].
+- **[FormaRust](https://github.com/Mapped-Assembly/FormaRust)** stores the committed scene, asset versions, placements, and revisions that the dashboard and agents share.
+- **[OpenIndustries](https://github.com/Mapped-Assembly/OpenIndustries)** provides the browser dashboard for editing the scene and viewing runtime feedback.
+
+## Explore the tools
+
+Combine mechanical, electrical, fluidic, thermal, chemical, biological, and process models as needed. Each [domain][domains] has its own schema and validation rules. Existing [HardwareIR projects][hardware] remain supported.
+
+| Goal | Start here |
+| --- | --- |
+| Turn a description into a design | [Unified generation][generation] · [Agent integrations][agents] · [Cursor plugin][cursor] |
+| Build and revise a solid | [Local CAD authoring][cad] · [STEP export][step] |
+| Check wiring and power budgets | [Electrical ratings and harnesses][electrical] · [Validation limits][validation] |
+| Control a robot in simulation | [Installed motion example][motion] · [SO-101 pick and place][so101] · [Motion planning][planning] |
+| Coordinate machines and manual steps | [Virtual workcells][workcells] · [Multi-machine example][composition] |
+| Compare predictions with observations | [Water mixing case study][water] · [Empirical verification][empirical] |
+
+OpenForma is an **alpha research project**. Review designs before fabrication and verify physical performance independently. A successful simulation alone cannot establish hardware safety.
+
+[Contributing][contributing] · [Report an issue][issues] · [Release guide][release-guide] · [Mozilla Public License 2.0][license]
 
 <details>
-<summary>Develop from source, use Docker, or install the Python core</summary>
-
-Clone the repository and start the app:
-
-```bash
-git clone https://github.com/caid-technologies/Forma-OSS.git
-cd Forma-OSS
-./scripts/development/dev.sh
-```
-
-On Windows, replace the last command with `.\scripts\development\dev.ps1`.
-
-The launcher starts the API and UI with local authentication and SQLite. Configure an [agent connection](docs/agent-clients.md) or a [model provider](docs/runtime-reference.md#shared-llm-configuration) for live generation.
-
-For Docker, run `docker compose up --build` from the repository root. See [Docker setup](docs/setup.md#docker-setup) for configuration and persistence.
-
-For the reusable Python core and CLIs:
-
-```bash
-pip install openforma
-forma-core --help
-forma-oss --help
-```
-
-See the [CLI and runtime reference](docs/runtime-reference.md) for generation, iteration, local credentials, and cloud sync.
-
-</details>
-
-### Publishing packages
-
-This repository publishes its existing package identities from a GitHub Release:
-
-- `openforma` is built from the root `pyproject.toml` and published to PyPI.
-- `@isayahc/forma-gui` is built from `packages/forma-gui` and published to npm.
-
-The `Publish packages` workflow validates both distributions before publishing. Configure the repository `NPM_TOKEN` secret and the PyPI trusted publisher for the `pypi` environment before creating a release. Update the package version in its own metadata, then publish a matching GitHub Release.
-
-## Install Forma for Cursor / Grok Bot
-
-Install the [Cursor plugin](docs/cursor-plugin.md) to discover the shared
-`forma-hardware` skill and local Streamable HTTP MCP connection. The guide covers
-local installation, protected cloud authentication, CLI-only use, and compatible
-Grok Bot deployments. Marketplace publication requires a separate maintainer
-submission and review; the repository includes the packaging and checklist.
-
-## How it works
-
-1. **Describe the project.** Start with requirements and optional reference images; refine the design through conversation.
-2. **Author a structured design.** An agent produces [Hardware Intermediate Representation](docs/hardware-ir.md), Forma's typed, versioned representation of components, connections, geometry, and project history.
-3. **Compile and inspect.** Forma validates the design and produces schematics, previews, and supported CAD artifacts. Iterate on the saved project as your requirements change.
-
-With the local agent workflow, your host agent supplies the model and Forma performs deterministic compilation. The reusable `forma_core` package also supports server-side generation. See [architecture](docs/architecture.md) and [agent integrations](docs/agent-clients.md).
-
-## Go deeper
-
-| I want to… | Start here |
-| --- | --- |
-| Install or self-host Form | [Setup](docs/setup.md) · [CLI and runtime reference](docs/runtime-reference.md) |
-| Connect my own agent | [Agent integrations](docs/agent-clients.md) · [Model and image configuration](docs/opencode-models-and-images.md) |
-| Understand the project format | [Hardware Intermediate Representation](docs/hardware-ir.md) · [Architecture](docs/architecture.md) |
-| Explore examples and motion | [Examples](docs/examples.md) · [Gear motion preview](docs/gear-motion-preview.md) |
-| Reconstruct CAD history in Onshape, NX, or Fusion | [AI-assisted CAD migrations](docs/ai-cad-migrations.md) |
-| Contribute or evaluate results | [Contributing](CONTRIBUTING.md) · [Development](docs/development.md) · [Evaluations](evals/README.md) |
-
-[All documentation](docs/README.md) · [Roadmap](docs/roadmap.md) · [Report a bug](https://github.com/caid-technologies/Forma-OSS/issues/new/choose)
-
-## Build with us
-
-Try a design, share what worked, or help improve CAD generation, validation, examples, and the interface. Read [CONTRIBUTING.md](CONTRIBUTING.md) for the contribution workflow.
-
-**If you want open-source hardware design to be easier, star Forma to follow its progress and help other builders find it.**
-
-Built by [Caid Technologies](https://caid-technologies.us/). Licensed under the [Mozilla Public License 2.0](LICENSE).
-
-## Citation
-
-If you use Forma-OSS in research, publications, or other academic work, please cite the project:
+<summary>Cite OpenForma</summary>
 
 ```bibtex
-@software{mapped_assembly_forma_oss_2026,
+@software{mapped_assembly_openforma_2026,
   author = {{Mapped Assembly}},
-  title = {Forma-OSS: Open-source AI hardware design workspace},
+  title = {OpenForma},
   year = {2026},
-  url = {https://github.com/Mapped-Assembly/forma-oss},
-  note = {Open-source software}
+  url = {https://github.com/Mapped-Assembly/OpenForma}
 }
 ```
 
-### Electronics engineering contracts
+</details>
 
-See [the electronics engineering reference](docs/electronics-engineering.md) for typed ratings, harnesses, power budgets, runtime bindings and revision-bound evidence in ElectricalIR, including a generic example and explicit limitations.
-
-### Immutable local solid authoring
-
-For installed consumers that need native geometry under `assets/<asset-id>/vN`, see
-[local asset authoring](docs/local-asset-authoring.md). The bounded API reuses
-OpenForma's declarative solid compiler and native formacad exports, verifies pinned
-base versions, and records geometry hashes, coordinates and provenance.
+[agents]: https://github.com/Mapped-Assembly/OpenForma/blob/main/docs/agent-clients.md
+[arm]: https://github.com/Mapped-Assembly/OpenForma/blob/main/examples/sg90-library-arm/README.md
+[arm-gif]: https://raw.githubusercontent.com/Mapped-Assembly/OpenForma/main/examples/sg90-library-arm/sg90-vision-review.gif
+[block]: https://github.com/Mapped-Assembly/OpenForma/blob/main/examples/process_runtime/human-round-trip/README.md
+[block-gif]: https://raw.githubusercontent.com/Mapped-Assembly/OpenForma/main/examples/process_runtime/human-round-trip/replay.gif
+[cad]: https://github.com/Mapped-Assembly/OpenForma/blob/main/docs/local-asset-authoring.md
+[composition]: https://github.com/Mapped-Assembly/OpenForma/blob/main/examples/process_runtime/composition/README.md
+[contributing]: https://github.com/Mapped-Assembly/OpenForma/blob/main/CONTRIBUTING.md
+[cursor]: https://github.com/Mapped-Assembly/OpenForma/blob/main/docs/cursor-plugin.md
+[docs]: https://github.com/Mapped-Assembly/OpenForma/blob/main/docs/README.md
+[domains]: https://github.com/Mapped-Assembly/OpenForma/blob/main/docs/domain-irs.md
+[electrical]: https://github.com/Mapped-Assembly/OpenForma/blob/main/docs/electronics-engineering.md
+[empirical]: https://github.com/Mapped-Assembly/OpenForma/blob/main/docs/empirical-verification.md
+[felt]: https://github.com/Mapped-Assembly/OpenForma/blob/main/examples/process_runtime/mould-to-felt/README.md
+[felt-gif]: https://raw.githubusercontent.com/Mapped-Assembly/OpenForma/main/examples/process_runtime/mould-to-felt/replay.gif
+[generation]: https://github.com/Mapped-Assembly/OpenForma/blob/main/docs/unified-generation.md
+[hardware]: https://github.com/Mapped-Assembly/OpenForma/blob/main/docs/hardware-ir.md
+[install]: https://github.com/Mapped-Assembly/OpenForma/blob/main/docs/workspace-installation.md
+[issues]: https://github.com/Mapped-Assembly/OpenForma/issues/new/choose
+[license]: https://github.com/Mapped-Assembly/OpenForma/blob/main/LICENSE
+[machines]: https://github.com/Mapped-Assembly/OpenForma/blob/main/docs/machine-packages.md
+[motion]: https://github.com/Mapped-Assembly/OpenForma/blob/main/forma_core/workspace-motion.md
+[mujoco]: https://github.com/Mapped-Assembly/OpenForma/blob/main/docs/declarative-mujoco-joints.md
+[negative]: https://github.com/Mapped-Assembly/OpenForma/blob/main/examples/process_runtime/human-round-trip/negative-checks.json
+[planning]: https://github.com/Mapped-Assembly/OpenForma/blob/main/docs/native-motion-planning.md
+[process]: https://github.com/Mapped-Assembly/OpenForma/blob/main/docs/process-runtime.md
+[release-guide]: https://github.com/Mapped-Assembly/OpenForma/blob/main/docs/unified-release.md
+[releases]: https://github.com/Mapped-Assembly/OpenForma/releases
+[request]: https://raw.githubusercontent.com/Mapped-Assembly/OpenForma/main/examples/process_runtime/human-round-trip/request.json
+[setup]: https://github.com/Mapped-Assembly/OpenForma/blob/main/docs/setup.md
+[so101]: https://github.com/Mapped-Assembly/OpenForma/blob/main/docs/so101-pick-place.md
+[step]: https://github.com/Mapped-Assembly/OpenForma/blob/main/docs/opencode-step-cad.md
+[validation]: https://github.com/Mapped-Assembly/OpenForma/blob/main/docs/validation.md
+[verification]: https://github.com/Mapped-Assembly/OpenForma/blob/main/examples/process_runtime/human-round-trip/verification.json
+[water]: https://github.com/Mapped-Assembly/OpenForma/blob/main/docs/water-mixing-case-study.md
+[windows]: https://github.com/Mapped-Assembly/OpenForma/blob/main/docs/windows-workspace.md
+[workcells]: https://github.com/Mapped-Assembly/OpenForma/blob/main/docs/virtual-workcells.md
