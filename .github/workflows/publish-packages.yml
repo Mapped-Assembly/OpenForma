@@ -78,13 +78,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Mapped-Assembly/FormaRust
-          ref: 21d7ed434ad6e07d31646656559b6afc5e95d0e3
+          ref: 34bceb2c2978049ff819dc0cd999cedb95567d60
           persist-credentials: false
           path: runtime
       - uses: actions/checkout@v4
         with:
           repository: Mapped-Assembly/OpenIndustries
-          ref: 6dd4e5b30694f5c8ca89d59c6e7e2ccce4113764
+          ref: 473481ee8a9e8c55fcc21e8499709bb57f01e5b5
           path: consumer
       - uses: dtolnay/rust-toolchain@stable
         with:
