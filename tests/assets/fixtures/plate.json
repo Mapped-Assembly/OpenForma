@@ -1,0 +1,22 @@
+{
+  "schema_id": "forma.solid-asset/1",
+  "operations": [
+    {
+      "shape": "box",
+      "size": {"x_mm": 100, "y_mm": 60, "z_mm": 12},
+      "center": {"z_mm": 6}
+    },
+    {
+      "shape": "cylinder",
+      "operation": "cut",
+      "size": {"x_mm": 10, "y_mm": 10, "z_mm": 14},
+      "center": {"x_mm": -25, "z_mm": 6}
+    },
+    {
+      "shape": "box",
+      "operation": "cut",
+      "size": {"x_mm": 20, "y_mm": 16, "z_mm": 6},
+      "center": {"x_mm": 20, "z_mm": 11}
+    }
+  ]
+}

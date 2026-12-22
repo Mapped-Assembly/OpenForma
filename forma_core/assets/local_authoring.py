@@ -10,9 +10,10 @@ from importlib.metadata import version as package_version
 import json
 from pathlib import Path
 import re
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
+from forma_core import __version__
 from forma_core.asset_workspace import create_asset_directory, next_asset_version
 from forma_core.mechanics.solid_cad import CadOperation, solid_cad_source
 
@@ -75,29 +76,52 @@ def author_solid_asset(
     specification: dict[str, Any], *, workspace: str | Path,
     asset_id: str | None = None, base_version: int | None = None,
     provenance: dict[str, Any] | None = None,
+    backend: Literal["occt", "rust"] | None = None,
 ) -> dict[str, Any]:
     """Generate v0 or author a complete replacement specification from a pinned base.
 
     Edits retain the base for provenance/verification; the supplied specification is
     the full new declarative design. Existing versions are never touched. A failed
     reservation is retained without a manifest and is not a usable asset result.
-    Calls execute in a dedicated worker process; the caller owns cancellation.
+    Select "rust" for the staged forma-solid compiler. Edits inherit the pinned
+    backend unless explicitly overridden. New assets retain the OCCT default.
+    Rejected Rust inputs never fall back. Call from a dedicated worker.
     """
     spec = SolidSpecification.model_validate(specification)
     if asset_id is not None and not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,99}", asset_id):
         raise ValueError("Unsafe asset ID")
     base = None
+    material = (provenance or {}).get("material")
     if base_version is not None:
         if asset_id is None:
             raise ValueError("Editing requires asset_id and a pinned base_version")
-        inspect_version(workspace, asset_id, base_version)
+        previous = inspect_version(workspace, asset_id, base_version)
+        if backend is None:
+            backend = previous["provenance"].get("backend", "occt")
+        if backend == "rust" and "material" not in (provenance or {}):
+            # Older manifests kept the label only in the original request.
+            # Never attribute the base job ID, scope or other caller data to this edit.
+            prior = previous["provenance"]
+            material = prior.get("material", prior.get("request", {}).get("material"))
         base = {"asset_id": asset_id, "version": base_version}
-    from opencad.kernel.core.backend_factory import create_backend
-    from opencad.runtime import RuntimeContext, use_default_context
-    import cadquery as cq
+    elif backend is None:
+        backend = "occt"
+    if backend == "rust":
+        from forma_core.assets.rust_authoring import compile_solid
 
-    # Require the actual native kernel before reserving a version. No analytic substitute.
-    context = RuntimeContext(backend=create_backend("occt", require_native=True))
+        if any(op.axis_labels for op in spec.operations):
+            raise ValueError("FormaRust does not support axis_labels")
+        receipt, artifacts = compile_solid(spec.model_dump_json())
+    elif backend == "occt":
+        from opencad.kernel.core.backend_factory import create_backend
+        from opencad.runtime import RuntimeContext, use_default_context
+        import cadquery as cq
+
+        # Require the actual native kernel before reserving a version. No analytic substitute.
+        context = RuntimeContext(backend=create_backend("occt", require_native=True))
+    else:
+        raise ValueError("Expected authoring backend 'rust' or 'occt'")
+
     folder = (next_asset_version(asset_id, workspace) if base is not None
               else create_asset_directory(workspace, asset_id=asset_id))
     asset_id = folder.parent.name
@@ -106,35 +130,53 @@ def author_solid_asset(
     _write_json(folder / "specification.json", spec.model_dump(mode="json"))
     with (folder / "model.py").open("x") as output:
         output.write(source)
-    with use_default_context(context):
-        exec(compile(source, "<openforma-validated-solid>", "exec"), {"__name__": "__openforma_solid__"})
-        if not context.last_shape_id:
-            raise RuntimeError("OpenForma solid authoring produced no native shape")
-        context.export_step(context.last_shape_id, str(folder / "model.step"))
-        context.export_stl(context.last_shape_id, str(folder / "model.stl"))
-        context.save_tree_json(str(folder / "model.tree.json"))
-    solids = cq.importers.importStep(str(folder / "model.step")).solids().vals()
-    if not solids or any(not solid.isValid() or solid.Volume() <= 0 for solid in solids):
-        raise RuntimeError("Exported STEP does not contain valid positive-volume native solids")
-    shape = cq.Compound.makeCompound(solids)
-    bounds = shape.BoundingBox()
+    if backend == "rust":
+        # model.py stays in the v1 file contract for legacy readers only.
+        for name, data in artifacts.items():
+            with (folder / name).open("xb") as output:
+                output.write(data)
+        geometry = receipt.geometry.model_dump(mode="json")
+        versions = {"formarust": receipt.kernel_version}
+        diagnostic = "FormaRust generated the STEP and measured the solid."
+    else:
+        with use_default_context(context):
+            exec(compile(source, "<openforma-validated-solid>", "exec"), {"__name__": "__openforma_solid__"})
+            if not context.last_shape_id:
+                raise RuntimeError("OpenForma solid authoring produced no native shape")
+            context.export_step(context.last_shape_id, str(folder / "model.step"))
+            context.export_stl(context.last_shape_id, str(folder / "model.stl"))
+            context.save_tree_json(str(folder / "model.tree.json"))
+        solids = cq.importers.importStep(str(folder / "model.step")).solids().vals()
+        if not solids or any(not solid.isValid() or solid.Volume() <= 0 for solid in solids):
+            raise RuntimeError("Exported STEP does not contain valid positive-volume native solids")
+        shape = cq.Compound.makeCompound(solids)
+        bounds = shape.BoundingBox()
+        geometry = {
+            "dimensions_xyz_mm": [bounds.xlen, bounds.ylen, bounds.zlen],
+            "bounds_min_xyz_mm": [bounds.xmin, bounds.ymin, bounds.zmin],
+            "bounds_max_xyz_mm": [bounds.xmax, bounds.ymax, bounds.zmax],
+            "solid_count": len(solids), "volume_mm3": sum(solid.Volume() for solid in solids),
+        }
+        versions = {"formacad": package_version("formacad")}
+        diagnostic = "Native STEP geometry validated."
     files = [{"path": name, "sha256": _digest(folder / name), "bytes": (folder / name).stat().st_size}
              for name in ["specification.json", "model.py", "model.step", "model.stl", "model.tree.json"]]
     manifest = {
         "schema_id": "forma.authored-asset/1", "asset": {"asset_id": asset_id, "version": asset_version},
         "base": base, "coordinates": {"units": "mm", "up_axis": "Z", "handedness": "right"},
         "geometry": {"authoritative": "model.step", "preview": "model.stl", "feature_tree": "model.tree.json",
-                     "dimensions_xyz_mm": [bounds.xlen, bounds.ylen, bounds.zlen],
-                     "bounds_min_xyz_mm": [bounds.xmin, bounds.ymin, bounds.zmin],
-                     "bounds_max_xyz_mm": [bounds.xmax, bounds.ymax, bounds.zmax],
-                     "solid_count": len(solids), "volume_mm3": sum(solid.Volume() for solid in solids)},
-        "files": files, "provenance": {"openforma": package_version("openforma"), "formacad": package_version("formacad"),
+                     **geometry},
+        "files": files, "provenance": {"openforma": __version__, **versions, "backend": backend,
                                         "authoring_api": "forma_core.assets.local_authoring.author_solid_asset",
                                         "input_kind": "declarative", "request": provenance or {}},
-        "diagnostics": ["Native STEP geometry validated; no physical execution or structural-load verification is implied."],
+        "diagnostics": [f"{diagnostic} No physical execution or structural-load verification is implied."],
     }
+    if backend == "rust" and material is not None:
+        manifest["provenance"]["material"] = material
     # Manifest is the final publication marker; incomplete versions are never returned.
-    _write_json(folder / "manifest.json", manifest)
+    pending = folder / "manifest.json.tmp"
+    _write_json(pending, manifest)
+    pending.rename(folder / "manifest.json")
     inspect_version(workspace, asset_id, asset_version)
     return {"asset": manifest["asset"], "manifest_path": (folder / "manifest.json").relative_to(Path(workspace).expanduser().resolve()).as_posix(),
             "source_digest": "sha256:" + _digest(folder / "manifest.json")}
