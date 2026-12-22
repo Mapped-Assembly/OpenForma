@@ -1,8 +1,49 @@
 # Installed immutable solid authoring
 
-`forma_core.assets.local_authoring` exposes a bounded deterministic API for local authoring clients (including FormaRust). It reuses OpenForma's `CadOperation`/`solid_cad_source` compiler and formacad's native OCCT runtime. It does not accept caller Python, substitute analytic geometry, or invent a table-specific generator.
+`forma_core.assets.local_authoring` exposes a bounded deterministic API for local authoring clients (including FormaRust). Select the Rust compiler with `backend="rust"` on this branch. New assets retain the OCCT default pending migration of existing clients. Edits inherit the selected version's backend unless explicitly overridden. An error never switches kernels. It does not accept caller Python, substitute analytic geometry, or invent a table-specific generator.
 
-This API is included in `openforma==0.4.4`, with the existing `formacad==0.2.5` dependency. Install with `python -m pip install openforma==0.4.4`, or build a wheel with `python -m pip wheel --no-deps . -w dist` and install that wheel normally. Runtime consumers need only the installed package, not a checkout or the repository's agent-skill scripts.
+## Rust authoring on this branch
+
+Build the matching FormaRust branch with `cargo build --locked --bin forma-solid` and place its `target/debug` directory on the trusted worker's PATH. Released wheels predating this branch lack this option. From an OpenForma checkout, run the following against the plate fixture.
+
+```python
+import json
+from pathlib import Path
+from forma_core.assets.local_authoring import author_solid_asset, inspect_version
+
+root = Path("forma-workspace")
+spec = json.loads(Path("tests/assets/fixtures/plate.json").read_text())
+origin = {"material": "aluminium", "source": "plate fixture"}
+author_solid_asset(spec, workspace=root, asset_id="plate", backend="rust", provenance=origin)
+inspect_version(root, "plate", 0)
+edit = json.loads((root / "assets/plate/v0/specification.json").read_text())
+edit["operations"][2]["center"]["z_mm"] = 9
+author_solid_asset(edit, workspace=root, asset_id="plate", base_version=0, provenance=origin)
+print(inspect_version(root, "plate", 1)["geometry"])
+```
+
+OpenForma validates and normalizes the declaration before sending JSON on stdin to `forma-solid` in a fresh temporary directory. The executable returns a `forma.solid-result/1` JSON receipt on stdout and writes STEP, binary STL and a Rust workbench load transaction (`model.tree.json`). OpenForma checks receipt fields and artifact framing before reserving the version. The v1 compatibility source `model.py` remains present but Rust authoring never executes it. Reopen the verified declaration for edits. Importing arbitrary STEP into an editable tree is outside this contract. Material labels in caller provenance are metadata and must be supplied again on edits. They do not define simulation properties.
+
+### Initial migration inventory for FormaRust #175
+
+| OpenForma surface | Disposition |
+| --- | --- |
+| `assets/local_authoring.py`, `mechanics/solid_cad.py` | Rust supports centred boxes, Z cylinders and supported exact add/cut sequences up to 32 operations. Unsupported topology, empty outcomes and axis labels fail. OCCT still handles existing declarations with up to 128 operations. |
+| STEP and preview | Analytic sectional STEP is authoritative. STL approximates the surface for display. The Rust path checks native geometry and output framing without independently reimporting STEP. |
+| `assets/validation.py`, `geometry_bindings/cad_adapter.py` | Foreign STEP checks and geometry inspection still load OCP or CadQuery. |
+| `workspaces/projects/cad_generation.py`, `mechanics/gear_benchmark.py`, `mechanics/mechanism_benchmarks.py` | Generated CAD programs and assembly authoring still use OpenCAD. |
+| `control/cad_mujoco.py`, `control/package.py`, `control/readiness.py` | Assembly identities, CAD conversion and readiness checks still rely on legacy contracts or packages. |
+| `pyproject.toml`, `requirements.txt` | Full installation still pins formacad. Only this isolated Rust path can run without it. |
+
+Run the integration test in an isolated Python 3.11+ environment from this checkout with Pydantic 2.12+ and the trusted compiler on PATH.
+
+```bash
+command -v forma-solid && python -m unittest discover -s tests/assets -p test_rust_authoring.py -v
+```
+
+The pinned 100 × 60 × 12 mm plate has a 10 mm diameter through-hole and a 20 × 16 mm pocket. Lowering the pocket cutter by 2 mm changes pocket depth from 4 to 6 mm. Compare volume against `72000 - 300π - 320 × depth` in mm³ to five decimal places. The outside bounds must stay unchanged. A full subtraction must reject the edit and preserve both versions. Without the executable the integration test skips, leaving only boundary checks.
+
+## Legacy OCCT authoring
 
 ```python
 from forma_core.assets.local_authoring import author_solid_asset, inspect_version
@@ -32,7 +73,7 @@ Each successful version contains:
 - `model.tree.json`: native feature tree.
 - `manifest.json`: final completion marker with stable asset/version, base pin, file SHA-256/byte counts, dimensions/bounds, solid count/volume, coordinates, package provenance and diagnostics.
 
-`inspect_version` verifies identity and every required file's hash/size before reuse. Native STEP import verifies valid positive-volume solids. A failed run retains its reservation without a usable completed manifest; never reuse or overwrite that number. A corrupt base fails before allocating a replacement. Missing native dependencies fail explicitly. Source labels/parts are not persistent surface selectors; binding reconciliation belongs to the consumer.
+`inspect_version` verifies identity and every required file's hash/size before reuse. The OCCT path independently reopens STEP to check positive-volume solids. A failed run retains its reservation without a usable completed manifest; never reuse or overwrite that number. A corrupt base fails before allocating a replacement. Missing native dependencies fail explicitly. Source labels/parts are not persistent surface selectors; binding reconciliation belongs to the consumer.
 
 Calls are synchronous and must run in an isolated worker process. A host may terminate that process to cancel; partial files stay unreferenced, and a late manifest is not a scene commit. The API does not mutate scenes or provide physics/structural certification. Workspace power-loss recovery and garbage collection are separate from these append-only authoring semantics.
 
