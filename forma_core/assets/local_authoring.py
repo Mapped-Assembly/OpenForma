@@ -91,12 +91,18 @@ def author_solid_asset(
     if asset_id is not None and not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,99}", asset_id):
         raise ValueError("Unsafe asset ID")
     base = None
+    material = (provenance or {}).get("material")
     if base_version is not None:
         if asset_id is None:
             raise ValueError("Editing requires asset_id and a pinned base_version")
         previous = inspect_version(workspace, asset_id, base_version)
         if backend is None:
             backend = previous["provenance"].get("backend", "occt")
+        if backend == "rust" and "material" not in (provenance or {}):
+            # Older manifests kept the label only in the original request.
+            # Never attribute the base job ID, scope or other caller data to this edit.
+            prior = previous["provenance"]
+            material = prior.get("material", prior.get("request", {}).get("material"))
         base = {"asset_id": asset_id, "version": base_version}
     elif backend is None:
         backend = "occt"
@@ -165,6 +171,8 @@ def author_solid_asset(
                                         "input_kind": "declarative", "request": provenance or {}},
         "diagnostics": [f"{diagnostic} No physical execution or structural-load verification is implied."],
     }
+    if backend == "rust" and material is not None:
+        manifest["provenance"]["material"] = material
     # Manifest is the final publication marker; incomplete versions are never returned.
     pending = folder / "manifest.json.tmp"
     _write_json(pending, manifest)

@@ -61,6 +61,26 @@ class RustAuthoringTests(unittest.TestCase):
             self.assertFalse((Path(root) / "assets").exists())
 
     @unittest.skipUnless(which("forma-solid"), "real integration requires forma-solid on PATH")
+    def test_material_follows_pinned_base_without_copying_its_request(self) -> None:
+        """Inherit a material across edits, honor overrides and allow explicit removal."""
+        with TemporaryDirectory() as root:
+            for index, (base, request, label) in enumerate([
+                (None, {"material": "aluminium", "job_id": "original"}, "aluminium"),
+                (0, {"material": "brass"}, "brass"),
+                (0, {"job_id": "branch"}, "aluminium"),
+                (2, {}, "aluminium"),
+                (3, {"material": None}, None),
+                (4, {}, None),
+            ]):
+                author_solid_asset(
+                    PLATE, workspace=root, asset_id="plate", backend="rust",
+                    base_version=base, provenance=request,
+                )
+                saved = inspect_version(root, "plate", index)["provenance"]
+                self.assertEqual(saved.get("material"), label)
+                self.assertEqual(saved["request"], request)
+
+    @unittest.skipUnless(which("forma-solid"), "real integration requires forma-solid on PATH")
     def test_plate_edit_and_rollback(self) -> None:
         """Reopen the immutable declaration, deepen its pocket and reject a bad edit."""
         with TemporaryDirectory() as root, patch.dict(
