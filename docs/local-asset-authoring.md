@@ -78,3 +78,23 @@ Each successful version contains:
 Calls are synchronous and must run in an isolated worker process. A host may terminate that process to cancel; partial files stay unreferenced, and a late manifest is not a scene commit. The API does not mutate scenes or provide physics/structural certification. Workspace power-loss recovery and garbage collection are separate from these append-only authoring semantics.
 
 Validated from an installed wheel outside the checkout: Python 3.12, Debian 13 x86_64, formacad 0.2.5, CadQuery 2.8.0, cadquery-ocp 7.9.3.1.1. Four real native tests cover table generation/edit, unchanged historical bytes, invalid declarations, corrupt base rejection and failed native subtraction. LLM-dependent testing: none; this API is declarative.
+
+## Reproduce the independent plate check
+
+[Measured results](rust-plate-results.json) use the
+[OpenForma adapter](https://github.com/Mapped-Assembly/OpenForma/commit/7cad5a6aa63f3e75ddc980f9a6d852e1191c52c4)
+and [FormaRust compiler](https://github.com/Mapped-Assembly/FormaRust/commit/b24cbfff9c205ea422975bb7cd6636ffcee22813).
+The compiler generated both versions in an isolated Python environment with
+the OpenForma wheel and Pydantic installed without the legacy CAD packages.
+A separate reader verified the file digests, solid counts, validity and
+volumes. The reader is optional and has no role in publication.
+
+From this checkout, use the isolated OpenForma interpreter with
+`forma-solid` on PATH. Set `OCCT_PYTHON` to a separate interpreter
+with `cadquery-ocp-novtk==8.0.1.1.0` installed.
+
+```bash
+workspace="$(mktemp -d)"
+python -I tests/assets/audit_rust_plate.py generate "$workspace"
+"$OCCT_PYTHON" -I tests/assets/audit_rust_plate.py audit "$workspace"
+```

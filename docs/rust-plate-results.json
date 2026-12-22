@@ -1,0 +1,24 @@
+{
+  "comparator": "8.0.1.1.0",
+  "tolerance_mm3": 1e-05,
+  "cases": [
+    {
+      "version": 0,
+      "pocket_depth_mm": 4,
+      "step_sha256": "13385d75adde9fdafcea2e9a366c12d38e2759d84c5d20aafcd148e30a8ad273",
+      "valid_solids": 1,
+      "analytic_mm3": 69777.52220392306,
+      "rust_mm3": 69777.52220392306,
+      "occt_mm3": 69777.52220392306
+    },
+    {
+      "version": 1,
+      "pocket_depth_mm": 6,
+      "step_sha256": "815b47b93973054736b54d308faeebf287b68ed966dc95b9405dbed17cb62083",
+      "valid_solids": 1,
+      "analytic_mm3": 69137.52220392306,
+      "rust_mm3": 69137.52220392306,
+      "occt_mm3": 69137.52220392306
+    }
+  ]
+}
